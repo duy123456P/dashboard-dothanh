@@ -6,6 +6,19 @@
 
 ## Phần 1. Các repo "skills" trên GitHub nên dùng
 
+### ⭐ Bộ ưu tiên: miễn phí, mã nguồn mở, nhiều sao nhất (kiểm tra 16/11/2026)
+
+| Việc | Repo | ★ | Giấy phép | Ghi chú |
+|---|---|---:|---|---|
+| Mô hình BIM/IFC, bóc khối lượng từ mô hình | [FreeCAD/FreeCAD](https://github.com/FreeCAD/FreeCAD) + [neka-nat/freecad-mcp](https://github.com/neka-nat/freecad-mcp) | 35.503 / 3.360 | LGPL / MIT | Thay được Revit cho phần lớn việc kết cấu |
+| Đọc, ghi IFC bằng Python | [IfcOpenShell/IfcOpenShell](https://github.com/IfcOpenShell/IfcOpenShell) | 2.958 | LGPL | Bóc khối lượng từ IFC |
+| Vẽ và đọc DXF | [mozman/ezdxf](https://github.com/mozman/ezdxf) | 1.531 | MIT | Nền của kỹ năng vẽ kết cấu |
+| Đo bóc trên bản vẽ PDF | [Kentucky-ai/opentakeoff](https://github.com/Kentucky-ai/opentakeoff) | 840 | AGPL-3.0 | Miễn phí, chạy trên trình duyệt, có MCP |
+| Bộ skill xây dựng (dự toán, BIM, hồ sơ) | [datadrivenconstruction/DDC_Skills…](https://github.com/datadrivenconstruction/DDC_Skills_for_AI_Agents_in_Construction) | 418 | MIT | 238 skill |
+| Quy trình kỹ sư dự án, đánh giá giá thầu | [dleerdefi/claude-code-construction](https://github.com/dleerdefi/claude-code-construction) | 62 | MIT | Plugin cho Claude Code |
+
+Các repo bên dưới vẫn để tham khảo. Repo ít sao (dưới 50★) hoặc giấy phép chưa rõ (NOASSERTION) thì **chỉ đọc ý tưởng**, không cài vào máy làm việc. Các repo thuộc nhóm này: CWICR, construction-agent-skills, construction-drawing-analyzer.
+
 Tìm theo các từ khóa: quantity takeoff, construction estimating, Claude skills construction, BOQ, bid/tender analysis, bóc tách khối lượng, định mức.
 
 ### A. Đọc bản vẽ và bóc tách khối lượng

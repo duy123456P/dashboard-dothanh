@@ -1,6 +1,6 @@
 ---
 name: ve-ban-ve-ket-cau
-description: Vẽ bộ bản vẽ kết cấu BTCT (hố ga, bể, dầm, cột, móng, sàn) theo quy chuẩn vẽ của công ty, điều khiển AutoCAD/ZWCAD/Revit qua MCP hoặc sinh DXF không cần AutoCAD, rồi tự rà soát (chữ đè, layer, ký hiệu thép, khung tên, khối lượng thép) trước khi trình kỹ sư duyệt. Dùng khi Anh yêu cầu vẽ, dựng lại, bổ sung hoặc kiểm tra bản vẽ kết cấu, bảng thống kê thép, khai triển thép, mặt cắt, hình 3D lồng thép, dàn tờ A3/A1.
+description: Vẽ bộ bản vẽ kết cấu BTCT (hố ga, bể, dầm, cột, móng, sàn) theo quy chuẩn vẽ của công ty, ưu tiên công cụ miễn phí mã nguồn mở (ezdxf, LibreCAD, FreeCAD, Blender/IfcOpenShell qua MCP), dùng AutoCAD/Revit chỉ khi công ty đã có bản quyền, rồi tự rà soát (chữ đè, layer, ký hiệu thép, khung tên, khối lượng thép) trước khi trình kỹ sư duyệt. Dùng khi Anh yêu cầu vẽ, dựng lại, bổ sung hoặc kiểm tra bản vẽ kết cấu, bảng thống kê thép, khai triển thép, mặt cắt, hình 3D lồng thép, dàn tờ A3/A1.
 ---
 
 # Vẽ bản vẽ kết cấu theo quy chuẩn công ty
@@ -11,7 +11,7 @@ description: Vẽ bộ bản vẽ kết cấu BTCT (hố ga, bể, dầm, cột,
 
 1. **Chỉ vẽ trên bản NHÁP.** Mọi file tạo ra có hậu tố `_NHAP`. Không bao giờ mở-sửa-lưu đè lên bản gốc. Không ghi đè file đã có (script `ve_dam_mau.py` tự từ chối).
 2. **Lệnh lưu chính thức cần kỹ sư xác nhận.** Trước khi lưu ra bản chính thức, đổi tên, xóa, hay ghi vào thư mục dự án, phải dừng lại để Anh gõ xác nhận (cụm "ĐỒNG Ý LƯU" hoặc mật khẩu do Anh đặt trong buổi làm việc). Không tự suy diễn là đã được đồng ý. Không lưu mật khẩu vào file.
-3. Với MCP: ưu tiên chế độ **chỉ đọc** (`READ_ONLY`, allowlist công cụ) khi rà soát. Với Revit, dùng server có **bước duyệt kế hoạch** trước khi ghi (aec-model-bridge) hoặc làm trên bản sao mô hình.
+3. Với MCP: chỉ mở **bản sao** của mô hình hoặc bản vẽ. Khi rà soát, không gọi lệnh ghi. FreeCAD/Blender MCP chạy được mã Python tùy ý, nên phải báo trước cho Anh mỗi đoạn mã sẽ sửa mô hình.
 4. **Không bịa số liệu thiết kế.** Kích thước, cốt thép, mác bê tông, lớp bảo vệ phải lấy từ thuyết minh tính toán hoặc bản vẽ gốc. Thiếu thì hỏi lại Anh. Script mẫu chỉ để minh họa.
 5. **Khối lượng thép phải giữ nguyên** khi dựng lại hay chỉnh trình bày. Luôn chạy kiểm tra với `--khoi-luong-goc`.
 
@@ -22,11 +22,14 @@ description: Vẽ bộ bản vẽ kết cấu BTCT (hố ga, bể, dầm, cột,
 
 ## 2. Chọn cách vẽ
 
-| Tình huống | Cách làm |
+**Mặc định chỉ dùng công cụ miễn phí, mã nguồn mở.** Chi tiết xem `references/cai-dat-mcp.md`.
+
+| Tình huống | Cách làm (miễn phí) |
 |---|---|
-| Máy Windows có AutoCAD/ZWCAD/GstarCAD đang mở | Gọi MCP điều khiển trực tiếp. Xem `references/cai-dat-mcp.md` |
-| Không có AutoCAD (cloud, macOS, Linux) | Sinh DXF bằng `ezdxf` (`scripts/ve_dam_mau.py` là mẫu), mở bằng AutoCAD để kỹ sư duyệt |
-| Dựng mô hình 3D, lồng thép 3D, đối chiếu vị trí với tệp gốc | Revit MCP: đọc tệp gốc, dựng trên bản sao, đối chiếu số lượng và tọa độ từng đối tượng |
+| Vẽ bộ bản vẽ 2D | Sinh DXF bằng **ezdxf** (`scripts/ve_dam_mau.py` là mẫu). Kỹ sư mở bằng **LibreCAD** để duyệt và in PDF |
+| Mô hình 3D, hình 3D lồng thép | **FreeCAD** (có sẵn công cụ cốt thép) điều khiển qua **freecad-mcp** |
+| Dựng lại công trình, đối chiếu vị trí với tệp gốc (IFC) | **Blender + Bonsai/IfcOpenShell** qua **mcp-for-blender**: đọc tệp gốc, dựng trên bản sao, đối chiếu số lượng và tọa độ từng đối tượng |
+| Công ty đã có bản quyền AutoCAD, ZWCAD hoặc Revit | Dùng MCP miễn phí tương ứng (cuối file `cai-dat-mcp.md`). Không mua thêm gì |
 
 ## 3. Quy trình vẽ một bộ bản vẽ
 
@@ -37,7 +40,7 @@ description: Vẽ bộ bản vẽ kết cấu BTCT (hố ga, bể, dầm, cột,
    - mặt cắt (đánh số 1-1, 2-2…);
    - khai triển thép (thành bể, vách: thép 2 lớp ghi rõ lớp trong và lớp ngoài);
    - chi tiết neo, nối;
-   - hình 3D lồng thép (Revit) nếu yêu cầu.
+   - hình 3D lồng thép (FreeCAD) nếu yêu cầu.
 
    Mỗi thanh thép có **số hiệu duy nhất**, ghi theo mẫu `SL Φd a s (số hiệu)`.
 4. **Lập bảng thống kê thép** từ chính dữ liệu đã vẽ, không gõ tay: số hiệu, Φ, chiều dài 1 thanh, số lượng, khối lượng = 0,00617 × d² × L × n. Xuất kèm CSV.
@@ -68,7 +71,7 @@ Ngoài script, rà thêm bằng mắt (xuất PNG hoặc screenshot qua MCP):
 - thép 2 lớp ghi rõ lớp;
 - chính tả tiếng Việt có dấu đúng quy định.
 
-Với file DWG, mở và xuất DXF qua MCP (hoặc ODA File Converter) rồi mới chạy script.
+Với file DWG, đổi sang DXF bằng LibreCAD hoặc ODA File Converter (miễn phí) rồi mới chạy script.
 
 ## 5. Ví dụ có sẵn
 

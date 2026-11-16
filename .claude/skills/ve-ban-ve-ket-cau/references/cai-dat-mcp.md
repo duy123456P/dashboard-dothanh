@@ -1,44 +1,68 @@
-# Kết nối Claude với AutoCAD / Revit qua MCP
+# Kết nối Claude với phần mềm vẽ qua MCP: bộ công cụ 100% MIỄN PHÍ
 
-MCP (Model Context Protocol) là "cổng kết nối" cho phép Claude gọi lệnh trong phần mềm CAD. Phần mềm phải chạy trên **máy Windows của kỹ sư**. Phiên Claude trên cloud không chạy được AutoCAD, nên khi làm trên cloud thì dùng đường DXF headless (ezdxf).
+MCP (Model Context Protocol) là "cổng kết nối" để Claude gọi lệnh trong phần mềm vẽ.
 
-Bảng dưới ghi hiện trạng các repo ngày 16/11/2026. Tất cả đều là mã nguồn mở, cần đọc README và thử trên **bản sao** trước khi dùng cho dự án thật.
+**Nguyên tắc chọn công cụ:**
+- phần mềm vẽ miễn phí và mã nguồn mở;
+- MCP server miễn phí;
+- ưu tiên repo nhiều sao nhất trên GitHub.
 
-## AutoCAD và CAD 2D
+Số sao và giấy phép ghi trong tài liệu này được kiểm tra ngày 16/11/2026.
 
-| Repo | ★ | Phù hợp khi | Ghi chú |
-|---|---:|---|---|
-| [U-C4N/Autocad-MCP](https://github.com/U-C4N/Autocad-MCP) (`pip install autocad-mcp-pro`) | 305 | AutoCAD bản đầy đủ (COM) hoặc headless | ⭐ Nhiều công cụ nhất (257). Có `READ_ONLY`, `TOOL_ALLOWLIST/DENYLIST`, chạy thử (dry run), nhật ký thao tác, công cụ QA. Mở DWG headless qua ODA File Converter |
-| [puran-water/autocad-mcp](https://github.com/puran-water/autocad-mcp) | 655 | AutoCAD **LT 2024+** | Điều khiển qua AutoLISP, kèm backend ezdxf headless. Có quy trình "qualify" trên bản vẽ nháp trước khi dùng thật |
-| [andyluu98/vn-autocad-claude](https://github.com/andyluu98/vn-autocad-claude) | 13 | Người dùng Việt, AutoCAD/LT 2024+ | Bản fork của puran-water, thân thiện tiếng Việt, hỗ trợ AutoCAD for Mac |
-| [AnCode666/multiCAD-mcp](https://github.com/AnCode666/multiCAD-mcp) | 186 | **ZWCAD, GstarCAD**, BricsCAD, AutoCAD | Hợp với các công ty dùng ZWCAD hoặc GstarCAD (phổ biến ở VN) |
+> ⚠️ AutoCAD và Revit là phần mềm **trả phí**. Các MCP server cho AutoCAD/Revit tuy miễn phí nhưng vẫn cần bản quyền phần mềm, nên **không** nằm trong bộ chính. Chỉ dùng khi công ty đã có sẵn bản quyền (xem cuối trang).
 
-Cấu hình cho Claude Code trên máy Windows (ví dụ với U-C4N):
+## Bộ chính (miễn phí hoàn toàn)
 
-```powershell
-pip install autocad-mcp-pro
-claude mcp add autocad -- autocad-mcp-pro
+| Việc | Phần mềm (miễn phí) | MCP / thư viện | ★ | Giấy phép |
+|---|---|---|---:|---|
+| **Vẽ 2D, xuất DXF** (mở được bằng mọi phần mềm CAD) | — (chạy không cần giao diện) | [mozman/ezdxf](https://github.com/mozman/ezdxf) | 1.531 | MIT |
+| **Xem, sửa 2D, in PDF** | [LibreCAD](https://github.com/LibreCAD/LibreCAD) | — | 6.602 | GPL |
+| **Mô hình 3D, lồng thép 3D, BIM** | [FreeCAD](https://github.com/FreeCAD/FreeCAD) (có sẵn bàn làm việc BIM và cốt thép) | [neka-nat/freecad-mcp](https://github.com/neka-nat/freecad-mcp) | 35.503 / 3.360 | LGPL / MIT |
+| **Dựng 3D, phối cảnh, BIM chuẩn IFC** | [Blender](https://www.blender.org) + add-on Bonsai ([IfcOpenShell](https://github.com/IfcOpenShell/IfcOpenShell)) | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | 34.618 / 2.958 | MIT / LGPL |
+| **Dựng nhanh khối công trình trên trình duyệt** | [Pascal Editor](https://github.com/pascalorg/editor) | MCP có sẵn (`pascal mcp connect`, chạy cục bộ, không cần tài khoản) | 25.547 | MIT |
+
+**Đổi DWG sang DXF:** LibreCAD mở được nhiều bản DWG. Nếu không mở được, dùng **ODA File Converter**: phần mềm miễn phí nhưng không phải mã nguồn mở, tải tại opendesign.com.
+
+## Cách dùng theo từng việc
+
+**1. Vẽ bộ bản vẽ 2D (hố ga, bể, dầm…):** Claude sinh DXF bằng ezdxf theo `quy_chuan.json`, giống script `ve_dam_mau.py`. Sau đó:
+- chạy `kiem_tra_ban_ve.py` để tự rà soát;
+- kỹ sư mở file bằng LibreCAD (hoặc AutoCAD nếu có) để duyệt và in.
+
+Cách này chạy được cả trên cloud, không cần cài phần mềm vẽ.
+
+**2. Lồng thép 3D:** FreeCAD có sẵn công cụ cốt thép (BIM → Reinforcement).
+
+```bash
+git clone https://github.com/neka-nat/freecad-mcp.git
+# Copy thư mục addon/FreeCADMCP vào thư mục Mod của FreeCAD, khởi động lại FreeCAD,
+# chọn workbench "MCP Addon" rồi bấm "Start RPC Server"
+claude mcp add freecad -- uvx freecad-mcp
 ```
 
-Khi chỉ rà soát bản vẽ, đặt biến môi trường `READ_ONLY=1` để server từ chối mọi lệnh ghi. Tên biến và lệnh chạy chính xác cần xem README của từng repo.
+Claude sẽ điều khiển FreeCAD: dựng cấu kiện, đặt thép theo số liệu, rồi xuất hình 3D và IFC.
 
-## Revit (mô hình 3D, lồng thép 3D, dựng lại công trình)
+**3. Dựng lại công trình và đối chiếu với tệp gốc** (ví dụ tòa nhà nhiều tầng, hàng nghìn tấm kính):
+- Đọc tệp IFC gốc bằng IfcOpenShell ở chế độ chỉ đọc.
+- Dựng lại trong Blender/Bonsai hoặc FreeCAD trên **bản sao**.
+- Đối chiếu từng đối tượng: số lượng bằng nhau, tọa độ lệch trong dung sai.
+- Báo cáo cho kỹ sư.
 
-| Repo | ★ | Ghi chú |
-|---|---:|---|
-| [mcp-servers-for-revit/mcp-servers-for-revit](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit) | 450 | ⭐ Phổ biến nhất. Revit 2020–2026. Gồm MCP server (Node) và add-in (C#) |
-| [Sam-AEC/aec-model-bridge](https://github.com/Sam-AEC/aec-model-bridge) | 124 | ⭐ **Mặc định chặn ghi, phải duyệt kế hoạch** trước khi sửa mô hình. Hợp với nguyên tắc "kỹ sư nắm quyền". Bản dev, chưa phát hành chính thức |
-| [bimwright/rvt-mcp](https://github.com/bimwright/rvt-mcp) | 133 | Revit 2022–2027, có README tiếng Việt, có bộ cài cho Claude Code (`-Client claude`) |
+```bash
+claude mcp add blender -- uvx mcp-for-blender
+```
 
-**Dựng lại mô hình và đối chiếu với tệp gốc** (ví dụ tòa nhà 25 tầng, hơn 1.700 tấm kính):
-1. Đọc tệp gốc ở chế độ chỉ đọc, xuất danh sách đối tượng (loại, ID, tọa độ, kích thước).
-2. Dựng trên bản sao.
-3. Đối chiếu từng đối tượng: số lượng phải bằng nhau, độ lệch tọa độ trong dung sai, không thiếu và không thừa.
-4. Báo cáo cho kỹ sư.
+## An toàn khi dùng MCP
 
-## Thứ tự triển khai đề xuất
+- Chỉ làm trên **bản sao hoặc bản nháp**. Không mở trực tiếp file gốc của dự án để sửa.
+- Mọi lệnh lưu bản chính thức phải được kỹ sư xác nhận (xem SKILL.md, mục 0).
+- `mcp-for-blender` và `freecad-mcp` cho phép chạy mã Python tùy ý trong phần mềm. Chỉ dùng trên máy làm việc, không mở file lạ cùng lúc.
 
-1. Chốt `quy_chuan.json` và block khung tên của công ty.
-2. Cài một server AutoCAD: U-C4N nếu dùng AutoCAD bản đầy đủ, multiCAD nếu dùng ZWCAD hoặc GstarCAD.
-3. Thử vẽ lại một cấu kiện đã có bản vẽ gốc. Chạy `kiem_tra_ban_ve.py --khoi-luong-goc` để chứng minh khối lượng thép không đổi.
-4. Mở rộng sang Revit khi cần 3D.
+## Chỉ dùng khi công ty đã có bản quyền AutoCAD hoặc Revit
+
+| Phần mềm | MCP miễn phí nhiều sao nhất | ★ | Giấy phép |
+|---|---|---:|---|
+| AutoCAD LT 2024+ | [puran-water/autocad-mcp](https://github.com/puran-water/autocad-mcp) | 655 | MIT |
+| AutoCAD bản đầy đủ | [U-C4N/Autocad-MCP](https://github.com/U-C4N/Autocad-MCP) | 305 | MIT |
+| ZWCAD, GstarCAD, BricsCAD | [AnCode666/multiCAD-mcp](https://github.com/AnCode666/multiCAD-mcp) | 186 | Apache-2.0 |
+| Revit | [mcp-servers-for-revit/mcp-servers-for-revit](https://github.com/mcp-servers-for-revit/mcp-servers-for-revit) | 450 | MIT |
