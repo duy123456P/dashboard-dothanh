@@ -131,7 +131,6 @@ def ve(p, thu_muc):
     kt(msp, (ox, 0), (ox + W, 0), -400)
     kt(msp, (ox, Ht), (ox, td), -300)
     kt(msp, (ox, td), (ox, 0), -300)
-    kt(msp, (ox, 0), (ox, -100), -300)
     kt(msp, (ox, Ht), (ox, -100), -600)
     chu(msp, "MẶT CẮT 1-1  TL 1/25", ox + W / 2, -850, 5.0, can="MIDDLE_CENTER")
 
