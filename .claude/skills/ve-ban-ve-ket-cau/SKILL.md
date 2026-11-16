@@ -75,6 +75,9 @@ Với file DWG, đổi sang DXF bằng LibreCAD hoặc ODA File Converter (miễ
 
 ## 5. Ví dụ có sẵn
 
+`scripts/ve_ho_ga.py` vẽ hố ga hộp vuông có thép 2 lớp, gồm mặt bằng, mặt cắt 1-1, khai triển thép thành, bảng thép và hình 3D lồng thép. Tham số chỉnh qua dòng lệnh (`--B --H --t --td --d-dung …`). Mặc định là số liệu giả định. Kết quả mẫu nằm ở `ban-ve-nhap/HG1/`.
+
+
 `scripts/ve_dam_mau.py` vẽ bản thép dầm D1 gồm:
 - mặt cắt dọc và mặt cắt 1-1 ở tỷ lệ 1/25;
 - tờ A3 có khung tên và bảng thống kê thép.
