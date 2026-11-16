@@ -1,0 +1,32 @@
+{
+  "_ghi_chu": "Quy chuẩn vẽ mẫu — CÔNG TY CẦN RÀ SOÁT VÀ SỬA cho đúng tiêu chuẩn nội bộ. Script kiem_tra_ban_ve.py đọc file này.",
+  "layers": {
+    "KC-TRUC":        {"mau": 1, "net": "CENTER",     "day_net": 0.13, "mo_ta": "Lưới trục"},
+    "KC-BETONG":      {"mau": 7, "net": "CONTINUOUS", "day_net": 0.35, "mo_ta": "Đường bao bê tông"},
+    "KC-BETONG-KHUAT":{"mau": 8, "net": "HIDDEN",     "day_net": 0.18, "mo_ta": "Nét khuất"},
+    "KC-THEP-CHU":    {"mau": 1, "net": "CONTINUOUS", "day_net": 0.50, "mo_ta": "Thép chủ"},
+    "KC-THEP-DAI":    {"mau": 3, "net": "CONTINUOUS", "day_net": 0.25, "mo_ta": "Thép đai"},
+    "KC-THEP-KYHIEU": {"mau": 2, "net": "CONTINUOUS", "day_net": 0.18, "mo_ta": "Ký hiệu, đường dẫn thép"},
+    "KC-KICHTHUOC":   {"mau": 4, "net": "CONTINUOUS", "day_net": 0.13, "mo_ta": "Kích thước"},
+    "KC-CHU":         {"mau": 7, "net": "CONTINUOUS", "day_net": 0.18, "mo_ta": "Ghi chú, tên hình vẽ"},
+    "KC-MATCAT":      {"mau": 6, "net": "CONTINUOUS", "day_net": 0.35, "mo_ta": "Ký hiệu mặt cắt"},
+    "KC-HATCH":       {"mau": 9, "net": "CONTINUOUS", "day_net": 0.09, "mo_ta": "Vật liệu mặt cắt"},
+    "KC-BANGTK":      {"mau": 7, "net": "CONTINUOUS", "day_net": 0.18, "mo_ta": "Bảng thống kê thép"},
+    "KHUNGTEN":       {"mau": 7, "net": "CONTINUOUS", "day_net": 0.50, "mo_ta": "Khung bản vẽ, khung tên"},
+    "DEFPOINTS":      {"mau": 7, "net": "CONTINUOUS", "day_net": 0.00, "mo_ta": "Mặc định AutoCAD"}
+  },
+  "layer_cam_ve": ["0"],
+  "kieu_chu_hop_le": ["KC-VN", "Standard"],
+  "chieu_cao_chu_in_mm": [2.5, 3.5, 5.0, 7.0],
+  "ty_le_hop_le": [10, 20, 25, 50, 100, 200],
+  "kho_giay": {"A3": [420, 297], "A1": [841, 594]},
+  "khung_ten_truong_bat_buoc": ["TEN_CONG_TRINH", "TEN_BAN_VE", "SO_HIEU", "TY_LE", "NGAY", "THIET_KE", "KIEM_TRA", "CHU_TRI"],
+  "thep": {
+    "duong_kinh_hop_le": [6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32],
+    "mac_theo_duong_kinh": {"<=10": "CB240-T", ">10": "CB400-V"},
+    "ky_hieu": "Φ",
+    "mau_ghi_chu": "SL Φd a khoảng cách (số hiệu) — ví dụ: 4Φ18 (1), Φ8a150 (3)"
+  },
+  "dung_sai_khoi_luong_thep_pct": 0.5,
+  "khoang_ho_chu_toi_thieu_mm_in": 0.5
+}
