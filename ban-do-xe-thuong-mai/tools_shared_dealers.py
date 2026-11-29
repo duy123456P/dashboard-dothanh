@@ -20,6 +20,11 @@ NOT_YET = set()
 BRANCH_AT = {"68 ql1a an phu dong": "XNK TM Ô Tô Vũ Hùng"}
 # Anh Duy xác nhận 29/11/2026: là đối thủ, không phải đại lý Đô Thành
 RIVAL = {"Công ty TNHH Cơ khí Ô tô Phú Cường (Đồng Tháp)": "ĐT Tiền Giang"}
+# Danh sách hãng ghi rõ cơ sở là của chính Đô Thành (trạm dịch vụ Dongfeng tại Đô Thành Long An): gộp đúng đại lý, ghim vị trí
+NAME_DT = {"CTCP Ô tô Đô Thành Long An (CS1)": "ĐT Long An", "CTCP Ô tô Đô Thành Long An (CS2 – Cai Lậy)": "ĐT Tiền Giang"}
+NAME_DT_NOTE = "Danh sách 8 hãng anh Duy gửi 29/11/2026: trạm dịch vụ 3S Dongfeng tại đại lý Đô Thành"
+# so khớp nhầm (khác phường thực tế): không gộp
+NO_MATCH = {"Hoàng Hiệp – TP.HCM"}  # 239 QL1A An Phú Tây, Bình Chánh ≠ An Phú Đông
 BRANCH_REL = "chi nhánh đại lý Đô Thành, khác địa chỉ"
 import unicodedata as _u
 _fo = lambda x: _u.normalize("NFD", x.replace("đ", "d").replace("Đ", "D")).encode("ascii", "ignore").decode().lower()
@@ -31,6 +36,13 @@ for d in C["dealers"]:
         for k, v in d.pop("orig").items():
             if v is None: d.pop(k, None)
             else: d[k] = v
+    if d["name"] in NO_MATCH: continue
+    if d["name"] in NAME_DT:
+        o = next(x for x in NET["dealers"] if (x.get("salesKey") or x["name"]) == NAME_DT[d["name"]]); tk = NAME_DT[d["name"]]
+        d.update({"sharedKey": tk, "sharedName": o["name"], "sharedRel": "cùng địa chỉ", "sharedNote": NAME_DT_NOTE, "multi": True, "orig": {k: d.get(k) for k in ("lat", "lng", "map", "geo")}})
+        d["sharedDT"] = tk + " (cùng địa chỉ, " + NAME_DT_NOTE + ")"
+        gg = o.get("gm") or [o["lat"], o["lng"]]; d["lat"], d["lng"] = round(gg[0], 6), round(gg[1], 6); d["geo"] = "ghim theo đại lý Đô Thành cùng địa chỉ"; d["pinned"] = True
+        d["map"] = "https://www.google.com/maps/search/?api=1&query=%s,%s" % (d["lat"], d["lng"]); hits.append(("cùng địa chỉ", tk, d["b"], d["name"])); continue
     if not d.get("addr"):  # website hãng chỉ công bố tọa độ (Thaco Truck): so khoảng cách với đại lý Đô Thành
         if d.get("lat") is None: continue
         best = min(((km(d, {"lat": (o.get("gm") or [o["lat"]])[0], "lng": (o.get("gm") or [0, o["lng"]])[1]}), o) for o in NET["dealers"]), key=lambda x: x[0])
