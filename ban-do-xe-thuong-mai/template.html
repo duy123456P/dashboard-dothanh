@@ -542,6 +542,10 @@ const CENTERS = (() => {
   return ds.concat(extra);
 })();
 const DEALER_SALES = NET.dealers.filter(d => d.leCum != null);
+/* đại lý Đô Thành kinh doanh nhiều thương hiệu: điểm bán đối thủ cùng địa chỉ (tools_shared_dealers.py) */
+const MULTI = (() => { const m = {}; (CNET.dealers || []).forEach(d => { if(d.sharedKey && d.sharedRel === "cùng địa chỉ") (m[d.sharedKey] = m[d.sharedKey] || []).push(d); }); return m; })();
+const multiOf = c => MULTI[c.salesKey || c.name] || null;
+const BRAND_NM = {thaco:"Thaco", teraco:"Teraco", jac:"JAC", foton:"Foton", tmt:"TMT", isuzu:"Isuzu", veam:"VEAM", kimlong:"Kim Long"};
 const BASE_DEALERS = JSON.parse(JSON.stringify(NET.dealers));
 const SRC = JSON.parse(document.getElementById("src-data").textContent);
 const PRODUCTS = JSON.parse(document.getElementById("prod-data").textContent);
@@ -966,13 +970,14 @@ function drawOverlay(){
   overlayTex.needsUpdate = true; needOverlay = false; needHl = true;
 }
 /* pins: constant on-screen size so they never swamp the map when zooming in */
-function pinTexture(id, type){
+function pinTexture(id, type, multi){
   const cv = document.createElement("canvas"); cv.width = 192; cv.height = 256; const c = cv.getContext("2d");
   const col = css(type === "C1" ? "--pin-4s" : type === "C2" ? "--pin-3s" : "--pin-tdv");
   c.scale(2, 2); c.shadowColor = col; c.shadowBlur = 12;
   c.beginPath(); c.moveTo(48,124); c.bezierCurveTo(30,92,10,72,10,46); c.arc(48,46,38,Math.PI,0); c.bezierCurveTo(86,72,66,92,48,124); c.closePath();
   c.fillStyle = col; c.fill(); c.shadowBlur = 0; c.lineWidth = 5; c.strokeStyle = "#fff"; c.stroke();
   c.fillStyle = type === "TDV" ? "#1a1300" : "#fff"; c.font = (String(id).length > 2 ? "700 28px" : "700 36px") + " Chakra Petch, Arial"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(id), 48, 48);
+  if(multi){ c.beginPath(); for(let i = 0; i < 10; i++){ const r = i % 2 ? 9 : 22, a = -Math.PI / 2 + i * Math.PI / 5; c[i ? "lineTo" : "moveTo"](76 + r * Math.cos(a), 22 + r * Math.sin(a)); } c.closePath(); c.fillStyle = "#ff2d2d"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#fff"; c.stroke(); }
   const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
 }
 function compTexture(col){
@@ -1014,7 +1019,7 @@ function custTip(o){
 }
 function buildPins(){
   CENTERS.forEach(c => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({map: pinTexture(c.id, c.type), depthTest: true, transparent: true, sizeAttenuation: false}));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({map: pinTexture(c.id, c.type, !!multiOf(c)), depthTest: true, transparent: true, sizeAttenuation: false}));
     const sz = c.type === "C1" ? 0.046 : c.type === "C2" ? 0.036 : 0.032; s.scale.set(sz*0.75, sz, 1); s.center.set(0.5, 0); s.userData = {center: c, sz}; s.renderOrder = 5;
     pinGroup.add(s);
   });
@@ -1167,7 +1172,7 @@ function centerTip(c){
   const r = findRow(c.province);
   return `<div class="t"><span class="dot" style="background:${css(c.type==="C1"?"--pin-4s":c.type==="C2"?"--pin-3s":"--pin-tdv")}"></span>${c.id}. ${esc(c.name)}</div>
     <div class="muted">${c.type==="C1"?"Đại lý cấp 1 · "+esc(c.region):c.type==="C2"?"Đại lý cấp 2 · "+esc(c.region):"Trạm dịch vụ ủy quyền"}${c.svc?" · có trạm dịch vụ ủy quyền":""}</div>
-    ${(c.addr || c.address) ? `<div class="muted">${esc(c.addr || c.address)}${c.phone?" · "+esc(c.phone):""}</div>` : ""}<div class="tiny" style="color:var(--cyan)">Nhấn vào ghim để mở Google Maps${c.gm ? " (tọa độ chính thức dothanhauto.com)" : " (tìm theo tên)"}</div>
+    ${(c.addr || c.address) ? `<div class="muted">${esc(c.addr || c.address)}${c.phone?" · "+esc(c.phone):""}</div>` : ""}${multiOf(c) ? `<div style="color:#ff6b6b;font-weight:600">★ Kinh doanh nhiều thương hiệu: Đô Thành, ${esc([...new Set(multiOf(c).map(x => BRAND_NM[x.b] || x.b))].join(", "))}</div>` : ""}<div class="tiny" style="color:var(--cyan)">Nhấn vào ghim để mở Google Maps${c.gm ? " (tọa độ chính thức dothanhauto.com)" : " (tìm theo tên)"}</div>
     <div class="g num"><span>Tỉnh</span><b>${esc(c.province)}</b><span>Khu vực</span><b>${esc(r?r.zone:"")}</b>
     ${c.leCum!=null ? `<span>Bán lẻ lũy kế T10</span><b>${fmtInt(c.leCum)} xe</b><span>KH lũy kế T10</span><b>${fmtInt(c.khCum)} xe · ${fmtInt(c.leCum/c.khCum*100)}%</b><span>Tháng 10 (TH/KH)</span><b>${fmtInt(c.thT10)} / ${fmtInt(c.khT10)} xe</b><span>Bán sỉ lũy kế T9</span><b>${fmtInt(c.siT9)} xe</b>${c.grade?`<span>Xếp hạng năng lực</span><b>${c.grade} · ${fmt1(c.score)} điểm</b>`:""}` : c.tier==="C2" ? `<span>Số bán</span><b>gộp vào đại lý cấp 1 / ĐL khác</b>` : ""}
     <span>ĐK mới xe tải tỉnh</span><b>${r?fmtInt(r._market):"—"} xe</b></div>`;
