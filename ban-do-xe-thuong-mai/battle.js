@@ -60,7 +60,7 @@ function inProv(){ const p = S.prov; return {
 /* ---------- truyền thông, nhận diện: mọi thông tin có liên kết nguồn ---------- */
 function mediaLinks(k){ const b = bm(k); if(!b) return '<span class="muted">chưa có dữ liệu</span>'; const L = (b.links || []).map(l => lnk(l.u, l.t, l.v)).join(" · ");
   const q = b.q || b.name, S = `tìm video: ${lnk(srch(q + " quảng cáo", "yt"), "YouTube")} · ${lnk(srch(q + " showroom xưởng dịch vụ", "yt"), "showroom, xưởng")} · ${lnk(srch(q, "tt"), "TikTok")} · ${lnk(srch(q, "fb"), "Facebook")}`;
-  return (L || '<span class="muted">chưa có liên kết chính thức đã xác nhận</span>') + `<br><span class="tiny muted">${S}</span>`; }
+  return (L || '<span class="muted">chưa có liên kết chính thức đã xác nhận</span>') + (b.socialNote ? `<br><span class="tiny" style="color:#ffb020">${esc(b.socialNote)}</span>` : "") + `<br><span class="tiny muted">${S}</span>`; }
 const OFF = k => k === "dt" ? CV.NET.dealers.length + CV.NET.stations.length : compPoints().filter(c => c.b === k).length;
 function mediaPanel(){
   const keys = ["dt"].concat(Object.keys(BR)), off = k => k === "dt" ? OFF("dt") : OFF(k);
