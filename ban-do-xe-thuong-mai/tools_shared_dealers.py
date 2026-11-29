@@ -13,15 +13,22 @@ CONFIRMED = {(k, b): "Anh Duy xác nhận 29/11/2026" for k, bs in {"XNK TM Ô T
 # Đại lý cấp 1 của DAC chỉ kinh doanh sản phẩm Đô Thành: điểm hãng khác gần đó là đối thủ (chủ đầu tư khác), không gộp, không ghim
 ONLY_DT = {"ĐT Đà Nẵng": "Anh Duy xác nhận 29/11/2026: ĐT Đà Nẵng là đại lý cấp 1 của DAC, chỉ kinh doanh sản phẩm Đô Thành; điểm này là đối thủ của chủ đầu tư khác"}
 # Anh Duy xác nhận 29/11/2026: cùng tên doanh nghiệp, khác địa chỉ = chi nhánh của chính đại lý Đô Thành, kinh doanh cả thương hiệu đối thủ
-BRANCH = {"Ô Tô Hiền Nhung", "Dũng Lạc", "Hưng Vượng", "Ô Tô Quang Phát", "Ô Tô Hải Thành", "Hồng Vinh", "Hùng Tuyến", "Ô Tô Nhật Dương", "TM An Mạnh", "Ô Tô Khánh Chi", "Phước Lộc"}
+BRANCH = {"TM Quốc Tú",  # anh Duy xác nhận: CĐT Quốc Tú kinh doanh cùng lúc nhiều thương hiệu
+          "Ô Tô Hiền Nhung", "Dũng Lạc", "Hưng Vượng", "Ô Tô Quang Phát", "Ô Tô Hải Thành", "Hồng Vinh", "Hùng Tuyến", "Ô Tô Nhật Dương", "TM An Mạnh", "Ô Tô Khánh Chi", "Phước Lộc"}
 # điểm mới xuất hiện sau ngày xác nhận, chưa được anh Duy xác nhận dù cùng hãng đã xác nhận: giữ "cần xác minh"
 NOT_YET = set()
 # Anh Duy xác nhận 29/11/2026: Ô tô Miền Nam (68 QL1A, An Phú Đông) thuộc đại lý Vũ Hùng = chi nhánh khác địa chỉ, giữ tọa độ chi nhánh
 BRANCH_AT = {"68 ql1a an phu dong": "XNK TM Ô Tô Vũ Hùng"}
 # Anh Duy xác nhận 29/11/2026: là đối thủ, không phải đại lý Đô Thành
-RIVAL = {"Công ty TNHH Cơ khí Ô tô Phú Cường (Đồng Tháp)": "ĐT Tiền Giang"}
+RIVAL = {"Công ty TNHH Cơ khí Ô tô Phú Cường (Đồng Tháp)": "ĐT Tiền Giang",
+         # anh Duy xác nhận 29/11/2026 (lần 2): là đối thủ của Đô Thành
+         "CTCP Ô tô Đô Thành Long An (CS1)": "ĐT Long An", "CTCP Ô tô Đô Thành Long An (CS2 – Cai Lậy)": "ĐT Tiền Giang",
+         "CTCP Nhân Lực – TP.HCM": "XNK TM Ô Tô Vũ Hùng", "Phú Mẫn Auto (Bình Dương & Q.12)": "XNK TM Ô Tô Vũ Hùng", "TQ Wuling Miền Nam": "XNK TM Ô Tô Vũ Hùng",
+         "Phú Mẫn": "XNK TM Ô Tô Vũ Hùng",  # VM Motors Phú Mẫn, cùng doanh nghiệp Phú Mẫn 632 QL1A với Dongfeng
+         "THACO AUTO Tải Bus - Hà Nội": "Auto Đông Nam - CN Chương Mỹ", "Thaco Truck Xưởng Giải Phóng": "Auto Đông Nam - CN Chương Mỹ", "Thaco Truck Xưởng Hà Đông": "Auto Đông Nam - CN Chương Mỹ",
+         "Thaco Truck Xưởng Bắc Ninh": "Ô Tô Nhật Dương"}
 # Danh sách hãng ghi rõ cơ sở là của chính Đô Thành (trạm dịch vụ Dongfeng tại Đô Thành Long An): gộp đúng đại lý, ghim vị trí
-NAME_DT = {"CTCP Ô tô Đô Thành Long An (CS1)": "ĐT Long An", "CTCP Ô tô Đô Thành Long An (CS2 – Cai Lậy)": "ĐT Tiền Giang"}
+NAME_DT = {}  # anh Duy xác nhận: hai trạm Dongfeng mang tên Đô Thành Long An là đối thủ (xem RIVAL)
 NAME_DT_NOTE = "Danh sách 8 hãng anh Duy gửi 29/11/2026: trạm dịch vụ 3S Dongfeng tại đại lý Đô Thành"
 # so khớp nhầm (khác phường thực tế): không gộp
 NO_MATCH = {"Hoàng Hiệp – TP.HCM"}  # 239 QL1A An Phú Tây, Bình Chánh ≠ An Phú Đông
@@ -37,6 +44,10 @@ for d in C["dealers"]:
             if v is None: d.pop(k, None)
             else: d[k] = v
     if d["name"] in NO_MATCH: continue
+    _t = next((x for x in NET["dealers"] if (x.get("salesKey") or x["name"]) == RIVAL.get(d["name"])), None)
+    _g = (_t.get("gm") or [_t["lat"], _t["lng"]]) if _t else None
+    if d["name"] in RIVAL and (d.get("lat") is None or km(d, {"lat": _g[0], "lng": _g[1]}) < 5):  # cùng tên ở nơi khác thì không áp
+        d["rivalNear"] = RIVAL[d["name"]]; d["rivalNote"] = "Anh Duy xác nhận 29/11/2026: đối thủ, không thuộc đại lý Đô Thành"; hits.append(("đối thủ (anh Duy xác nhận)", d["rivalNear"], d["b"], d["name"])); continue
     if d["name"] in NAME_DT:
         o = next(x for x in NET["dealers"] if (x.get("salesKey") or x["name"]) == NAME_DT[d["name"]]); tk = NAME_DT[d["name"]]
         d.update({"sharedKey": tk, "sharedName": o["name"], "sharedRel": "cùng địa chỉ", "sharedNote": NAME_DT_NOTE, "multi": True, "orig": {k: d.get(k) for k in ("lat", "lng", "map", "geo")}})
@@ -67,8 +78,6 @@ for d in C["dealers"]:
             near = [x for x in NET["dealers"] if km(x, o) < 3]
             if near: t = min(near, key=lambda x: km(x, o))
         tk = t.get("salesKey") or t["name"]
-        if d["name"] in RIVAL:
-            d["rivalNear"] = RIVAL[d["name"]]; d["rivalNote"] = "Anh Duy xác nhận 29/11/2026: đối thủ, không thuộc đại lý Đô Thành"; hits.append(("đối thủ (anh Duy xác nhận)", d["rivalNear"], d["b"], d["name"])); break
         if tk in ONLY_DT:
             d["rivalNear"] = tk; d["rivalNote"] = ONLY_DT[tk]; hits.append(("đối thủ sát đại lý cấp 1", tk, d["b"], d["name"])); break
         d["sharedKey"] = tk; d["sharedName"] = t["name"]
