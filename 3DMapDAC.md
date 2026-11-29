@@ -353,6 +353,7 @@ warDlg: bản đồ SVG 2D đối thủ, đại lý, trạm, điểm đề xuấ
   - `rivalNear`: điểm đối thủ sát đại lý cấp 1 chỉ bán Đô Thành (ĐT Đà Nẵng, anh Duy xác nhận 29/11/2026), không gộp, không ghim.
   - Còn lại `sharedRel` có "cần xác minh": chỉ ghi chú, chờ xác nhận.
 - Hệ thống đại lý JAC (61 điểm) nạp từ file Excel bằng `tools_sync_jac_xlsx.py` (nguồn `jac_xlsx`).
+- Thaco Truck (133 điểm, tọa độ hãng, không có địa chỉ) nạp bằng `tools_sync_thaco_web.py`; điểm không địa chỉ được rà trùng theo khoảng cách (dưới 1 km: cần xác minh; cặp đã xác nhận: dưới 3 km).
 
 ### 8.25 `updater.js`: Cập nhật từ mạng (10 dòng)
 Nút dùng luồng tìm kiếm web của Ben (CV.askAi) với yêu cầu bắt buộc kèm nguồn và ngày.
