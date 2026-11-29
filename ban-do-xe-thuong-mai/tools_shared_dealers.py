@@ -14,6 +14,8 @@ CONFIRMED = {(k, b): "Anh Duy xác nhận 29/11/2026" for k, bs in {"XNK TM Ô T
 ONLY_DT = {"ĐT Đà Nẵng": "Anh Duy xác nhận 29/11/2026: ĐT Đà Nẵng là đại lý cấp 1 của DAC, chỉ kinh doanh sản phẩm Đô Thành; điểm này là đối thủ của chủ đầu tư khác"}
 # Anh Duy xác nhận 29/11/2026: cùng tên doanh nghiệp, khác địa chỉ = chi nhánh của chính đại lý Đô Thành, kinh doanh cả thương hiệu đối thủ
 BRANCH = {"Ô Tô Hiền Nhung", "Dũng Lạc", "Hưng Vượng", "Ô Tô Quang Phát", "Ô Tô Hải Thành", "Hồng Vinh", "Hùng Tuyến", "Ô Tô Nhật Dương", "TM An Mạnh", "Ô Tô Khánh Chi", "Phước Lộc"}
+# điểm mới xuất hiện sau ngày xác nhận, chưa được anh Duy xác nhận dù cùng hãng đã xác nhận: giữ "cần xác minh"
+NOT_YET = {"Công ty TNHH XNK Ô tô Miền Nam"}  # JAC 68 QL1A An Phú Đông (danh sách JAC 29/11/2026), cùng số nhà với VEAM "Công ty ô tô Miền Nam"
 BRANCH_REL = "chi nhánh đại lý Đô Thành, khác địa chỉ"
 import unicodedata as _u
 _fo = lambda x: _u.normalize("NFD", x.replace("đ", "d").replace("Đ", "D")).encode("ascii", "ignore").decode().lower()
@@ -38,7 +40,7 @@ for d in C["dealers"]:
         if tk in ONLY_DT:
             d["rivalNear"] = tk; d["rivalNote"] = ONLY_DT[tk]; hits.append(("đối thủ sát đại lý cấp 1", tk, d["b"], d["name"])); break
         d["sharedKey"] = tk; d["sharedName"] = t["name"]
-        if rel != "cùng địa chỉ" and (d["sharedKey"], d["b"]) in CONFIRMED: rel = "cùng địa chỉ"; d["sharedNote"] = CONFIRMED[(d["sharedKey"], d["b"])]
+        if rel != "cùng địa chỉ" and (d["sharedKey"], d["b"]) in CONFIRMED and d["name"] not in NOT_YET: rel = "cùng địa chỉ"; d["sharedNote"] = CONFIRMED[(d["sharedKey"], d["b"])]
         d["sharedRel"] = rel; d["sharedDT"] = d["sharedKey"] + " (" + rel + (", " + d["sharedNote"] if d.get("sharedNote") else "") + ")"
         if rel == "cùng địa chỉ":
             d["multi"] = True; d["orig"] = {k: d.get(k) for k in ("lat", "lng", "map", "geo")}

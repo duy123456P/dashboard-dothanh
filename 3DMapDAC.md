@@ -352,6 +352,7 @@ warDlg: bản đồ SVG 2D đối thủ, đại lý, trạm, điểm đề xuấ
   - `multi: true` khi điểm hãng khác cùng địa chỉ đại lý Đô Thành (ghim về tọa độ đại lý, tọa độ gốc giữ ở `orig`) hoặc là chi nhánh khác địa chỉ của chính đại lý đó (`sharedRel` "chi nhánh đại lý Đô Thành, khác địa chỉ", giữ tọa độ chi nhánh, sao đỏ nhỏ trên 2D và kim cương có sao trên 3D).
   - `rivalNear`: điểm đối thủ sát đại lý cấp 1 chỉ bán Đô Thành (ĐT Đà Nẵng, anh Duy xác nhận 29/11/2026), không gộp, không ghim.
   - Còn lại `sharedRel` có "cần xác minh": chỉ ghi chú, chờ xác nhận.
+- Hệ thống đại lý JAC (61 điểm) nạp từ file Excel bằng `tools_sync_jac_xlsx.py` (nguồn `jac_xlsx`).
 
 ### 8.25 `updater.js`: Cập nhật từ mạng (10 dòng)
 Nút dùng luồng tìm kiếm web của Ben (CV.askAi) với yêu cầu bắt buộc kèm nguồn và ngày.
