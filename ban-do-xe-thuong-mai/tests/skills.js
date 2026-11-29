@@ -14,7 +14,7 @@ const ARGS = {
   const ctx = await b.newContext({viewport: {width: 1300, height: 900}, offline: true}); const p = await ctx.newPage(); const net = [];
   p.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url().slice(0, 80)); });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console ' + m.text().slice(0, 100)); });
-  await p.goto('file:///home/user/dashboard-dothanh/ban-do-xe-thuong-mai/index.html'); await p.waitForTimeout(6000);
+  await p.goto(('file://'+require('path').resolve(__dirname,'..','index.html'))); await p.waitForTimeout(6000);
   await p.evaluate(() => window.__CV.view3d.stopIntro());
   const res = await p.evaluate(async (ARGS) => {
     const CV = window.__CV, all = CV.aiTools.concat(CV.tools), out = [];

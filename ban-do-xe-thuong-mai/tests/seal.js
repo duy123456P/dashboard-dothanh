@@ -4,7 +4,7 @@ const {chromium} = require('playwright');
   const ctx = await b.newContext({viewport: {width: 1400, height: 1000}, offline: true}); const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push('PE ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('CE ' + m.text().slice(0, 150)); });
   await p.addInitScript(() => { const F = function(){ const o = this; window.__inst = o; o.start = () => {}; o.stop = () => { setTimeout(() => o.onend && o.onend(), 10); }; }; window.webkitSpeechRecognition = F; window.SpeechRecognition = F; });
-  await p.goto('file:///home/user/dashboard-dothanh/ban-do-xe-thuong-mai/index.html'); await p.waitForTimeout(6000);
+  await p.goto(('file://'+require('path').resolve(__dirname,'..','index.html'))); await p.waitForTimeout(6000);
   await p.evaluate(() => { window.__CV.view3d.stopIntro(); window.__CV.openAi(true); window.__CV.benTab('Meet'); }); await p.waitForTimeout(400);
   const T = (s, v) => p.evaluate(([s, v]) => { const e = document.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); }, [s, v]);
   const K = s => p.evaluate(s => document.querySelector(s).click(), s);

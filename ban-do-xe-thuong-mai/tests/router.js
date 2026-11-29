@@ -16,7 +16,7 @@ const Q = [
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
   const ctx = await b.newContext({viewport: {width: 1300, height: 900}, offline: true}); const p = await ctx.newPage(); const errs = [], net = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) net.push(r.url()); });
-  await p.goto('file:///home/user/dashboard-dothanh/ban-do-xe-thuong-mai/index.html'); await p.waitForTimeout(6000);
+  await p.goto(('file://'+require('path').resolve(__dirname,'..','index.html'))); await p.waitForTimeout(6000);
   await p.evaluate(() => window.__CV.view3d.stopIntro());
   const res = await p.evaluate(async Q => { const CV = window.__CV, out = []; for (const [q, exp] of Q) { const t0 = performance.now(); let r; try { r = await CV.offlineBen(q); } catch (e) { r = {err: e.message}; } const ms = Math.round(performance.now() - t0); const foot = r && r.foot || ''; const got = (foot.match(/Kỹ năng: (\w+)/) || [])[1] || (r && r.html ? 'HTML:' + r.html.replace(/<[^>]+>/g, ' ').slice(0, 50) : r && r.err); out.push([q, exp, got, ms]); document.querySelectorAll('dialog[open]').forEach(d => d.close()); } return out; }, Q);
   let ok = 0; res.forEach(([q, e, g, ms]) => { const good = e === g; if (good) ok++; else console.log('SAI:', q, '→ mong', e, 'được', g); });

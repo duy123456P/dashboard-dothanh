@@ -3,7 +3,7 @@ const {chromium} = require('playwright');
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
   const p = await b.newPage({viewport: {width: 1400, height: 1000}}); const errs = [];
   p.on('pageerror', e => errs.push('PE ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('CE ' + m.text()); });
-  await p.goto('file:///home/user/dashboard-dothanh/ban-do-xe-thuong-mai/index.html'); await p.waitForTimeout(6000);
+  await p.goto(('file://'+require('path').resolve(__dirname,'..','index.html'))); await p.waitForTimeout(6000);
   const r = await p.evaluate(() => { const CV = window.__CV, o = {};
     const g = JSON.parse(document.getElementById('geo-data').textContent); o.geo = [g.type, g.features && g.features.length, JSON.stringify(g.features && g.features[0].properties)];
     o.byProv = JSON.stringify(Object.entries(CV.CUST.buyers.byProv)[0]); o.loy = JSON.stringify(Object.keys(CV.CUST.loyalty)); o.loyp = JSON.stringify(CV.CUST.loyalty.byProv ? Object.entries(CV.CUST.loyalty.byProv)[0] : null);
