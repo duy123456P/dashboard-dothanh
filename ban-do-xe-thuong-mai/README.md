@@ -56,6 +56,7 @@ GitHub → Settings → Secrets and variables → Actions → sửa `MAP_PASSWOR
 | `python3 tools_sync_kimlong.py <showroom.html> <tram-dich-vu.html>` | kimlongmotor.vn (hệ thống showroom, trạm dịch vụ) | `compnet.json`: 26 showroom, 13 trạm Kim Long có tọa độ; đánh dấu trùng địa chỉ đại lý Đô Thành |
 | `python3 tools_sync_dealers_web.py <thư mục tải trang>` | website chính thức Foton, VEAM, TMT, Isuzu, SRM (trang đại lý; tải bằng trình duyệt như người xem) | `compnet.json`: thay danh sách đại lý của hãng, tọa độ do hãng công bố hoặc định vị OSM, link Google Maps của hãng |
 | `python3 tools_sync_jac_xlsx.py <Danh_sach_Dai_ly_JAC_Toan_Quoc.xlsx>` | Danh sách đại lý, trạm bảo hành JAC (anh Duy gửi) | `compnet.json`: 55 đại lý, 6 trung tâm bảo hành/kho phụ tùng JAC; tọa độ cũ khi trùng địa chỉ, còn lại định vị OpenStreetMap đúng tỉnh; bấm mở link Google Maps trong file |
+| `python3 tools_sync_thaco_web.py <r_thacosr.html>` | thacotruck.com.vn/showrooms (trang đã hiển thị, lưu bằng tests/grab2.js) | `compnet.json`: 64 đại lý THACO AUTO (tải, bus), 69 xưởng dịch vụ, tọa độ hãng; địa chỉ cũ khi cách dưới 1,5 km; giữ điểm anh Duy đã xác nhận |
 | `python3 tools_shared_dealers.py` | compnet.json + network.json | trường `sharedDT`, `multi`: điểm đối thủ trùng địa chỉ hoặc là chi nhánh (anh Duy xác nhận) của đại lý Đô Thành = đại lý đa thương hiệu, sao đỏ; `rivalNear`: đối thủ sát đại lý cấp 1 chỉ bán Đô Thành (ĐT Đà Nẵng); `orig` giữ tọa độ gốc trước khi ghim |
 | `python3 tools_relief.py` | DEM AWS Terrain Tiles | `relief.webp`, `height.webp` |
 

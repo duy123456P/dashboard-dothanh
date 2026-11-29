@@ -31,7 +31,21 @@ for d in C["dealers"]:
         for k, v in d.pop("orig").items():
             if v is None: d.pop(k, None)
             else: d[k] = v
-    if not d.get("addr"): continue
+    if not d.get("addr"):  # website hãng chỉ công bố tọa độ (Thaco Truck): so khoảng cách với đại lý Đô Thành
+        if d.get("lat") is None: continue
+        best = min(((km(d, {"lat": (o.get("gm") or [o["lat"]])[0], "lng": (o.get("gm") or [0, o["lng"]])[1]}), o) for o in NET["dealers"]), key=lambda x: x[0])
+        dist, o = best; tk = o.get("salesKey") or o["name"]
+        if tk in ONLY_DT and dist < 1.5:
+            d["rivalNear"] = tk; d["rivalNote"] = ONLY_DT[tk]; hits.append(("đối thủ sát đại lý cấp 1", tk, d["b"], d["name"])); continue
+        if (tk, d["b"]) in CONFIRMED and dist < 3:
+            rel = "cùng địa chỉ"; d["sharedNote"] = CONFIRMED[(tk, d["b"])] + "; website hãng chỉ ghi tọa độ, cách %.1f km" % dist
+        elif dist < 1: rel = "cách %.2f km, website hãng không ghi địa chỉ (cần xác minh)" % dist
+        else: continue
+        d["sharedKey"] = tk; d["sharedName"] = o["name"]; d["sharedRel"] = rel; d["sharedDT"] = tk + " (" + rel + (", " + d["sharedNote"] if d.get("sharedNote") else "") + ")"
+        if rel == "cùng địa chỉ":
+            d["multi"] = True; d["orig"] = {k: d.get(k) for k in ("lat", "lng", "map", "geo")}
+            g = o.get("gm") or [o["lat"], o["lng"]]; d["lat"], d["lng"] = round(g[0], 6), round(g[1], 6); d["geo"] = "ghim theo đại lý Đô Thành cùng địa chỉ"; d["pinned"] = True
+        hits.append((rel, tk, d["b"], d["name"])); continue
     for o in NET["dealers"] + NET["stations"]:
         da = o.get("addr") or o.get("address") or ""
         rel = relation(da, d["addr"]) if o.get("province") == d.get("province") and da else None
