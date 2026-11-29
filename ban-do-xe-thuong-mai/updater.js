@@ -24,6 +24,9 @@ function mapLinks(){
   C.dealers.forEach(d => out.push({kind: "Đối thủ · " + bname(d.b), name: d.name, prov: d.province, lat: d.lat, lng: d.lng, url: d.map || ""}));
   N.dealers.forEach(d => { const g = d.gm || [d.lat, d.lng]; out.push({kind: "Đại lý Đô Thành", name: d.salesKey || d.name, prov: d.province, lat: g[0], lng: g[1], url: "https://www.google.com/maps/search/?api=1&query=" + g[0] + "," + g[1]}); });
   N.stations.forEach(d => { const g = d.gm || [d.lat, d.lng]; out.push({kind: "Trạm dịch vụ", name: d.name, prov: d.province, lat: g[0], lng: g[1], url: "https://www.google.com/maps/search/?api=1&query=" + g[0] + "," + g[1]}); });
+  const GN = {chung: "nhiều DN chung một chấm (vị trí gần đúng): dùng Tìm tên khi đi thị trường", lech: "tọa độ ngoài tỉnh ghi trong danh sách: kiểm tra tỉnh, đại lý phụ trách", gan: "nguồn ghi vị trí gần đúng", thieu: "chưa định vị: dùng Tìm tên"};
+  ((CV.MKT && CV.MKT.prospects) || []).forEach(x => out.push({kind: "Khách tiềm năng (chiến dịch MKT)", kh: true, name: x.name, prov: x.province, lat: x.lat, lng: x.lng, note: GN[x.geoq] || "",
+    url: x.lat != null ? "https://www.google.com/maps/search/?api=1&query=" + x.lat + "," + x.lng : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([x.name, x.addr || x.area, x.province].filter(Boolean).join(", "))}));
   return out;
 }
 function checkMaps(){
@@ -40,10 +43,13 @@ function checkMaps(){
     if(o.lat == null || o.lng == null){ st.chuaDinhVi++; if(ok) why = "chưa định vị (không hiện trên bản đồ), link tìm theo tên"; }
     else if(o.lat < 7 || o.lat > 24 || o.lng < 101 || o.lng > 118){ ok = false; why = "tọa độ ngoài Việt Nam"; }
     else { const p = prov(o.lng, o.lat); if(p && o.prov && p !== o.prov && !String(o.prov).includes(p) && !String(p).includes(o.prov)) why = why || ("tọa độ nằm ở " + p + ", bản ghi ghi " + o.prov); }
+    if(o.kh && o.note) why = o.note;   // khách hàng: dùng kết quả rà tools_audit_customers.py (ranh giới giản lược không báo nhầm)
+    if(o.kh && !o.note && /tọa độ nằm ở/.test(why)) why = "";
     const k = o.kind + "|" + o.name + "|" + (o.lat || 0).toFixed(4) + "|" + (o.lng || 0).toFixed(4); if(seen.has(k)) why = why || "trùng tên và tọa độ"; seen.set(k, 1);
     if(!ok) st.loi++;
     if(!ok || why) bad.push(Object.assign({}, o, {ok, why}));
   });
+  st.kh = L.filter(o => o.kh).length; st.khOk = st.kh - bad.filter(o => o.kh).length;
   return {st, bad};
 }
 
@@ -103,7 +109,7 @@ function render(){
   <p class="small muted" style="margin:0 0 8px">Hôm nay ${esc(today)}. ${prev ? `Lần kiểm tra trước: ${esc(new Date(prev.at).toLocaleString("vi-VN"))} (link bản đồ lỗi ${prev.mapErr}, nguồn truy cập được ${prev.webOk}/${prev.webTotal}).` : "Chưa có lần kiểm tra trước trên máy này."} ${navigator.onLine ? "Đang có mạng." : "<b>Đang offline</b>: chỉ kiểm tra được link bản đồ."}</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button type="button" class="primary" data-run="all" ${S.running ? "disabled" : ""}>Kiểm tra tất cả</button><button type="button" data-run="maps">Chỉ link Google Maps</button><button type="button" data-run="web" ${navigator.onLine ? "" : "disabled"}>Chỉ website, nguồn</button><button type="button" data-run="ben">Nhờ Ben tổng hợp tin mới (kèm nguồn)</button><button type="button" data-run="ai">Deep research bằng AI ngoài</button><span class="small muted">${esc(S.prog)}</span></div>
   <div class="hudgrid">
-   <div class="hp w6"><h3>1. Link Google Maps <span>kiểm tra trong máy, không gọi Google</span></h3>${M ? `<p class="small">${M.st.tong} link: ${M.st.toaDo} tọa độ (mở ngay đúng điểm) · ${M.st.trangDiaDiem} trang địa điểm của hãng · ${M.st.timTheoTen} tìm theo tên, địa chỉ · ${M.st.rutGon} link rút gọn · ${M.st.chuaDinhVi} chưa định vị. ${pill(!M.st.loi, M.st.loi ? M.st.loi + " link lỗi" : "Không có link lỗi")}</p>
+   <div class="hp w6"><h3>1. Link Google Maps <span>kiểm tra trong máy, không gọi Google</span></h3>${M ? `<p class="small">${M.st.tong} link: ${M.st.toaDo} tọa độ (mở ngay đúng điểm) · ${M.st.trangDiaDiem} trang địa điểm của hãng · ${M.st.timTheoTen} tìm theo tên, địa chỉ · ${M.st.rutGon} link rút gọn · ${M.st.chuaDinhVi} chưa định vị. ${pill(!M.st.loi, M.st.loi ? M.st.loi + " link lỗi" : "Không có link lỗi")}</p><p class="small">Trong đó khách tiềm năng chiến dịch MKT: ${M.st.kh} link, ${M.st.khOk} vị trí đúng, ${M.st.kh - M.st.khOk} cần kiểm tra. Danh sách đi thị trường kèm link Bản đồ, Chỉ đường, Tìm tên: mục "Chiến dịch MKT offline" → "Tải danh sách đi thị trường (CSV)".</p>
      ${M.bad.length ? `<div style="max-height:260px;overflow:auto"><table class="tasktbl small"><thead><tr><th>Điểm</th><th>Tỉnh</th><th>Ghi chú</th></tr></thead><tbody>${M.bad.slice(0, 200).map(o => `<tr><td>${A(o.url || "#", o.name)}<div class="tiny muted">${esc(o.kind)}</div></td><td>${esc(o.prov || "")}</td><td class="tiny" style="color:${o.ok ? "#ffb020" : "#ff7a3c"}">${esc(o.why)}</td></tr>`).join("")}</tbody></table></div>` : ""}` : `<p class="small muted">Bấm "Kiểm tra tất cả" hoặc "Chỉ link Google Maps".</p>`}</div>
    <div class="hp w6"><h3>2. Website, kênh số, nguồn dẫn chứng <span>cần mạng; chỉ biết tới được hay không</span></h3>${W ? (W.blocked ? `<p class="small" style="color:#ffb020">Không tới được trang nào (${W.total} trang). Thường do môi trường chặn kết nối ra ngoài (ví dụ bản mở trong Claude chạy trong khung bảo mật) hoặc mạng công ty chặn. Mở file bản đồ bằng Chrome trên máy có mạng rồi kiểm tra lại.</p>` :
      `<p class="small">${W.ok}/${W.total} trang tới được. ${pill(W.ok === W.total, W.ok === W.total ? "Tất cả tới được" : (W.total - W.ok) + " trang không tới được")}</p>`) +

@@ -19,3 +19,4 @@ Kịch bản tự tìm `../index.html` theo thư mục tests. Chạy tất cả 
 | perf.js | Đo hiệu năng: thời gian mở, CPU, số khung hình/giây khi để yên, kéo, sau khi thả; bộ nhớ JS. Dùng: `node tests/perf.js [index.html]` |
 | run_all.js | Chạy các kịch bản trên song song, ghi báo cáo ĐẠT/LỖI |
 | update.js | Trung tâm cập nhật: kiểm tra link Google Maps trong máy (không lỗi), báo offline khi mất mạng, kênh tìm tin mới, công cụ Ben kiem_tra_cap_nhat |
+| mktlinks.js | Link địa chỉ khách hàng chiến dịch MKT: Bản đồ, Chỉ đường, Tìm tên; lọc vị trí cần kiểm tra; tải CSV đi thị trường |

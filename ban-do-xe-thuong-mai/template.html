@@ -85,6 +85,11 @@ button.primary{background:linear-gradient(90deg,rgba(70,227,255,.9),rgba(63,224,
   background:radial-gradient(80% 60% at 50% 40%,rgba(70,227,255,.10),transparent 70%)}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.nlabel{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.6)}
+.nl-c{font-size:13px;font-weight:700;letter-spacing:.06em;color:#eef4ff;text-transform:uppercase;opacity:.92}
+.nl-p{font-size:11px;font-weight:600;color:#d7e3f2;letter-spacing:.04em;text-transform:uppercase;opacity:.85}
+.nl-t{font-size:11px;font-weight:600;color:#ffffff;opacity:.9}.nl-t::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#fff;border:1px solid #333;margin-right:4px;vertical-align:1px}
+.nl-s{font-size:12px;font-style:italic;color:#bfe9f5;opacity:.9}
 .plabel{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;color:#fff;white-space:nowrap;
   text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6);letter-spacing:.02em}
 .vlabel{position:absolute;transform:translate(-50%,-100%);font-family:var(--display);font-size:12px;font-weight:700;color:#fff;
@@ -516,6 +521,7 @@ td.name{cursor:pointer;font-weight:600;color:#fff}
 
 <script>/*__THREE__*/</script>
 <script id="geo-data" type="application/json">/*__GEO__*/</script>
+<script id="nb-data" type="application/json">/*__NEIGH__*/</script>
 <script id="prov-data" type="application/json">/*__DATA__*/</script>
 <script id="center-data" type="application/json">/*__NETWORK__*/</script>
 <script id="compnet-data" type="application/json">/*__COMPNET__*/</script>
@@ -587,7 +593,8 @@ function ourModels(i){ return VARIANTS.filter(x => x.seg === i).map(x => x.label
 function priceTxt(m){ const p = PRODUCTS.prices[m]; return p ? (p[0] === p[1] ? fmt1(p[0]).replace(",0","") : fmt1(p[0]).replace(",0","") + "–" + fmt1(p[1]).replace(",0","")) + " tr" : "chờ giá"; }
 
 const STORE_KEY = "cv-map-v6";
-const LNG0 = 101.5, LNG1 = 117.5, LAT0 = 7.0, LAT1 = 24.0, K = 10, COSL = Math.cos(15.5*Math.PI/180);
+// vùng địa hình mở rộng (Myanmar, Thái Lan, Lào, Campuchia, Nam Trung Quốc, Hải Nam, Biển Đông); gốc tọa độ thế giới 3D giữ ở tâm cũ (CLNG, CLAT)
+const LNG0 = 95.5, LNG1 = 120.5, LAT0 = 4.5, LAT1 = 27.5, K = 10, COSL = Math.cos(15.5*Math.PI/180), CLNG = 109.5, CLAT = 15.5;
 const ZONES = ["Khu vực Hà Nội","Vùng 1","Vùng 2","Vùng 3","Vùng 4","Vùng 5","Vùng 6","Vùng 7","Vùng 8","Khu vực TP. Hồ Chí Minh","Vùng 9"];
 const ZTOK = {"Khu vực Hà Nội":"--z-hn","Vùng 1":"--z-1","Vùng 2":"--z-2","Vùng 3":"--z-3","Vùng 4":"--z-4","Vùng 5":"--z-5","Vùng 6":"--z-6","Vùng 7":"--z-7","Vùng 8":"--z-8","Khu vực TP. Hồ Chí Minh":"--z-hcm","Vùng 9":"--z-9"};
 const SEGS = ["Tải nhẹ < 3,5T","Tải trung 3,5–10T","Tải nặng > 10T","Đầu kéo","Xe khách / bus","Pickup / van"];
@@ -598,7 +605,8 @@ const NUM_KEYS = ["regT10dtHeavy","pop","area","grdp","growth","cpi","factor","e
 const EDIT_COLS = [["pop","Dân số (nghìn)",1],["area","Diện tích (km²)",1],["grdp","GRDP (nghìn tỷ)",1],["growth","Tăng GRDP 2025 (%)",0.01],["cpi","CPI tỉnh 2026 (%) · trống = cả nước 4,57",0.01],
   ["elev","Độ cao TB (m)",10],["factor","Hệ số vùng",0.05],["reg","ĐK mới thực tế",1],["uio","UIO thực tế",100],["dealers","Điểm bán",1],["sales","Doanh số (xe)",1],["target","Mục tiêu (xe)",1],
   ...COMP.map(([k,l])=>[k,"TP "+l+" (%)",0.1])];
-const VIEWS = [{pos:[-14,182,128],tgt:[-20,0,4]},{pos:[-90,95,140],tgt:[-20,0,0]},{pos:[-20,250,12],tgt:[-14,0,2]},{pos:[10,120,175],tgt:[-18,0,0]}];
+const NB_LABELS = (() => { try{ return JSON.parse(document.getElementById("nb-data").textContent).labels || []; }catch(e){ return []; } })();
+const VIEWS = [{pos:[-24,250,178],tgt:[-28,0,6]},{pos:[-90,95,140],tgt:[-20,0,0]},{pos:[-20,250,12],tgt:[-14,0,2]},{pos:[10,120,175],tgt:[-18,0,0]}];
 
 let rows = clone(BASE), tam = 126408, uioNat = 1951883, metric = "market", zone = "", selected = null, pinned = false, hoverName = null;
 let showComp = false, compGroup = null, showCust = false, custGroup = null;
@@ -790,8 +798,8 @@ function provinceAt(lng, lat){
   for(const p of POLYS){ if(p.name === "__VN__") continue; if(lng<p.bbox[0]||lng>p.bbox[2]||lat<p.bbox[1]||lat>p.bbox[3]) continue; if(p.rings.some(r => inRing(lng,lat,r))) return p.name; }
   return null;
 }
-function wx(lng){ return (lng - (LNG0+LNG1)/2) * K * COSL; }
-function wz(lat){ return -(lat - (LAT0+LAT1)/2) * K; }
+function wx(lng){ return (lng - CLNG) * K * COSL; }
+function wz(lat){ return -(lat - CLAT) * K; }
 
 /* ---------- 3D scene ---------- */
 const stage = document.getElementById("stage"), labelsEl = document.getElementById("labels"), tipEl = document.getElementById("tip");
@@ -810,7 +818,7 @@ function heightAt(lng, lat){
 // Giao tia chuột với địa hình bằng dò trên bản đồ độ cao (thay raycast 1,25 triệu tam giác): bước đều rồi chia đôi
 function terrainHit(ray){
   const o = ray.origin, d = ray.direction; if(d.y >= -1e-6) return null;
-  const L0 = (LNG0+LNG1)/2, A0 = (LAT0+LAT1)/2, top = yUnit(3300)*exagShown + 0.05, bot = yUnit(-4500)*exagShown - 0.05;
+  const L0 = CLNG, A0 = CLAT, top = yUnit(3300)*exagShown + 0.05, bot = yUnit(-4500)*exagShown - 0.05;
   const at = t => { const lng = (o.x + d.x*t)/(K*COSL) + L0, lat = -(o.z + d.z*t)/K + A0; return {lng, lat, dy: o.y + d.y*t - yUnit(heightAt(lng, lat))*exagShown}; };
   let t0 = Math.max(0, (top - o.y)/d.y); const t1 = (bot - o.y)/d.y; if(t1 <= t0) return null;
   const N = 480, dt = (t1 - t0)/N;
@@ -835,10 +843,10 @@ async function initScene(){
   renderer.outputEncoding = THREE.sRGBEncoding;
   stage.prepend(renderer.domElement);
   scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x061024, 420, 980);
+  scene.fog = new THREE.Fog(0x061024, 620, 1500);
   camera = new THREE.PerspectiveCamera(38, 1, 0.3, 3000);
   controls = new THREE.OrbitControls(camera, renderer.domElement);
-  Object.assign(controls, {enableDamping:true, dampingFactor:0.08, maxPolarAngle:Math.PI*0.48, minDistance:10, maxDistance:460, screenSpacePanning:true, zoomSpeed:1.1, rotateSpeed:0.7, autoRotateSpeed:0.6});
+  Object.assign(controls, {enableDamping:true, dampingFactor:0.08, maxPolarAngle:Math.PI*0.48, minDistance:10, maxDistance:560, screenSpacePanning:true, zoomSpeed:1.1, rotateSpeed:0.7, autoRotateSpeed:0.6});
   setView(0); applyGrab();
 
   scene.add(new THREE.HemisphereLight(0xcfe9ff, 0x0a1a30, 0.8));
@@ -852,8 +860,9 @@ async function initScene(){
 
   // lighter mesh on phones and low-memory devices, full detail elsewhere
   const LOW = matchMedia("(max-width: 700px)").matches || (navigator.deviceMemory && navigator.deviceMemory <= 4);
-  const W = (LNG1-LNG0)*K*COSL, D = (LAT1-LAT0)*K, SX = LOW ? 447 : 767, SY = LOW ? 475 : 815;
-  const geo = new THREE.PlaneGeometry(W, D, SX, SY); geo.rotateX(-Math.PI/2);
+  const W = (LNG1-LNG0)*K*COSL, D = (LAT1-LAT0)*K, SX = LOW ? 560 : 1000, SY = LOW ? 520 : 920;
+  const OX = wx((LNG0+LNG1)/2), OZ = wz((LAT0+LAT1)/2);   // tâm khối địa hình lệch so với gốc thế giới
+  const geo = new THREE.PlaneGeometry(W, D, SX, SY); geo.rotateX(-Math.PI/2); geo.translate(OX, 0, OZ);
   const pos = geo.attributes.position;
   for(let j=0;j<=SY;j++) for(let i=0;i<=SX;i++) pos.setY(j*(SX+1)+i, yUnit(heightAt(LNG0 + i/SX*(LNG1-LNG0), LAT1 - j/SY*(LAT1-LAT0))));
   geo.computeVertexNormals(); geo.computeBoundingBox(); geo.computeBoundingSphere();
@@ -876,21 +885,21 @@ async function initScene(){
   const rp = new Float32Array(n*3); for(let k=0;k<n;k++){ rp[k*3] = sp[k*6]; rp[k*3+2] = sp[k*6+2]; }
   const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.BufferAttribute(rp, 3));
   rimLine = new THREE.Line(rg, new THREE.LineBasicMaterial({color:0x46e3ff, transparent:true, opacity:0.55})); scene.add(rimLine);
-  const base = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-W/2,-D/2],[W/2,-D/2],[W/2,D/2],[-W/2,D/2]].map(([x,z]) => new THREE.Vector3(x, BASE_Y, z))),
+  const base = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-W/2,-D/2],[W/2,-D/2],[W/2,D/2],[-W/2,D/2]].map(([x,z]) => new THREE.Vector3(x + OX, BASE_Y, z + OZ))),
     new THREE.LineBasicMaterial({color:0x46e3ff, transparent:true, opacity:0.7})); scene.add(base);
   water = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({color:0x2fc6d8, transparent:true, opacity:0.16, roughness:0.08, metalness:0.55, depthWrite:false}));
-  water.rotation.x = -Math.PI/2; water.position.y = 0.01; water.renderOrder = 2; scene.add(water);
+  water.rotation.x = -Math.PI/2; water.position.set(OX, 0.01, OZ); water.renderOrder = 2; scene.add(water);
   // vùng nền nối tiếp ngoài khối địa hình: lấy ảnh nổi đối xứng qua mép + độ cao giảm dần, tối dần vào sương → phóng to sát rìa không còn lộ mép cắt
-  { const N = 240, AW = W*4, AD = D*4, LOWA = LOW ? 120 : N, step = N / LOWA;
+  { const N = 240, AW = W*2.6, AD = D*2.6, LOWA = LOW ? 120 : N, step = N / LOWA;
     const mir = (v, a, b) => { const r = b - a; let t = ((v - a) % (2*r) + 2*r) % (2*r); return a + (t > r ? 2*r - t : t); };
     const pts = [], uvs = [], cols = [], ix = [], vid = {};
     const g = LOWA + 1; let nv = 0;
     for(let j=0;j<=LOWA;j++) for(let i=0;i<=LOWA;i++){
       const x = -AW/2 + i*step*AW/N, z = -AD/2 + j*step*AD/N;
-      const ox = Math.max(0, Math.abs(x) - W/2) / (W*0.9), oz = Math.max(0, Math.abs(z) - D/2) / (D*0.9), f = Math.min(1, Math.hypot(ox, oz)), sm = f*f*(3 - 2*f);
+      const ox = Math.max(0, Math.abs(x) - W/2) / (W*0.22), oz = Math.max(0, Math.abs(z) - D/2) / (D*0.22), f = Math.min(1, Math.hypot(ox, oz)), sm = f*f*(3 - 2*f);
       const lng = LNG0 + (x + W/2) / W * (LNG1-LNG0), lat = LAT1 - (z + D/2) / D * (LAT1-LAT0);
       const inside = Math.abs(x) < W/2 - 1e-6 && Math.abs(z) < D/2 - 1e-6, y = yUnit(heightAt(mir(lng, LNG0, LNG1), mir(lat, LAT0, LAT1))) * (1 - sm) - (inside ? 0.03 : 0);
-      pts.push(x, y, z); uvs.push((x + W/2)/W, (D/2 - z)/D); const c = 0.92 - 0.8*sm; cols.push(c, c, c*1.04); vid[j*g+i] = nv++; }
+      pts.push(x + OX, y, z + OZ); uvs.push((x + W/2)/W, (D/2 - z)/D); const c = 0.9 - 0.86*sm; cols.push(c*(1 - 0.5*sm), c, c*(1.04 + 0.4*sm)); vid[j*g+i] = nv++; }
     for(let j=0;j<LOWA;j++) for(let i=0;i<LOWA;i++){
       const a1 = j*g+i, b1 = a1+1, c1 = a1+g, d1 = c1+1; ix.push(a1, c1, b1, b1, c1, d1); }
     const ag = new THREE.BufferGeometry(); ag.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); ag.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2)); ag.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); ag.setIndex(ix); ag.computeVertexNormals();
@@ -898,7 +907,7 @@ async function initScene(){
     apronMesh = new THREE.Mesh(ag, new THREE.MeshStandardMaterial({map: at, vertexColors: true, color: 0xb7c6d6, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4}));
     relief.add(apronMesh);
     const aw = new THREE.Mesh(new THREE.PlaneGeometry(AW, AD), new THREE.MeshStandardMaterial({color:0x2fc6d8, transparent:true, opacity:0.10, roughness:0.1, metalness:0.5, depthWrite:false}));
-    aw.rotation.x = -Math.PI/2; aw.position.y = 0.005; aw.renderOrder = 1; scene.add(aw);
+    aw.rotation.x = -Math.PI/2; aw.position.set(OX, 0.005, OZ); aw.renderOrder = 1; scene.add(aw);
     skirtMesh.visible = false; rimLine.visible = false; base.visible = false; }   // khối liền mạch: bỏ vách và khung viền
   buildBorders();
   hlGroup = new THREE.Group(); relief.add(hlGroup);
@@ -939,12 +948,12 @@ async function initScene(){
   requestAnimationFrame(loop);
 }
 /* crisp vector borders draped on the terrain (pixel-width lines, sharp at any zoom) */
-function ringSegments(rings, lift){
+function ringSegments(rings, lift, step){
   const out = [];
   // densify every ~1 km so the line follows ridges and valleys instead of cutting through them
   const P = (x,y) => [wx(x), yUnit(Math.max(heightAt(x,y),0)) + lift, wz(y)];
   rings.forEach(r => { for(let i=0;i<r.length-1;i++){ const [x1,y1] = r[i], [x2,y2] = r[i+1];
-    const n = Math.max(1, Math.ceil(Math.hypot(x2-x1, y2-y1) / 0.01)); let prev = P(x1,y1);
+    const n = Math.max(1, Math.ceil(Math.hypot(x2-x1, y2-y1) / (step || 0.01))); let prev = P(x1,y1);
     for(let k=1;k<=n;k++){ const cur = P(x1 + (x2-x1)*k/n, y1 + (y2-y1)*k/n); out.push(...prev, ...cur); prev = cur; } } });
   return out;
 }
@@ -964,6 +973,9 @@ function buildBorders(){
   relief.add(makeLines(ringSegments(prov, 0.007), 0xffffff, 1.2, 0.7));
   relief.add(makeLines(ringSegments(nat, 0.008), 0xffffff, 7, 0.22));
   relief.add(makeLines(ringSegments(nat, 0.009), 0xffffff, 2.4, 0.95));
+  // biên giới các nước láng giềng (Natural Earth 1:10m): nét mảnh, mờ hơn biên giới Việt Nam
+  try{ const NB = JSON.parse(document.getElementById("nb-data").textContent); const rings = []; NB.countries.forEach(c => rings.push(...c.rings));
+    relief.add(makeLines(ringSegments(rings, 0.006, 0.03), 0xd8e6f5, 1.3, 0.55)); }catch(e){}
 }
 function updateHighlight(){
   needHl = false; if(!hlGroup) return;
@@ -1116,6 +1128,7 @@ const labelEls = {};
 function updateLabels(){
   const w = stage.clientWidth, h = stage.clientHeight, v = new THREE.Vector3();
   const items = [...rows].sort((a,b)=>b._market-a._market).map((r,i) => ({key: r.name, text: r.name, lng: r.lp[0], lat: r.lp[1], cls: "plabel", show: showLabels && (!zone || r.zone === zone), lift: 0.25, pri: 100-i}))
+    .concat(NB_LABELS.map(([t, lng, lat, k], i) => ({key: "nb" + i, text: t, lng, lat, cls: "nlabel nl-" + k, show: showLabels, lift: 0.15, pri: k === "c" ? 60 : k === "s" ? 55 : k === "p" ? 40 : 30})))
     .concat([{key:"hs", text:"QĐ. Hoàng Sa", lng:112.0, lat:16.5, cls:"plabel", show: showLabels, lift:0.2, pri: 90},{key:"ts", text:"QĐ. Trường Sa", lng:114.6, lat:9.6, cls:"plabel", show: showLabels, lift:0.2, pri: 90}]);
   if(showBars) barGroup.children.forEach(m => { const r = findRow(m.userData.name), lp = m.userData.lp || r.lp;
     items.push({key:"v_"+(m.userData.key || r.name), text: METRICS[metric].fmt(m.userData.value), lng: lp[0], lat: lp[1], cls:"vlabel", show:true, abs: m.position.y + m.userData.h/2 + 0.6, pri: 200}); });
@@ -1559,7 +1572,7 @@ function applyGrab(){
   }
   stage.classList.toggle("grab", grabMode);
   const b = document.getElementById("btnGrab"); if(b) b.setAttribute("aria-pressed", String(grabMode));
-  const h = document.getElementById("hudHint"); if(h) h.textContent = grabMode ? "Nắm kéo: di chuyển · Cuộn: phóng to tại con trỏ · Chuột phải hoặc Shift + kéo: xoay · Bấm đúp tỉnh: phóng to tỉnh · Nút + − ⌂, phím mũi tên" : "Kéo: xoay · Cuộn: phóng to tại con trỏ · Chuột phải hoặc Shift + kéo: di chuyển · Bấm đúp tỉnh: phóng to tỉnh · Nút + − ⌂, phím mũi tên";
+  const h = document.getElementById("hudHint"); if(h) h.textContent = grabMode ? "Nắm kéo: di chuyển · Cuộn: phóng to tại con trỏ (vừa kéo vừa lăn được) · Chuột phải, Ctrl hoặc Shift + kéo: xoay · Bấm đúp tỉnh: phóng to tỉnh · Nút + − ⌂, phím mũi tên" : "Kéo: xoay · Cuộn: phóng to tại con trỏ · Chuột phải hoặc Shift + kéo: di chuyển · Bấm đúp tỉnh: phóng to tỉnh · Nút + − ⌂, phím mũi tên";
 }
 document.getElementById("btnGrab").addEventListener("click", () => { grabMode = !grabMode; try{ localStorage.setItem("dac.grab", grabMode ? "1" : "0"); }catch(e){} applyGrab(); });
 stage.addEventListener("pointerdown", () => { if(grabMode) stage.classList.add("dragging"); });

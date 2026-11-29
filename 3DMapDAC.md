@@ -600,3 +600,11 @@ Bản đồ là một tệp độc lập, **chưa tích hợp DAC ERP** (không 
   - nhờ Ben tổng hợp kèm nguồn, hoặc deep research bằng AI ngoài;
   - lưu kết quả lần trước trong `dac.updcheck`.
 
+## Bản đồ mở rộng khu vực (30/11/2026)
+- Vùng địa hình: kinh độ 95,5–120,5, vĩ độ 4,5–27,5 (`LNG0..LAT1`). Gồm Myanmar, Thái Lan, Lào, Campuchia, Nam Trung Quốc, Hải Nam, bắc Malaysia, toàn Biển Đông.
+- Gốc tọa độ thế giới 3D giữ ở tâm cũ (`CLNG` 109,5, `CLAT` 15,5) trong `wx`, `wz`, `terrainHit`, nên các góc nhìn, ghim, cột chỉ số không đổi. Khối địa hình dịch theo `OX`, `OZ`.
+- Lưới địa hình 1000 × 920. Ảnh nổi `relief.webp` 4096², ảnh độ cao `height.webp` 1280 × 1176 (biển làm tròn 50 m). Cả hai dựng bằng `tools_relief.py` từ ô terrarium z8 x195–213, y107–124.
+- `neighbors.json`: biên giới các nước láng giềng (nét mảnh) và nhãn địa danh (`.nlabel`: nước, tỉnh/vùng, thành phố, biển). Nhãn tỉnh Việt Nam được ưu tiên khi chồng nhau.
+- Thao tác: vừa giữ chuột trái kéo vừa lăn chuột (3D và 2D). Ctrl, Shift hoặc chuột phải + kéo để xoay.
+- Link khách hàng cho chiến dịch MKT offline: mỗi doanh nghiệp có Bản đồ, Chỉ đường (`maps/dir/?api=1&destination=`), Tìm tên. Kèm nhãn độ tin cậy vị trí (`geoq`) và CSV đi thị trường. Trung tâm cập nhật cũng rà luôn link khách hàng.
+
