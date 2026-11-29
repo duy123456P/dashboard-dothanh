@@ -3,7 +3,7 @@ const {chromium} = require('playwright');
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
   const p = await b.newPage({viewport: {width: 1400, height: 900}}); const errs = [];
   p.on('pageerror', e => errs.push('PE ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('CE ' + m.text()); });
-  await p.goto('file:///home/user/dashboard-dothanh/ban-do-xe-thuong-mai/index.html'); await p.waitForTimeout(7000);
+  await p.goto(('file://'+require('path').resolve(__dirname,'..','index.html'))); await p.waitForTimeout(7000);
   const r = await p.evaluate(async () => {
     const CV = window.__CV, o = {};
     o.btns = ['btnCash', 'btnInput', 'btnCtrl', 'btnGrab', 'btnBoard'].map(i => !!document.getElementById(i));

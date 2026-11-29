@@ -69,6 +69,7 @@ for d in C["dealers"]:
         if rel == "cùng địa chỉ":
             d["multi"] = True; d["orig"] = {k: d.get(k) for k in ("lat", "lng", "map", "geo")}
             g = o.get("gm") or [o["lat"], o["lng"]]; d["lat"], d["lng"] = round(g[0], 6), round(g[1], 6); d["geo"] = "ghim theo đại lý Đô Thành cùng địa chỉ"; d["pinned"] = True
+            d["map"] = "https://www.google.com/maps/search/?api=1&query=%s,%s" % (d["lat"], d["lng"])
         hits.append((rel, tk, d["b"], d["name"])); continue
     for o in NET["dealers"] + NET["stations"]:
         da = o.get("addr") or o.get("address") or ""

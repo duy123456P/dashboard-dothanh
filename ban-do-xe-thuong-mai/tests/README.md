@@ -1,7 +1,7 @@
 # Kiểm thử trình duyệt (Playwright, Chromium + SwiftShader)
 
 Các tệp là kịch bản đã dùng để kiểm thử từng module. Chạy trong thư mục có `playwright` (npm i playwright), sau khi `python3 build.py`.
-Sửa đường dẫn `file:///home/user/dashboard-dothanh/ban-do-xe-thuong-mai/index.html` cho đúng máy. SwiftShader vẽ rất chậm nên kịch bản dùng `page.evaluate` để bấm thay vì `page.click`.
+Kịch bản tự tìm `../index.html` theo thư mục tests. Chạy tất cả song song: `node tests/run_all.js [--build] [--lock] [--perf] [--only a,b] [-j 3]` → `tests/last_report.md`. SwiftShader vẽ rất chậm nên kịch bản dùng `page.evaluate` để bấm thay vì `page.click`.
 
 | Tệp | Kiểm tra |
 |---|---|
@@ -14,3 +14,7 @@ Sửa đường dẫn `file:///home/user/dashboard-dothanh/ban-do-xe-thuong-mai/
 | skills.js | Chạy cả 61 kỹ năng của Ben khi mất mạng: thời gian lần 1 và 2, lỗi, kết quả rỗng hoặc chứa NaN/undefined, yêu cầu mạng |
 | router.js | Bộ định tuyến Ben offline: 57 câu hỏi tiếng Việt → kỹ năng mong đợi, đo thời gian, kiểm tra không có yêu cầu mạng |
 | seal.js | DC-05: khối đối soát và giao việc; họp: ghi giọng giả lập, biên bản, chốt, niêm phong SHA-256, kiểm tra toàn vẹn, phát hiện sửa lời thoại sau khi tải lại, chất lượng họp |
+| interact.js | Thao tác kiểu Google Maps. 3D: cuộn phóng tại con trỏ, nút + − ⌂, phím mũi tên, nghỉ vẽ khi để yên. 2D: cuộn, kéo, chụm 2 ngón, về toàn cảnh, kéo xong không mở nhầm link, ký hiệu giữ cỡ |
+| pick.js | So cách dò địa hình mới (bản đồ độ cao) với raycast lưới tam giác cũ: cùng tỉnh, độ lệch, thời gian |
+| perf.js | Đo hiệu năng: thời gian mở, CPU, số khung hình/giây khi để yên, kéo, sau khi thả; bộ nhớ JS. Dùng: `node tests/perf.js [index.html]` |
+| run_all.js | Chạy các kịch bản trên song song, ghi báo cáo ĐẠT/LỖI |
