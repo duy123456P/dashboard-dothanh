@@ -543,9 +543,9 @@ const CENTERS = (() => {
 })();
 const DEALER_SALES = NET.dealers.filter(d => d.leCum != null);
 /* đại lý Đô Thành kinh doanh nhiều thương hiệu: điểm bán đối thủ cùng địa chỉ (tools_shared_dealers.py) */
-const MULTI = (() => { const m = {}; (CNET.dealers || []).forEach(d => { if(d.sharedKey && d.sharedRel === "cùng địa chỉ") (m[d.sharedKey] = m[d.sharedKey] || []).push(d); }); return m; })();
+const MULTI = (() => { const m = {}; (CNET.dealers || []).forEach(d => { if(d.sharedKey && d.multi) (m[d.sharedKey] = m[d.sharedKey] || []).push(d); }); return m; })();
 const multiOf = c => MULTI[c.salesKey || c.name] || null;
-const BRAND_NM = {thaco:"Thaco", teraco:"Teraco", jac:"JAC", foton:"Foton", tmt:"TMT", isuzu:"Isuzu", veam:"VEAM", kimlong:"Kim Long"};
+const BRAND_NM = {thaco:"Thaco", teraco:"Teraco", jac:"JAC", foton:"Foton", tmt:"TMT", isuzu:"Isuzu", veam:"VEAM", kimlong:"Kim Long", srm:"SRM"};
 const BASE_DEALERS = JSON.parse(JSON.stringify(NET.dealers));
 const SRC = JSON.parse(document.getElementById("src-data").textContent);
 const PRODUCTS = JSON.parse(document.getElementById("prod-data").textContent);
@@ -980,18 +980,19 @@ function pinTexture(id, type, multi){
   if(multi){ c.beginPath(); for(let i = 0; i < 10; i++){ const r = i % 2 ? 9 : 22, a = -Math.PI / 2 + i * Math.PI / 5; c[i ? "lineTo" : "moveTo"](76 + r * Math.cos(a), 22 + r * Math.sin(a)); } c.closePath(); c.fillStyle = "#ff2d2d"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#fff"; c.stroke(); }
   const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
 }
-function compTexture(col){
+function compTexture(col, star){
   const cv = document.createElement("canvas"); cv.width = 96; cv.height = 96; const c = cv.getContext("2d");
   c.shadowColor = col; c.shadowBlur = 10; c.beginPath(); c.moveTo(48,8); c.lineTo(86,48); c.lineTo(48,88); c.lineTo(10,48); c.closePath();
   c.fillStyle = col; c.fill(); c.shadowBlur = 0; c.lineWidth = 6; c.strokeStyle = "#0b1426"; c.stroke();
+  if(star){ c.beginPath(); for(let i = 0; i < 10; i++){ const r = i % 2 ? 11 : 26, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(48 + r * Math.cos(a), 48 + r * Math.sin(a)); } c.closePath(); c.fillStyle = "#ff2d2d"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#fff"; c.stroke(); }
   const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
 }
 function buildCompPins(){
   if(!compGroup || compGroup.children.length) return;
-  const tex = {}; Object.entries(CNET.brands).forEach(([k,b]) => tex[k] = compTexture(b.color));
+  const tex = {}, texS = {}; Object.entries(CNET.brands).forEach(([k,b]) => { tex[k] = compTexture(b.color); texS[k] = compTexture(b.color, true); });
   const kmq = (a, b) => Math.hypot((a.lng - b.lng) * 111 * Math.cos(a.lat * Math.PI / 180), (a.lat - b.lat) * 111), all = (CNET.dealers || []).filter(d => d.lat != null && tex[d.b]);
   CNET.points.forEach(p => { if(!all.some(d => d.b === p.b && kmq(d, p) < 0.3)) all.push(p); });
-  all.forEach(p => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex[p.b], depthTest: true, transparent: true, sizeAttenuation: false}));
+  all.forEach(p => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: (p.multi && p.sharedRel !== "cùng địa chỉ" ? texS : tex)[p.b], depthTest: true, transparent: true, sizeAttenuation: false}));
     const sz = 0.022; s.scale.set(sz, sz, 1); s.center.set(0.5, 0.5); s.userData = {comp: p, sz, sq: true}; s.renderOrder = 4; compGroup.add(s); });
 }
 function dotTexture(col, ring){
@@ -1168,7 +1169,7 @@ function showTipHtml(html){ tipEl.innerHTML = html; tipEl.hidden = false;
 function compTip(p){
   const b = CNET.brands[p.b] || {}, near = CENTERS.reduce((a,c) => { const d = km(p, c); return !a || d < a.d ? {d, c} : a; }, null);
   return `<div class="t"><span class="dot" style="background:${b.color}"></span>${esc(b.name)} · ${esc(p.name)}</div><div class="muted">${esc(p.type)} · ${esc(p.addr)}, ${esc(p.province)}</div><div class="tiny" style="color:var(--cyan)">Nhấn vào điểm để mở Google Maps</div>
-    ${near ? `<div class="muted">Điểm Đô Thành gần nhất: ${esc(near.c.salesKey || near.c.name)} · ${fmtInt(near.d)} km</div>` : ""}${p.sharedDT ? `<div style="color:#ff6b6b;font-weight:600">★ Cùng địa chỉ đại lý Đô Thành: ${esc(p.sharedDT)}</div>` : ""}${p.phone ? `<div class="muted">ĐT ${esc(p.phone)}</div>` : ""}<div class="muted tiny">${esc(p.geo === "tọa độ trên website hãng" ? "Tọa độ do hãng công bố" : p.geo ? "Tọa độ: " + p.geo : "Tọa độ gần đúng cấp phường/xã")} · ${esc((CNET.sources[p.src]||[""])[0])}</div>`;
+    ${near ? `<div class="muted">Điểm Đô Thành gần nhất: ${esc(near.c.salesKey || near.c.name)} · ${fmtInt(near.d)} km</div>` : ""}${p.sharedDT ? `<div style="color:${p.multi ? "#ff6b6b" : "#ffb020"};font-weight:600">${p.multi ? "★ " : ""}${p.sharedRel === "cùng địa chỉ" ? "Cùng địa chỉ" : p.multi ? "Chi nhánh của" : "Có thể trùng"} đại lý Đô Thành: ${esc(p.sharedDT)}</div>` : ""}${p.rivalNear ? `<div style="color:#ffb020;font-weight:600">Đối thủ sát ${esc(p.rivalNear)} (đại lý cấp 1 DAC, chỉ bán Đô Thành)</div>` : ""}${p.phone ? `<div class="muted">ĐT ${esc(p.phone)}</div>` : ""}<div class="muted tiny">${esc(p.geo === "tọa độ trên website hãng" ? "Tọa độ do hãng công bố" : p.geo ? "Tọa độ: " + p.geo : "Tọa độ gần đúng cấp phường/xã")} · ${esc((CNET.sources[p.src]||[""])[0])}</div>`;
 }
 function centerTip(c){
   const r = findRow(c.province);
