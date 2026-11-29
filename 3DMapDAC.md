@@ -593,4 +593,10 @@ Bản đồ là một tệp độc lập, **chưa tích hợp DAC ERP** (không 
   - 2D: `zoom2d()` trong battle.js đổi `viewBox` (cuộn tại con trỏ, nắm kéo, chụm 2 ngón, bấm đúp). Ký hiệu được thu nghịch theo tỉ lệ để giữ nguyên cỡ. Kéo xong thì không mở link. Nút + − ⌂ (`.wzoom`).
 - Khối báo cáo trong dock dùng `content-visibility:auto`: phần ngoài màn hình chưa dựng hình cho đến khi cuộn tới.
 - Kiểm thử: `tests/run_all.js` (chạy song song), `tests/perf.js`, `tests/interact.js`, `tests/pick.js`. Skill `.claude/skills/kiem-thu-toi-uu-ban-do`.
+- Trung tâm cập nhật (`updater.js`, nút "Cập nhật từ mạng", công cụ Ben `kiem_tra_cap_nhat`):
+  - (1) kiểm tra mọi link Google Maps trong máy: dạng link, tọa độ, đúng tỉnh, trùng;
+  - (2) kiểm tra website, kênh số, nguồn dẫn chứng tới được hay không bằng `fetch no-cors`, 6 luồng, chờ tối đa 10 giây;
+  - (3) mở kênh tìm tin mới 30 ngày theo từng hãng (chương trình bán hàng tháng, bảng giá, tin tức, đại lý mới, kênh số) và thị trường (VAMA, thuế phí, đăng kiểm, lãi suất, giá dầu);
+  - nhờ Ben tổng hợp kèm nguồn, hoặc deep research bằng AI ngoài;
+  - lưu kết quả lần trước trong `dac.updcheck`.
 

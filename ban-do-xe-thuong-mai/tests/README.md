@@ -18,3 +18,4 @@ Kịch bản tự tìm `../index.html` theo thư mục tests. Chạy tất cả 
 | pick.js | So cách dò địa hình mới (bản đồ độ cao) với raycast lưới tam giác cũ: cùng tỉnh, độ lệch, thời gian |
 | perf.js | Đo hiệu năng: thời gian mở, CPU, số khung hình/giây khi để yên, kéo, sau khi thả; bộ nhớ JS. Dùng: `node tests/perf.js [index.html]` |
 | run_all.js | Chạy các kịch bản trên song song, ghi báo cáo ĐẠT/LỖI |
+| update.js | Trung tâm cập nhật: kiểm tra link Google Maps trong máy (không lỗi), báo offline khi mất mạng, kênh tìm tin mới, công cụ Ben kiem_tra_cap_nhat |
