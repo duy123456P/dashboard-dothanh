@@ -10,11 +10,12 @@ Dùng: python3 tools_gmaps_links.py   (chạy sau các tools_sync_*, trước to
 import json, re, os, urllib.parse, collections
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 B = "https://www.google.com/maps/search/?api=1&query="
-PRECISE = ("tọa độ trên website hãng", "ghim theo đại lý Đô Thành cùng địa chỉ")
+PRECISE = ("tọa độ trên website hãng", "ghim theo đại lý Đô Thành cùng địa chỉ", "tọa độ từ link Google Maps của hãng")
 cn = json.load(open("compnet.json")); st = collections.Counter()
 def fix(d):
     u = d.get("map") or ""
     if "maps.app.goo.gl" in u: st["giữ link rút gọn của hãng"] += 1; return
+    if d.get("mapShort") and "/maps/place/" in u: st["giữ link trang địa điểm của hãng (đã mở link rút gọn)"] += 1; return
     m = re.match(r"https://www\.google\.com/maps\?q=(-?[\d.]+),(-?[\d.]+)", u)
     if m: d["map"] = B + "%s,%s" % (m.group(1), m.group(2)); st["đổi maps?q= sang dạng chuẩn"] += 1; return
     if d.get("lat") is not None and (d.get("geo") in PRECISE or str(d.get("geo", "")).startswith("cùng địa chỉ với điểm")):

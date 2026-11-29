@@ -1,0 +1,330 @@
+{
+"https://maps.app.goo.gl/ax3PcweNTsvVv6P5A": {
+"code": "302",
+"lat": 10.8797689,
+"lng": 106.6984494,
+"ftid": "0x3174d7d060d0e6d1:0x2909cb7c31426c4b",
+"place": "Ô TÔ PHÚ MẪN BÌNH DƯƠNG",
+"kind": "place"
+},
+"https://maps.app.goo.gl/mnRJUXAChEqdZ1nN9": {
+"code": "302",
+"lat": 10.6205404,
+"lng": 106.4571384,
+"ftid": "0x310acbf113549519:0x3d45af9db3fd170b",
+"place": "Hyundai Á Châu",
+"kind": "place"
+},
+"https://maps.app.goo.gl/NiuQc6Z4p6dau3Ue9": {
+"code": "302",
+"lat": 10.861323,
+"lng": 106.7151596,
+"ftid": "0x317529fbdc296db7:0x444504609bac9aab",
+"place": "Ô Tô Vũ Hùng",
+"kind": "place"
+},
+"https://maps.app.goo.gl/4e85a7rgvspQFPd7A": {
+"code": "302",
+"lat": 13.9807699,
+"lng": 108.0562775,
+"ftid": "0x316ea13871c69697:0x24303d20327292bf",
+"place": "Ôtô Hùng Tuyến - Xe tải Gia Lai",
+"kind": "place"
+},
+"https://maps.app.goo.gl/KdDNe4xsNUwqQmDW7": {
+"code": "302",
+"lat": 10.0494838,
+"lng": 105.8304271,
+"ftid": "0x31a06311e3cd9ea9:0x6eac3f2c313863b2",
+"place": "CTY TNHH TM VÀ DV Ô TÔ TRƯỜNG XUÂN",
+"kind": "place"
+},
+"https://maps.app.goo.gl/jdzeL85nHky8pmCX8": {
+"code": "302",
+"lat": 9.9298817,
+"lng": 106.2903923,
+"ftid": "0x31a017d177a40647:0x385c30ef1712a107",
+"place": "CÔNG TY CỔ PHẦN XUẤT NHẬP KHẨU Ô TÔ TRƯỜNG XUÂN",
+"kind": "place"
+},
+"https://maps.app.goo.gl/c611YX4ByZrTC7w26": {
+"code": "302",
+"lat": 9.9983084,
+"lng": 105.803463,
+"ftid": "0x31a063f790ae8945:0x5e4b31d6d2dd8dfc",
+"place": "Xe Trường Xuân Cần Thơ",
+"kind": "place"
+},
+"https://maps.app.goo.gl/1rY273oDw7v7JmubA": {
+"code": "302",
+"lat": 10.4814645,
+"lng": 107.1732009,
+"ftid": "0x317573f42a282e3f:0x9a92378d1f781ac5",
+"place": "Ô Tô Thịnh Phát - Đại Lý Xe Tải tại Bà Rịa Vũng Tàu",
+"kind": "place"
+},
+"https://maps.app.goo.gl/cFbTkJPZfz2ah9a9A": {
+"code": "302",
+"lat": 11.6964356,
+"lng": 108.3461674,
+"ftid": "0x3171457138beb90f:0x925978e05d28b507",
+"place": "Isuzu Việt Nhật",
+"kind": "place"
+},
+"https://maps.app.goo.gl/9ALYhL3fHSVRZrHZ7": {
+"code": "302",
+"lat": 10.8441595,
+"lng": 106.9289493,
+"ftid": "0x31751f004d821e79:0xcdfa6a6e4ad61df6",
+"place": "Suzuki Việt Nhật Long Thành",
+"kind": "place"
+},
+"https://maps.app.goo.gl/Y4kqJ2WJWQi6Ytyv7": {
+"code": "302",
+"lat": 10.9482923,
+"lng": 106.7424398,
+"ftid": "0x3174d9c9f8cca639:0xbd778f51f1abda92",
+"place": "Suzuki Bình Dương Ngôi Sao",
+"kind": "place"
+},
+"https://maps.app.goo.gl/mUzn2Hicdotz9gZQ7": {
+"code": "302",
+"lat": 21.0413738,
+"lng": 105.7451641,
+"ftid": "0x313455ddb859bfeb:0xd72682c08938d49c",
+"place": "Ô TÔ THÁI PHONG",
+"kind": "place"
+},
+"https://maps.app.goo.gl/W42M8ZfX8mdne8GK8": {
+"code": "302",
+"lat": 21.0536937,
+"lng": 105.7778737,
+"ftid": "0x313455d84adfd65b:0x702d531ebb7ed0d5",
+"place": "Ô Tô Lâm Việt",
+"kind": "place"
+},
+"https://maps.app.goo.gl/b7Cf3Vzojod73hcr8": {
+"code": "302",
+"lat": 21.0926169,
+"lng": 105.8945017,
+"ftid": "0x3135a900664c367b:0xd00bdd4acd1f501",
+"place": "Showroom SRM Phú Tài",
+"kind": "place"
+},
+"https://maps.app.goo.gl/Zr5o11xPnXGijZeW7": {
+"code": "302",
+"lat": 21.1677653,
+"lng": 106.046125,
+"ftid": "0x31350949dc95d4bd:0x41283377db6402e",
+"place": "Ô TÔ NHẬT DƯƠNG",
+"kind": "place"
+},
+"https://maps.app.goo.gl/trnrhrzWmPdZUgAM9": {
+"code": "302",
+"lat": 21.2869639,
+"lng": 106.2281311,
+"ftid": "0x31356d00015a98b7:0x6207b8cb6f988806",
+"place": "SRM Bắc Giang",
+"kind": "place"
+},
+"https://maps.app.goo.gl/HcpRR2HkKePaiP9T9": {
+"code": "302",
+"lat": 21.3285579,
+"lng": 105.3795164,
+"ftid": "0x31348d82d0043e99:0x84e3f5849db2d581",
+"place": "Ô Tô Minh Anh Phú Thọ",
+"kind": "place"
+},
+"https://maps.app.goo.gl/UxP6dyHWGheD7o928": {
+"code": "302",
+"lat": 21.2878864,
+"lng": 105.6326608,
+"ftid": "0x3134fbe4140dcc2f:0x50aa7e618a9d5b91",
+"place": "Công ty TNHH Đúc kim loại HMDC",
+"kind": "place"
+},
+"https://maps.app.goo.gl/k3R2UgZSgJiCiPMG9": {
+"code": "302",
+"lat": 20.2204265,
+"lng": 105.9591637,
+"ftid": "0x31367ba7cd19c6e5:0xa41de7b970b892cd",
+"place": "Công Ty Cổ Phần Ô Tô Miền Bắc",
+"kind": "place"
+},
+"https://maps.app.goo.gl/TdyTAu1WkfRFkxVF6": {
+"code": "302",
+"lat": 20.4459063,
+"lng": 106.1670075,
+"ftid": "0x3135e76775f192ab:0xc39bb382a309ec38",
+"place": "UBND phường Lộc Vượng, Tức Mạc, Lộc Vượng, Nam Định, Việt Nam",
+"kind": "place"
+},
+"https://maps.app.goo.gl/qDKqKSN7T5SEegNX7": {
+"code": "302",
+"lat": 22.4332875,
+"lng": 104.0176437,
+"ftid": "0x36cd146eaaaaaaab:0x1ae69e1c2f364a1",
+"place": "Ô tô an mạnh",
+"kind": "place"
+},
+"https://maps.app.goo.gl/5G3ZyYfptcvdWYj56": {
+"code": "302",
+"lat": 20.4369385,
+"lng": 106.3402608,
+"ftid": "0x3135e5f7039cf715:0x4c8d1dd71d764c81",
+"place": "Xe Tải Mạnh Long",
+"kind": "place"
+},
+"https://maps.app.goo.gl/x3gQDKihNK37efKR8": {
+"code": "302",
+"lat": 20.9346888,
+"lng": 106.2759626,
+"ftid": "0x31359bb88083f229:0x43b416a67428fa49",
+"place": "Shineray Hải Dương",
+"kind": "place"
+},
+"https://maps.app.goo.gl/Tam2gd2L6Kiv7efX7": {
+"code": "302",
+"lat": 19.8780335,
+"lng": 105.8054574,
+"ftid": "0x313658bf8ae6b061:0x6227e3ffc3096365",
+"place": "104 QL1A, Hoằng Quý, Hoằng Hoá, Thanh Hóa, Việt Nam",
+"kind": "place"
+},
+"https://maps.app.goo.gl/4HxNX1ogqDq9B3J69": {
+"code": "302",
+"lat": 18.7515789,
+"lng": 105.6554206,
+"ftid": "0x3139d1005e29fe77:0xaff486d36f1b06bb",
+"place": "SRM Bạch Gia - Nghệ An",
+"kind": "place"
+},
+"https://maps.app.goo.gl/MeUkKzHxVNMPbBPE8": {
+"code": "302",
+"lat": 18.3904004,
+"lng": 105.8554513,
+"ftid": "0x31384c3f1f1768b1:0xf3b6c350836c86cd",
+"place": "Thạch Long, Thạch Hà, Hà Tĩnh, Việt Nam",
+"kind": "place"
+},
+"https://maps.app.goo.gl/NhsczenJb6MxwC4M6": {
+"code": "302",
+"lat": 16.4858368,
+"lng": 107.5470712,
+"ftid": "0x3141a7000c995805:0xf931c76827595aa3",
+"place": "Công ty TNHH Ô Tô Thương Mại Phước Lộc",
+"kind": "place"
+},
+"https://maps.app.goo.gl/3a3oQn7UmNs2zNkB8": {
+"code": "302",
+"lat": 17.4404771,
+"lng": 106.6333015,
+"ftid": "0x31475161b6b5fa41:0x11efce7be274d91f",
+"place": "Cửa Hàng Ô Tô Thành Ngân 9",
+"kind": "place"
+},
+"https://maps.app.goo.gl/Gapxg6Unmef3ETyR9": {
+"code": "302",
+"lat": 15.0989329,
+"lng": 108.8118794,
+"ftid": "0x316853399d2cae1b:0x6403d132880a6ec3",
+"place": "SRM Quảng Ngãi - Đại lý ủy quyền",
+"kind": "place"
+},
+"https://maps.app.goo.gl/TR1QqMUyiznrrw3j6": {
+"code": "302",
+"lat": 12.723082,
+"lng": 108.0969731,
+"ftid": "0x3171f9e8b4bf5a77:0x3b1c7d156f618db6",
+"place": "Năm Châu Duy Nhất",
+"kind": "place"
+},
+"https://maps.app.goo.gl/GYgUG72fDeGfZkqB6": {
+"code": "302",
+"lat": 11.5543515,
+"lng": 106.9406575,
+"ftid": "0x31749fb62b58a7df:0xc1fd5a767842bb40",
+"place": "HYUNDAI VĨNH THỊNH BÌNH PHUỚC",
+"kind": "place"
+},
+"https://maps.app.goo.gl/2tQueZW8vtyRSBjJA": {
+"code": "302",
+"lat": 10.94696,
+"lng": 106.8695414,
+"ftid": "0x3174de6175b5cc37:0x6c4a93292ed88537",
+"place": "Công ty TNHH TMDV Xuân Thủy Lộc Phát",
+"kind": "place"
+},
+"https://maps.app.goo.gl/gifGEkhtuCZ5746q6": {
+"code": "302",
+"lat": 10.6204068,
+"lng": 106.4559044,
+"ftid": "0x310acdaadf94caa1:0x21cbb55b71f43234",
+"place": "Ô Tô An Sương - Siêu Thị Xe Tải Long An",
+"kind": "place"
+},
+"https://maps.app.goo.gl/jZvgfUdo5pwRGNN39": {
+"code": "302",
+"lat": 10.9065004,
+"lng": 106.9222144,
+"ftid": "0x3174e126c603c9cb:0x62674c3eb7bfc791",
+"place": "Ô Tô An Phước - Siêu Thị Xe Tải",
+"kind": "place"
+},
+"https://maps.app.goo.gl/XwFu2bHuuqYatKCEA": {
+"code": "302",
+"lat": 11.2611348,
+"lng": 106.1191031,
+"ftid": "0x310b6b5a0e824573:0xa5aad494cd453847",
+"place": "Ô tô An Sương",
+"kind": "place"
+},
+"https://maps.app.goo.gl/PBkAzGmxT5RYwZwU9": {
+"code": "302",
+"lat": 10.844609,
+"lng": 106.616639,
+"ftid": "0x31752bd62fadb559:0x3d42c052c54353b0",
+"place": "Ô Tô An Sương",
+"kind": "place"
+},
+"https://maps.app.goo.gl/c88k8GMwwhcTjpR19": {
+"code": "302",
+"lat": 9.1734592,
+"lng": 105.1909245,
+"ftid": "0x31a1490041dd3221:0x2fd20e9e7a40905c",
+"place": "SRM NGỌC ANH",
+"kind": "place"
+},
+"https://maps.app.goo.gl/SrtzLQqNh875MQJD6": {
+"code": "302",
+"lat": 16.0118094,
+"lng": 108.1708588,
+"ftid": "0x3142190c1ff311bb:0xb5dc3d60e05c7ecd",
+"place": "CÔNG TY CỔ PHẦN ĐTPT KIM HOÀNG HẢO ĐÀ NẴNG",
+"kind": "place"
+},
+"https://maps.app.goo.gl/19r9x4mttsPybsTe9": {
+"code": "302",
+"lat": 15.965933,
+"lng": 108.211217,
+"ftid": "0x31421af2ffb6cf0f:0xe4f8e5f3fb56bbdf",
+"place": "Công ty Ô Tô Hồng Sơn Star QL 1A",
+"kind": "place"
+},
+"https://maps.app.goo.gl/8o51Bmm8cfvZBfrTA": {
+"code": "302",
+"lat": 10.9126359,
+"lng": 106.7133034,
+"ftid": "0x3174d7851941d569:0xccef8c47a85fc397",
+"place": "Ô Tô Hòa Phát - Siêu Thị Xe Tải Bình Dương",
+"kind": "place"
+},
+"https://maps.app.goo.gl/9EVQjUMJH6XjbsuU8": {
+"code": "302",
+"lat": 22.4332875,
+"lng": 104.0176437,
+"ftid": "0x36cd146eaaaaaaab:0x1ae69e1c2f364a1",
+"place": "Ô tô an mạnh",
+"kind": "place"
+}
+}
