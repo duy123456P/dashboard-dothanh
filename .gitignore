@@ -10,4 +10,4 @@ ban-do-xe-thuong-mai/*.md
 ban-do-xe-thuong-mai/node_modules
 ban-do-xe-thuong-mai/package-lock.json
 __pycache__/
-tests/last_report.md
+ban-do-xe-thuong-mai/tests/last_report.md
