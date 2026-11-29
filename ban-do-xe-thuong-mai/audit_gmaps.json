@@ -2,48 +2,156 @@
  "stat": {
   "Đại lý Đô Thành": 50,
   "Trạm dịch vụ": 25,
-  "Điểm đối thủ (Daehan)": 410,
-  "Điểm đối thủ (khác)": 66,
+  "Điểm đối thủ": 634,
+  "Điểm đối thủ (khác)": 36,
   "Khách tiềm năng OSM": 318,
   "Khách tiềm năng MKT": 2118,
   "Khách đã mua (huyện)": 334
  },
  "issues": [
   [
-   "Điểm đối thủ (Daehan)",
-   "Thaco Thái Nguyên - CN Tân Long",
-   "Thái Nguyên",
-   "thiếu tọa độ"
-  ],
-  [
-   "Điểm đối thủ (Daehan)",
-   "JAC VTruck Quảng Bình",
-   "Quảng Trị",
-   "thiếu tọa độ"
-  ],
-  [
-   "Điểm đối thủ (Daehan)",
-   "Công ty ô tô Miền Nam",
-   "TP. Hồ Chí Minh",
-   "URL lệch tọa độ bản ghi"
-  ],
-  [
-   "Điểm đối thủ (Daehan)",
+   "Điểm đối thủ",
    "SRM Lâm Việt - Hà Nội",
    "Hà Nội",
-   "thiếu tọa độ"
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
   ],
   [
-   "Điểm đối thủ (Daehan)",
+   "Điểm đối thủ",
    "SRM Ô Tô Miền Bắc - Nam Định",
    "Ninh Bình",
-   "thiếu tọa độ"
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
   ],
   [
-   "Điểm đối thủ (Daehan)",
+   "Điểm đối thủ",
    "SRM Mạnh Long - Thái Bình",
    "Hưng Yên",
-   "thiếu tọa độ"
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "Ô tô Hiệp Hòa Trung Việt",
+   "Hải Phòng",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "Đại lý Ô tô Minh Anh",
+   "Phú Thọ",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "Hùng Phượng – Bắc Giang",
+   "Bắc Ninh",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "CTCP Đầu tư HBC Bình Minh – CN Tuyên Quang",
+   "Tuyên Quang",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "CTCP Đầu tư HBC Bình Minh – CN Hà Giang",
+   "Tuyên Quang",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "Công ty CP XDTM Hiền Tuyết",
+   "Lạng Sơn",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "Công ty TNHH TM Ô tô HBM Hùng Vương – CN Lai Châu",
+   "Lai Châu",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "TQ Bắc Ninh",
+   "Bắc Ninh",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "Miền Trung Auto",
+   "Thanh Hóa",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "TQ Quy Nhơn",
+   "Gia Lai",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "TQ Wuling Bình Thuận",
+   "Lâm Đồng",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "Phú Mẫn Auto (Bình Dương & Q.12)",
+   "TP. Hồ Chí Minh",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "Hùng Đại Phát (Trạm DV Phú Mỹ)",
+   "TP. Hồ Chí Minh",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "Thaco Tải Bus Bình Dương / Lái Thiêu",
+   "TP. Hồ Chí Minh",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "JAC An Sương – Long An",
+   "Tây Ninh",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "CTCP TM DV Ô tô Tây Đô (Hậu Giang)",
+   "Cần Thơ",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "CTCP Ô tô Đô Thành Long An (CS2 – Cai Lậy)",
+   "Đồng Tháp",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "Khu trưng bày Tải, Bus Mỹ Tho",
+   "Đồng Tháp",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "Khu trưng bày Tải, Bus Bến Tre",
+   "Vĩnh Long",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "TQ Tiền Giang",
+   "Đồng Tháp",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
+  ],
+  [
+   "Điểm đối thủ",
+   "TQ Wuling Sóc Trăng",
+   "Cần Thơ",
+   "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)"
   ],
   [
    "Khách tiềm năng OSM",
@@ -194,198 +302,6 @@
    "Cầu cảng Hòn khoai",
    "Cà Mau",
    "cách ranh giới tỉnh 14 km (kiểm tra lại tỉnh hoặc tọa độ)"
-  ],
-  [
-   "Trùng điểm",
-   "FOTON Sài Gòn",
-   "TP. Hồ Chí Minh",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 1S Teraco Sông Hồng Motors",
-   "Hưng Yên",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 1S Teraco Mỹ An",
-   "Ninh Bình",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 1S Teraco Hiền Nhung",
-   "Phú Thọ",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 1S Teraco Việt Hàn",
-   "Bắc Ninh",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 1S Teraco Quang Minh",
-   "Hải Phòng",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Tây Thiên Phú",
-   "Hải Phòng",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Việt Thăng Long",
-   "Ninh Bình",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 1S Teraco Thiên Hòa An",
-   "Hà Nội",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Thái Phong",
-   "Hà Nội",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Huy Khánh",
-   "Hà Nội",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Việt Thăng Long",
-   "Hà Nội",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Tây Đô",
-   "Hà Nội",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 1S Teraco Huy Tân",
-   "Khánh Hòa",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Ô Tô Miền Trung",
-   "Thanh Hóa",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Hồng Sơn Star",
-   "Đà Nẵng",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Thăng Bình",
-   "Quảng Trị",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Dũng Lạc",
-   "Nghệ An",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 1S Teraco Nam Phương",
-   "Quảng Ngãi",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 1S Teraco Gia Lai",
-   "Gia Lai",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 1S Teraco Năm Châu Duy Nhất",
-   "Đắk Lắk",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Hưng Vượng",
-   "Lâm Đồng",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Hòa Phúc",
-   "Đồng Nai",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Hòa Phúc",
-   "Đồng Nai",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 1S Teraco Phú Cường",
-   "TP. Hồ Chí Minh",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Tiến Phát",
-   "TP. Hồ Chí Minh",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco An Sương",
-   "TP. Hồ Chí Minh",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Phúc Châu",
-   "Vĩnh Long",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Huy Tiến Dũng",
-   "Đồng Tháp",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Trường Xuân",
-   "Vĩnh Long",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Trường Xuân",
-   "Cần Thơ",
-   "trùng tên và tọa độ"
-  ],
-  [
-   "Trùng điểm",
-   "Đại Lý 3S Teraco Ngọc Anh",
-   "Cà Mau",
-   "trùng tên và tọa độ"
   ]
  ]
 }

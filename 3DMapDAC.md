@@ -584,3 +584,13 @@ Bản đồ là một tệp độc lập, **chưa tích hợp DAC ERP** (không 
 - Chưa có kiểm thử bảo mật độc lập; chưa kiểm thử với micro, điện thoại thật.
 
 **Ghi chú DC-05 (28/11/2026):** quy tắc đỏ vì file giao dịch ghi 790 xe “cọc 10%, chưa thanh toán 100%” còn kế toán chỉ còn 282 xe HĐMB nợ (ước 508 xe cần cập nhật ngày thanh toán). Bản đồ hiển thị đối soát từng đại lý, xuất phiếu đối soát (.csv) và giao việc cho Kế toán bán hàng; không tự sửa số vì không có số khung.
+
+## Hiệu năng và thao tác (29/11/2026)
+- Vẽ theo nhu cầu: `loop()` chỉ vẽ khi có thao tác (`kick3d` gắn vào pointer, wheel, key, click, input; `controls` change), khi camera đang bay (`camAnim`), đang phóng (`zoomQ`), tự xoay, hiệu ứng mở màn, hoặc khi lớp phủ cần cập nhật (`needOverlay`, `needHl`). Để yên quá 1,5 giây thì nghỉ, chỉ vẽ dự phòng 10 giây một lần. Code đổi cảnh 3D mà không qua thao tác phải đặt `needOverlay = true` hoặc gọi `__CV.kick3d()`.
+- Dò tỉnh dưới con trỏ: `terrainHit(ray)` dò trên bản đồ độ cao (480 bước, chia đôi 22 lần) thay cho raycast 1,25 triệu tam giác. Nhanh hơn khoảng 1.300 lần, cùng tỉnh với cách cũ (`tests/pick.js`).
+- Thu phóng kiểu Google Maps:
+  - 3D: cuộn phóng tại điểm dưới con trỏ, mượt dần qua `zoomQ`; nút + − ⌂ (`.mapzoom`); phím mũi tên, + và −.
+  - 2D: `zoom2d()` trong battle.js đổi `viewBox` (cuộn tại con trỏ, nắm kéo, chụm 2 ngón, bấm đúp). Ký hiệu được thu nghịch theo tỉ lệ để giữ nguyên cỡ. Kéo xong thì không mở link. Nút + − ⌂ (`.wzoom`).
+- Khối báo cáo trong dock dùng `content-visibility:auto`: phần ngoài màn hình chưa dựng hình cho đến khi cuộn tới.
+- Kiểm thử: `tests/run_all.js` (chạy song song), `tests/perf.js`, `tests/interact.js`, `tests/pick.js`. Skill `.claude/skills/kiem-thu-toi-uu-ban-do`.
+

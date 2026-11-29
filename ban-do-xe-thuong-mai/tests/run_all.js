@@ -5,7 +5,7 @@
 const {spawn, execSync} = require('child_process'); const fs = require('fs'); const path = require('path');
 const ROOT = path.resolve(__dirname, '..'), A = process.argv.slice(2), has = k => A.includes(k);
 const J = +(A[A.indexOf('-j') + 1] || 0) || 3, ONLY = has('--only') ? A[A.indexOf('--only') + 1].split(',') : null;
-const SUITE = ['battle', 'multi', 'competitiveness', 'growth', 'finance', 'meeting', 'seal', 'router', 'skills'].filter(n => !ONLY || ONLY.includes(n));
+const SUITE = ['battle', 'multi', 'interact', 'pick', 'competitiveness', 'growth', 'finance', 'meeting', 'seal', 'router', 'skills'].filter(n => !ONLY || ONLY.includes(n));
 const BAD = /pageerror|errs":\s*\[\s*"|errs \[\s*'|Error:|ERR |NaN\/undefined|TypeError|ReferenceError|Timeout/;
 const run = (name, cmd, args) => new Promise(res => { const t0 = Date.now(); let out = '';
   const p = spawn(cmd, args, {cwd: ROOT}); p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);

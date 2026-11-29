@@ -191,3 +191,8 @@ section.glass > h2::after,section.glass .opshead h2::after{content:"";position:a
 .rdalert{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.rdalert>div{padding:6px 12px;background:rgba(8,20,40,.45);border-radius:8px}.rdalert p{margin:4px 0}
 .rdbar{display:inline-block;width:56px;height:7px;border-radius:4px;background:rgba(142,167,199,.15);vertical-align:middle}.rdbar i{display:block;height:7px;border-radius:4px}
 .rdtbl tbody tr:hover{background:rgba(70,227,255,.06)}
+/* tinh gọn: khối báo cáo ngoài màn hình không bị dựng hình, bố cục cho đến khi cuộn tới (nội dung, số liệu giữ nguyên) */
+.dockbody > section.glass,.dockbody > .lower{content-visibility:auto;contain-intrinsic-size:auto 900px}
+#warSvg path{vector-effect:non-scaling-stroke}
+#warSvg.wzoomed .wlab{display:none}
+.wzoom button{width:34px;height:34px;border-radius:9px;font-size:18px;line-height:1;padding:0;background:rgba(8,20,38,.9);color:#e8f1ff;border:1px solid rgba(110,168,255,.45);cursor:pointer}

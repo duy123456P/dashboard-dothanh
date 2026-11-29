@@ -149,7 +149,7 @@ function draw(){
   }
   const sh = o => o.shape === "s" ? `<rect x="${o.x - o.r}" y="${o.y - o.r}" width="${o.r * 2}" height="${o.r * 2}" fill="${o.col}" stroke="#fff" stroke-width="1.2"/>` : o.shape === "d" ? `<path d="M${o.x} ${o.y - o.r}l${o.r} ${o.r}l${-o.r} ${o.r}l${-o.r} ${-o.r}z" fill="${o.col}" opacity=".85"/>` : o.shape === "o" ? `<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="none" stroke="${o.col}" stroke-width="2" opacity=".85"/>` : o.shape === "t" ? `<path d="M${o.x} ${o.y - o.r}l${o.r} ${o.r * 1.6}h${-o.r * 2}z" fill="${o.col}" stroke="#04121c" stroke-width=".8"/>` : o.shape === "*" ? `<path d="M${o.x} ${o.y - o.r}l${o.r * .35} ${o.r * .7}l${o.r * .75} .1l${-o.r * .55} ${o.r * .5}l${o.r * .2} ${o.r * .8}l${-o.r * .75} ${-o.r * .45}l${-o.r * .75} ${o.r * .45}l${o.r * .2} ${-o.r * .8}l${-o.r * .55} ${-o.r * .5}l${o.r * .75} ${-.1}z" fill="${o.col}" stroke="#7a5f00" stroke-width="1"/>` : `<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="${o.col}" stroke="#04121c" stroke-width="1"/>`;
   const order = {mua: 0, kh: 1, st: 2, comp: 3, dt: 4, new: 5, multi: 6};
-  svg += lblSvg.replace(/<line[^>]*\/>/g, m => m) /* đường dẫn dưới điểm */ + pts.sort((a, b) => order[a.k] - order[b.k]).map(o => `<g class="wpt" data-u="${esc(o.url)}" data-t="${esc(o.tip)}" style="cursor:pointer">${sh(o)}<circle cx="${o.x}" cy="${o.y}" r="${Math.max(o.r + 5, 9)}" fill="transparent"/></g>`).join("");
+  svg += lblSvg.replace(/<line[^>]*\/>/g, m => m) /* đường dẫn dưới điểm */ + pts.sort((a, b) => order[a.k] - order[b.k]).map(o => `<g class="wpt" data-x="${o.x.toFixed(1)}" data-y="${o.y.toFixed(1)}" data-u="${esc(o.url)}" data-t="${esc(o.tip)}" style="cursor:pointer">${sh(o)}<circle cx="${o.x}" cy="${o.y}" r="${Math.max(o.r + 5, 9)}" fill="transparent"/></g>`).join("");
   svg += `<text x="${p ? mapX + 4 : 46}" y="22" font-size="13" fill="#8ea7c7">${p ? esc(p) + " · bấm điểm hoặc nhãn để mở đúng vị trí trên Google Maps" : "Toàn quốc · bấm tỉnh để xem chiến trường chi tiết · bấm điểm để mở Google Maps"}</text></svg>`;
   S.list = list;
   const lay = (k, t, col, shape) => `<label class="small" style="display:inline-flex;align-items:center;gap:5px;margin-right:10px"><input type="checkbox" data-layer="${k}" ${S.layers[k] ? "checked" : ""}><i style="display:inline-block;width:11px;height:11px;background:${col};${shape || ""}"></i>${t}</label>`;
@@ -157,13 +157,43 @@ function draw(){
   const dts = D.dt.concat(D.nd.map(n => Object.assign({}, n, {isNew: true})));
   body.innerHTML = `<div style="margin-bottom:8px">${lay("dt", "Đại lý Đô Thành", DT)}${lay("st", "Trạm dịch vụ", "#4ee2a0", "clip-path:polygon(50% 0,100% 100%,0 100%)")}${lay("comp", "Đối thủ", "#ff7a3c", "border-radius:50%")}${lay("newd", "Điểm đề xuất mở cấp 1", NEWC, "clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%)")}<span class="small" style="margin-right:10px;white-space:nowrap"><b style="color:#ff2d2d;font-size:15px">★</b> Đại lý Đô Thành kinh doanh nhiều thương hiệu</span>${lay("kh", "Khách tiềm năng (" + fmtInt(D.kh.length) + ")", "#4da3ff", "transform:rotate(45deg)")}${lay("mua", "Khách đã mua 2023–2026 (theo huyện)", "#b577ff", "border-radius:50%;background:transparent;border:2px solid #b577ff;box-sizing:border-box")}</div>
    <div style="margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap">${brandChips}</div>
-   <div id="warMap">${svg}</div>
+   <div id="warMap" style="position:relative">${svg}<div class="wzoom" style="position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px"><button type="button" data-wz="in" title="Phóng to (+)" aria-label="Phóng to">+</button><button type="button" data-wz="out" title="Thu nhỏ (−)" aria-label="Thu nhỏ">−</button><button type="button" data-wz="home" title="Về toàn cảnh" aria-label="Về toàn cảnh">⌂</button></div><div class="tiny muted" style="position:absolute;left:12px;bottom:8px;pointer-events:none">Cuộn: phóng to tại con trỏ · Nắm kéo: di chuyển · Chụm 2 ngón · Bấm đúp: phóng to</div></div>
    ${multiPanel()}
    ${mediaPanel()}
    ${p ? `<div class="hudgrid" style="margin-top:12px"><div class="hp w6"><h3>Danh sách địa chỉ <span>số khớp nhãn trên sơ đồ · bấm mở Google Maps</span></h3><div style="max-height:360px;overflow:auto"><table class="tasktbl small"><tbody>${list.map(o => `<tr><td class="num"><b style="color:${o.col}">${o.no}</b></td><td><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.label)}</a><div class="tiny muted">${esc((o.src && o.src.addr) || "")}${o.src && o.src.type ? " · " + esc(o.src.type) : ""}</div></td></tr>`).join("") || '<tr><td class="muted">Chưa có điểm trong tỉnh</td></tr>'}</tbody></table></div><p class="tiny muted">Sơ đồ chỉ ghi nhãn ${list.length} điểm gần đại lý Đô Thành nhất; ${fmtInt(Math.max(0, D.comp.filter(c => S.brands.has(c.b)).length - list.filter(o => o.k === "comp").length))} điểm đối thủ còn lại hiển thị bằng chấm, rê chuột để xem.</p></div>
     <div class="hp w6"><h3>Chiến lược theo mặt trận <span>chọn đại lý Đô Thành hoặc điểm đề xuất mở mới</span></h3><label class="field small">Đại lý, điểm đề xuất<select id="warDealer">${dts.map((d, i) => `<option value="${i}">${d.isNew ? "★ Đề xuất: " : "Đô Thành · "}${esc(d.name)}${d.tier === "C2" ? " (cấp 2)" : ""}</option>`).join("") || "<option value=''>Chưa có đại lý trong tỉnh</option>"}</select></label><div id="warStrat"></div></div></div>` : `<p class="muted small" style="margin-top:8px">Bấm một tỉnh trên bản đồ hoặc chọn tỉnh ở thanh trên để xem chiến trường chi tiết: nhãn từng điểm, địa chỉ, khoảng cách và chiến lược cho từng đại lý.</p>`}`;
   S.dts = dts; if(p) strat();
+  zoom2d();
 }
+/* ---------- thu phóng, nắm kéo kiểu Google Maps cho sơ đồ 2D (viewBox; ký hiệu giữ nguyên cỡ) ---------- */
+function zoom2d(){
+  const svg = dlg.querySelector("#warSvg"); if(!svg) return;
+  const b0 = svg.viewBox.baseVal, W0 = b0.width, H0 = b0.height, key = S.prov || "";
+  S.vp = S.vp && S.vp.key === key ? S.vp : {key, x: 0, y: 0, w: W0};
+  const v = S.vp, pts = [...svg.querySelectorAll(".wpt")].map(g => [g, +g.dataset.x, +g.dataset.y]); let raf = 0;
+  svg.style.touchAction = "none"; svg.style.cursor = "grab"; svg.style.userSelect = "none";
+  const clamp = () => { v.w = Math.max(W0 / 24, Math.min(W0, v.w)); const h = v.w * H0 / W0; v.x = Math.max(-v.w * .25, Math.min(W0 - v.w * .75, v.x)); v.y = Math.max(-h * .25, Math.min(H0 - h * .75, v.y)); if(v.w >= W0 - 1e-6){ v.x = 0; v.y = 0; } };
+  const apply = () => { raf = 0; clamp(); const k = W0 / v.w, h = v.w * H0 / W0; svg.setAttribute("viewBox", `${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.w.toFixed(2)} ${h.toFixed(2)}`);
+    svg.classList.toggle("wzoomed", k > 1.05); const s = 1 / k; pts.forEach(([g, x, y]) => g.setAttribute("transform", k > 1.0001 ? `translate(${x} ${y}) scale(${s.toFixed(4)}) translate(${-x} ${-y})` : "")); };
+  const later = () => { if(!raf) raf = requestAnimationFrame(apply); };
+  const toSvg = (cx, cy) => { const r = svg.getBoundingClientRect(); return [v.x + (cx - r.left) / r.width * v.w, v.y + (cy - r.top) / r.height * (v.w * H0 / W0)]; };
+  const zoomAt = (cx, cy, f) => { const [px, py] = toSvg(cx, cy), w2 = Math.max(W0 / 24, Math.min(W0, v.w * f)), q = w2 / v.w; v.x = px - (px - v.x) * q; v.y = py - (py - v.y) * q; v.w = w2; later(); };
+  svg.addEventListener("wheel", e => { e.preventDefault(); const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY; zoomAt(e.clientX, e.clientY, Math.exp(Math.max(-300, Math.min(300, dy)) * 0.0022)); }, {passive: false});
+  const P = new Map(); let drag = null, moved = false, pinch = null;
+  svg.addEventListener("pointerdown", e => { P.set(e.pointerId, [e.clientX, e.clientY]); try{ svg.setPointerCapture(e.pointerId); }catch(_){ } moved = false;
+    if(P.size === 1) drag = {x: e.clientX, y: e.clientY, vx: v.x, vy: v.y}; else if(P.size === 2){ const [a, b] = [...P.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), w: v.w}; drag = null; } svg.style.cursor = "grabbing"; });
+  svg.addEventListener("pointermove", e => { if(!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]);
+    if(pinch && P.size === 2){ const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if(d > 0){ const f = pinch.w / d * pinch.d / v.w; zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, f); moved = true; } return; }
+    if(drag){ const r = svg.getBoundingClientRect(), dx = e.clientX - drag.x, dy = e.clientY - drag.y; if(Math.hypot(dx, dy) > 4) moved = true; if(moved && v.w < W0 - 1e-6){ v.x = drag.vx - dx / r.width * v.w; v.y = drag.vy - dy / r.height * (v.w * H0 / W0); later(); } } });
+  const up = e => { P.delete(e.pointerId); if(P.size < 2) pinch = null; if(!P.size){ drag = null; svg.style.cursor = "grab"; } };
+  svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+  svg.addEventListener("click", e => { if(moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);   // kéo xong không mở link
+  svg.addEventListener("dblclick", e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, 0.5); });
+  const zb = dlg.querySelector(".wzoom"); if(zb) zb.onclick = e => { const t = e.target.closest("[data-wz]"); if(!t) return; e.stopPropagation(); const r = svg.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if(t.dataset.wz === "home"){ v.x = 0; v.y = 0; v.w = W0; later(); } else zoomAt(cx, cy, t.dataset.wz === "in" ? 0.6 : 1.65); };
+  apply();
+}
+CV.battleZoom = () => S.vp;
 function shortName(c){ return String(c.name || "").replace(/^(Đại Lý|Đại lý|CÔNG TY|Công ty)\s+/i, "").replace(/\b(1S|3S|2S)\s+/i, "").replace(new RegExp("^" + (BR[c.b] || {name: ""}).name + "\\s*", "i"), "").slice(0, 40) || c.province; }
 
 /* ---------- chiến lược ---------- */

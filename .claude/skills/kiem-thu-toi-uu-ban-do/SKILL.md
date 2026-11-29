@@ -41,7 +41,7 @@ Danh sách kịch bản: battle (Chiến trường 2D), multi (đại lý đa th
 Mục tiêu khi để yên: số khung hình gần 1/giây, CPU thấp. Khi thao tác: vẫn vẽ đủ khung.
 
 Nguyên tắc tối ưu đã áp dụng (giữ khi sửa tiếp):
-1. **Vẽ theo nhu cầu**: `loop()` chỉ vẽ khi cần. Các tình huống phải vẽ: có thao tác (`kick3d`), camera đang bay, đang tự xoay, đang có intro, hoặc đang chờ cập nhật lớp phủ. Đã để yên 1,5 giây thì chỉ vẽ an toàn 1 lần mỗi giây. Code đổi cảnh 3D mà không qua thao tác chuột hay bàn phím (ví dụ Ben tự bay tới tỉnh) phải đặt `needOverlay = true`, hoặc gọi `__CV.kick3d()`.
+1. **Vẽ theo nhu cầu**: `loop()` chỉ vẽ khi cần. Các tình huống phải vẽ: có thao tác (`kick3d`), camera đang bay, đang tự xoay, đang có intro, hoặc đang chờ cập nhật lớp phủ. Đã để yên 1,5 giây thì chỉ vẽ dự phòng 10 giây một lần. Code đổi cảnh 3D mà không qua thao tác chuột hay bàn phím (ví dụ Ben tự bay tới tỉnh) phải đặt `needOverlay = true`, hoặc gọi `__CV.kick3d()`.
 2. Dữ liệu lớn nhúng dạng cột (`prospectCols`), không lặp tên khóa. Thêm dữ liệu mới thì cân nhắc định dạng cột.
 3. Chọn điểm khi rê chuột (`pick`) đã giới hạn 25 lần mỗi giây. Không gọi raycast trong vòng vẽ.
 4. Không thêm thư viện ngoài. Mọi thứ nhúng vào file để chạy offline. Ảnh dùng webp, mã thu gọn bằng esbuild.

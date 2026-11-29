@@ -30,7 +30,7 @@ def alias(p):
 issues = []; stat = collections.Counter(); seen = {}
 def chk(kind, name, prov, lat, lng, url=None, gm=None):
     stat[kind] += 1
-    if lat is None or lng is None: issues.append((kind, name, prov, "thiếu tọa độ")); return
+    if lat is None or lng is None: issues.append((kind, name, prov, "chưa định vị (không hiện trên bản đồ; link tìm theo tên, địa chỉ)")); return
     if not (8.0 <= lat <= 23.5 and 102.0 <= lng <= 110.0): issues.append((kind, name, prov, "tọa độ ngoài Việt Nam %s,%s" % (lat, lng)))
     if gm and km(lng, lat, gm[1], gm[0]) > 0.5: issues.append((kind, name, prov, "gm lệch lat/lng %.1f km" % km(lng, lat, gm[1], gm[0])))
     if prov == "Hải Phòng" and 19.9 < lat < 20.3 and lng > 107.5: pass   # đặc khu Bạch Long Vĩ (ngoài khơi)
@@ -45,16 +45,19 @@ def chk(kind, name, prov, lat, lng, url=None, gm=None):
         if "ftid=" in url and not re.search(r"ftid=0x[0-9a-f]+:0x[0-9a-f]+", urllib.parse.unquote(url)): issues.append((kind, name, prov, "ftid sai định dạng"))
 for d in net["dealers"]: chk("Đại lý Đô Thành", d["name"], d["province"], d.get("lat"), d.get("lng"), None, d.get("gm"))
 for d in net["stations"]: chk("Trạm dịch vụ", d["name"], d["province"], d.get("lat"), d.get("lng"), None, d.get("gm"))
-for d in cn["dealers"]: chk("Điểm đối thủ (Daehan)", d["name"], d["province"], d.get("lat"), d.get("lng"), d.get("map"))
+for d in cn["dealers"]: chk("Điểm đối thủ", d["name"], d["province"], d.get("lat"), d.get("lng"), d.get("map"))
 for d in cn["points"]: chk("Điểm đối thủ (khác)", d["name"], d["province"], d.get("lat"), d.get("lng"))
 for d in cu["prospects"]: chk("Khách tiềm năng OSM", d["name"], d.get("province"), d.get("lat"), d.get("lng"))
 for d in [dict(zip(mk["prospectCols"], r)) for r in mk["prospects"]]:
     if d.get("lat") is not None: chk("Khách tiềm năng MKT", d["name"], d.get("province"), d.get("lat"), d.get("lng"))
 for d in cu["buyers"]["districts"]:
     if d.get("lat") is not None: chk("Khách đã mua (huyện)", d["dist"], d["province"], d["lat"], d["lng"])
-for kind, rows in (("dealers", net["dealers"]), ("c", cn["dealers"] + cn["points"])):
+# điểm trong cn["points"] cùng hãng, cách điểm trong cn["dealers"] dưới 0,3 km không được vẽ (2D, 3D tự lọc) nên không tính trùng
+_dl = [d for d in cn["dealers"] if d.get("lat") is not None]
+_pts = [p for p in cn["points"] if not any(d["b"] == p["b"] and km(d["lng"], d["lat"], p["lng"], p["lat"]) < 0.3 for d in _dl)]
+for kind, rows in (("dealers", net["dealers"]), ("c", cn["dealers"] + _pts)):
     for d in rows:
-        k = (d.get("name"), round(d.get("lat") or 0, 4), round(d.get("lng") or 0, 4))
+        k = (d.get("b", "dt"), d.get("name"), round(d.get("lat") or 0, 4), round(d.get("lng") or 0, 4))
         if k in seen: issues.append(("Trùng điểm", d.get("name"), d.get("province"), "trùng tên và tọa độ"))
         seen[k] = 1
 by = collections.Counter(i[0] + ": " + i[3].split(" ")[0] + " " + i[3].split(" ")[1] if len(i[3].split(" ")) > 1 else i[3] for i in issues)
