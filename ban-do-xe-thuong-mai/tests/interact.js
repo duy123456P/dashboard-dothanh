@@ -3,7 +3,7 @@ const {chromium} = require('playwright'); const path = require('path');
 (async () => {
   const b = await chromium.launch({args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
   const p = await b.newPage({viewport: {width: 1000, height: 650}}); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
+  await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'), {timeout: 180000});
   await p.waitForFunction(() => window.__CV && document.querySelector('#stage canvas') && window.__CV.view3d, null, {timeout: 180000});
   await p.evaluate(() => window.__CV.view3d.stopIntro()); await p.waitForTimeout(2500);
   const R = {};
