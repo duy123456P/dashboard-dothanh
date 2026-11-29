@@ -54,6 +54,7 @@ GitHub → Settings → Secrets and variables → Actions → sửa `MAP_PASSWOR
 | `python3 tools_sync_eol.py <năm>` | tra cứu xe hết niên hạn (app.vr.org.vn) | cơ cấu hãng, năm SX xe tải hết niên hạn theo tỉnh (chỉ số đếm) |
 | `python3 tools_sync_mkt.py <ChienDich_MKT_CaNuoc_2027.xlsx> <geo_cache.json>` | file chiến dịch MKT offline 2027 | `mkt2027.json`: kế hoạch 34 tỉnh (tính lại theo Giả định), lịch sự kiện có định vị, DN tiềm năng có tọa độ |
 | `python3 tools_sync_kimlong.py <showroom.html> <tram-dich-vu.html>` | kimlongmotor.vn (hệ thống showroom, trạm dịch vụ) | `compnet.json`: 26 showroom, 13 trạm Kim Long có tọa độ; đánh dấu trùng địa chỉ đại lý Đô Thành |
+| `python3 tools_sync_dealers_web.py <thư mục tải trang>` | website chính thức Foton, VEAM, TMT, Isuzu, SRM (trang đại lý; tải bằng trình duyệt như người xem) | `compnet.json`: thay danh sách đại lý của hãng, tọa độ do hãng công bố hoặc định vị OSM, link Google Maps của hãng |
 | `python3 tools_shared_dealers.py` | compnet.json + network.json | trường `sharedDT`: điểm đối thủ trùng địa chỉ hoặc cùng phường, QL1A với đại lý Đô Thành (đại lý đa thương hiệu) |
 | `python3 tools_relief.py` | DEM AWS Terrain Tiles | `relief.webp`, `height.webp` |
 

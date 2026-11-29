@@ -39,7 +39,7 @@ def chk(kind, name, prov, lat, lng, url=None, gm=None):
         if d > 12: issues.append((kind, name, prov, "cách ranh giới tỉnh %.0f km (kiểm tra lại tỉnh hoặc tọa độ)" % d))
     elif prov: issues.append((kind, name, prov, "tên tỉnh không có trong bản đồ"))
     if url:
-        if " " in url or not url.startswith("https://www.google.com/maps"): issues.append((kind, name, prov, "URL sai định dạng: " + url[:80]))
+        if " " in url or not (url.startswith("https://www.google.com/maps") or url.startswith("https://maps.app.goo.gl/")): issues.append((kind, name, prov, "URL sai định dạng: " + url[:80]))
         m = re.search(r"[?&]q(?:uery)?=(-?\d+\.\d+),(-?\d+\.\d+)", url)
         if m and km(lng, lat, float(m.group(2)), float(m.group(1))) > 0.5: issues.append((kind, name, prov, "URL lệch tọa độ bản ghi"))
         if "ftid=" in url and not re.search(r"ftid=0x[0-9a-f]+:0x[0-9a-f]+", urllib.parse.unquote(url)): issues.append((kind, name, prov, "ftid sai định dạng"))
