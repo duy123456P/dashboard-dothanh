@@ -1184,7 +1184,8 @@ function loop(t){
   loop.last = t; loop.busy = busy; loop.why = busy ? [camAnim && "camAnim", zoomQ && "zoom", autoRotate && "rotate", needOverlay && "overlay", needHl && "hl", Math.abs(target - exagShown) > 0.01 && "exag", t - lastAct3d < 1500 && "act"].filter(Boolean).join(",") : "";
   if(Math.abs(target - exagShown) > 0.01){ exagShown = target; applyExag(); }
   stepInfra(t);
-  if(zoomQ){ const st = Math.abs(Math.log(zoomQ.f)) < 0.01 ? zoomQ.f : Math.pow(zoomQ.f, 0.3), d0 = camera.position.distanceTo(controls.target), f = Math.max(controls.minDistance/d0, Math.min(controls.maxDistance/d0, st));
+  if(zoomQ){ const dt = Math.min(1000, t - (zoomQ.t || t - 16)); zoomQ.t = t; const kk = 1 - Math.exp(-dt / 55);   // theo thời gian thật: máy chậm vẫn xong trong ~0,3 giây
+    const st = Math.abs(Math.log(zoomQ.f)) < 0.01 || kk > 0.97 ? zoomQ.f : Math.pow(zoomQ.f, kk), d0 = camera.position.distanceTo(controls.target), f = Math.max(controls.minDistance/d0, Math.min(controls.maxDistance/d0, st));
     camera.position.sub(zoomQ.p).multiplyScalar(f).add(zoomQ.p); controls.target.sub(zoomQ.p).multiplyScalar(f).add(zoomQ.p);
     zoomQ.f /= st; if(Math.abs(Math.log(zoomQ.f)) < 1e-4 || f !== st) zoomQ = null; }
   controls.autoRotate = autoRotate; controls.update();
