@@ -348,6 +348,10 @@ warDlg: bản đồ SVG 2D đối thủ, đại lý, trạm, điểm đề xuấ
 - Công cụ Ben: `chien_truong`
 - Hook `CV`: `battleMd`, `ctx`, `openBattle`
 - Giao diện: hộp thoại `warDlg`, nút `btnWar`
+- Đại lý đa thương hiệu (sao đỏ, công cụ `dai_ly_da_thuong_hieu`), dữ liệu từ `tools_shared_dealers.py` trong `compnet.json`:
+  - `multi: true` khi điểm hãng khác cùng địa chỉ đại lý Đô Thành (ghim về tọa độ đại lý, tọa độ gốc giữ ở `orig`) hoặc là chi nhánh khác địa chỉ của chính đại lý đó (`sharedRel` "chi nhánh đại lý Đô Thành, khác địa chỉ", giữ tọa độ chi nhánh, sao đỏ nhỏ trên 2D và kim cương có sao trên 3D).
+  - `rivalNear`: điểm đối thủ sát đại lý cấp 1 chỉ bán Đô Thành (ĐT Đà Nẵng, anh Duy xác nhận 29/11/2026), không gộp, không ghim.
+  - Còn lại `sharedRel` có "cần xác minh": chỉ ghi chú, chờ xác nhận.
 
 ### 8.25 `updater.js`: Cập nhật từ mạng (10 dòng)
 Nút dùng luồng tìm kiếm web của Ben (CV.askAi) với yêu cầu bắt buộc kèm nguồn và ngày.
