@@ -41,10 +41,9 @@ for r in ws.iter_rows(min_row=2):
     m = next((d for d in cn["dealers"] if d["b"] == b and fo(d["name"]) == fo(name)), None) or next((d for d in same if h and d.get("addr") and house(d["addr"]) == h), None) or next((d for d in same if len(k) >= 4 and (re.search(r"\b" + re.escape(k) + r"\b", fo(d["name"])) or nk(d["name"]) == k)), None)
     geo = None
     if not m:
-        res = g.locate(addr, prov) if prov else None
-        if not res and prov:
-            o2 = next((d for d in cn["dealers"] if h and d.get("lat") is not None and d.get("province") == prov and d.get("addr") and house(d["addr"]) == h), None)
-            if o2: res = (o2["lat"], o2["lng"], "cùng địa chỉ với điểm " + o2["name"])
+        # cùng số nhà, tên đường với điểm đã định vị (hãng khác) trong tỉnh: đáng tin hơn định vị theo chữ
+        o2 = next((d for d in cn["dealers"] if h and prov and d.get("lat") is not None and d.get("province") == prov and d.get("addr") and house(d["addr"]) == h and d.get("geo") in ("địa chỉ", "tọa độ trên website hãng")), None)
+        res = (o2["lat"], o2["lng"], "cùng địa chỉ với điểm " + o2["name"]) if o2 else (g.locate(addr, prov) if prov else None)
         if res:
             geo = {"lat": res[0], "lng": res[1], "geo": res[2]}; prov = owner(res[0], res[1]) or prov
             m = next((d for d in cn["dealers"] if d["b"] == b and d.get("lat") is not None and km(d, geo) < 0.3 and geo["geo"] == "địa chỉ" and not (h and house(d.get("addr", "")) and house(d.get("addr", ""))[0] != h[0]) and d.get("geo") in ("địa chỉ", "tọa độ trên website hãng")), None)
