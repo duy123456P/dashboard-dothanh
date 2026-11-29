@@ -989,7 +989,9 @@ function compTexture(col){
 function buildCompPins(){
   if(!compGroup || compGroup.children.length) return;
   const tex = {}; Object.entries(CNET.brands).forEach(([k,b]) => tex[k] = compTexture(b.color));
-  CNET.points.forEach(p => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex[p.b], depthTest: true, transparent: true, sizeAttenuation: false}));
+  const kmq = (a, b) => Math.hypot((a.lng - b.lng) * 111 * Math.cos(a.lat * Math.PI / 180), (a.lat - b.lat) * 111), all = (CNET.dealers || []).filter(d => d.lat != null && tex[d.b]);
+  CNET.points.forEach(p => { if(!all.some(d => d.b === p.b && kmq(d, p) < 0.3)) all.push(p); });
+  all.forEach(p => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex[p.b], depthTest: true, transparent: true, sizeAttenuation: false}));
     const sz = 0.022; s.scale.set(sz, sz, 1); s.center.set(0.5, 0.5); s.userData = {comp: p, sz, sq: true}; s.renderOrder = 4; compGroup.add(s); });
 }
 function dotTexture(col, ring){
@@ -1125,7 +1127,7 @@ function setHover(n){
   stage.style.cursor = n ? "pointer" : "";
 }
 function onClick(){
-  if(hoverPlace){ const u = gmapUrl(hoverPlace); if(u) window.open(u, "_blank", "noopener"); }
+  if(hoverPlace){ const u = hoverPlace.map || gmapUrl(hoverPlace); if(u) window.open(u, "_blank", "noopener"); }
   if(!hoverName || ISLANDS[hoverName]) return;
   if(pinned && selected === hoverName){ pinned = false; renderDossier(); needOverlay = true; }
   else select(hoverName, true);
@@ -1166,7 +1168,7 @@ function showTipHtml(html){ tipEl.innerHTML = html; tipEl.hidden = false;
 function compTip(p){
   const b = CNET.brands[p.b] || {}, near = CENTERS.reduce((a,c) => { const d = km(p, c); return !a || d < a.d ? {d, c} : a; }, null);
   return `<div class="t"><span class="dot" style="background:${b.color}"></span>${esc(b.name)} · ${esc(p.name)}</div><div class="muted">${esc(p.type)} · ${esc(p.addr)}, ${esc(p.province)}</div><div class="tiny" style="color:var(--cyan)">Nhấn vào điểm để mở Google Maps</div>
-    ${near ? `<div class="muted">Điểm Đô Thành gần nhất: ${esc(near.c.salesKey || near.c.name)} · ${fmtInt(near.d)} km</div>` : ""}<div class="muted tiny">Tọa độ gần đúng cấp phường/xã · ${esc((CNET.sources[p.src]||[""])[0])}</div>`;
+    ${near ? `<div class="muted">Điểm Đô Thành gần nhất: ${esc(near.c.salesKey || near.c.name)} · ${fmtInt(near.d)} km</div>` : ""}${p.sharedDT ? `<div style="color:#ff6b6b;font-weight:600">★ Cùng địa chỉ đại lý Đô Thành: ${esc(p.sharedDT)}</div>` : ""}${p.phone ? `<div class="muted">ĐT ${esc(p.phone)}</div>` : ""}<div class="muted tiny">${esc(p.geo === "tọa độ trên website hãng" ? "Tọa độ do hãng công bố" : p.geo ? "Tọa độ: " + p.geo : "Tọa độ gần đúng cấp phường/xã")} · ${esc((CNET.sources[p.src]||[""])[0])}</div>`;
 }
 function centerTip(c){
   const r = findRow(c.province);
