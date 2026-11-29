@@ -53,6 +53,8 @@ GitHub → Settings → Secrets and variables → Actions → sửa `MAP_PASSWOR
 | `python3 tools_sync_factory.py <FILE XE TỔNG HỢP.xlsx> <BC NHẬP-XUẤT-TỒN.xlsx>` | kho thành phẩm DAC (Y:\TỒN KHO THÀNH PHẨM\2026) | `factory.json`: tồn theo model, thùng, màu, tuổi tồn; sản xuất dở dang; nhập – xuất kỳ; sell-in theo đại lý × tháng; đối chiếu TDBH. Tự chạy 8h30: `auto/CAI_DAT_8H30.md` |
 | `python3 tools_sync_eol.py <năm>` | tra cứu xe hết niên hạn (app.vr.org.vn) | cơ cấu hãng, năm SX xe tải hết niên hạn theo tỉnh (chỉ số đếm) |
 | `python3 tools_sync_mkt.py <ChienDich_MKT_CaNuoc_2027.xlsx> <geo_cache.json>` | file chiến dịch MKT offline 2027 | `mkt2027.json`: kế hoạch 34 tỉnh (tính lại theo Giả định), lịch sự kiện có định vị, DN tiềm năng có tọa độ |
+| `python3 tools_sync_kimlong.py <showroom.html> <tram-dich-vu.html>` | kimlongmotor.vn (hệ thống showroom, trạm dịch vụ) | `compnet.json`: 26 showroom, 13 trạm Kim Long có tọa độ; đánh dấu trùng địa chỉ đại lý Đô Thành |
+| `python3 tools_shared_dealers.py` | compnet.json + network.json | trường `sharedDT`: điểm đối thủ trùng địa chỉ hoặc cùng phường, QL1A với đại lý Đô Thành (đại lý đa thương hiệu) |
 | `python3 tools_relief.py` | DEM AWS Terrain Tiles | `relief.webp`, `height.webp` |
 
 Sau mỗi lần đồng bộ: `python3 build.py` rồi `tools_lock.py`.
