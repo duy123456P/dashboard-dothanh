@@ -52,6 +52,16 @@ for r in rows:
                 p2 = PN.get(fo(alt.replace("cũ", "").replace("mới", "").replace("cụm", "")))
                 if p2 and p2 != pr: res = g.locate(a1, p2); pr = p2 if res else pr
                 if res: break
+        parts = [p.strip() for p in re.split(r"\s+&\s+|;\s+|\s+/\s+", r["addr"]) if p.strip()]
+        for p in parts[1:]:  # dòng gộp nhiều cơ sở: thử từng địa chỉ
+            if res: break
+            res = g.locate(p, pr) if pr else None
+        if not res:  # cùng số nhà, tên đường với điểm đã định vị (bất kỳ hãng) trong tỉnh: dùng chung vị trí
+            for p in parts:
+                hp = house(p); o2 = next((d for d in cn["dealers"] if hp and d.get("lat") is not None and d.get("province") == r["prov"] and d.get("addr") and house(d["addr"]) == hp), None)
+                if o2: res = (o2["lat"], o2["lng"], "cùng địa chỉ với điểm " + o2["name"]); break
+        if not res and r["b"] in ("jac", "thaco", "tmt", "foton", "srm", "teraco") and (" & " in r["name"] or r["name"].startswith("Hệ thống")):
+            st["bỏ dòng gộp đã có trong danh sách hãng"] += 1; continue
         if res:
             geo = {"lat": res[0], "lng": res[1], "geo": res[2]}; o = owner(res[0], res[1]); r["prov"] = o or pr
             tol = 1.5 if r["b"] == "thaco" else 0.3
