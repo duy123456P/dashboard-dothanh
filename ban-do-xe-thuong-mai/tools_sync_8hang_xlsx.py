@@ -60,7 +60,7 @@ for r in rows:
             for p in parts:
                 hp = house(p); o2 = next((d for d in cn["dealers"] if hp and d.get("lat") is not None and d.get("province") == r["prov"] and d.get("addr") and house(d["addr"]) == hp), None)
                 if o2: res = (o2["lat"], o2["lng"], "cùng địa chỉ với điểm " + o2["name"]); break
-        if not res and r["b"] in ("jac", "thaco", "tmt", "foton", "srm", "teraco") and (" & " in r["name"] or r["name"].startswith("Hệ thống")):
+        if not res and r["b"] in ("jac", "thaco", "tmt", "foton", "srm", "teraco") and (" & " in r["name"] or r["name"].startswith("Hệ thống") or re.search(r"\(.*/.*\)", r["name"])):
             st["bỏ dòng gộp đã có trong danh sách hãng"] += 1; continue
         if res:
             geo = {"lat": res[0], "lng": res[1], "geo": res[2]}; o = owner(res[0], res[1]); r["prov"] = o or pr

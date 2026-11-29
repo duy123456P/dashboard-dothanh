@@ -354,6 +354,7 @@ warDlg: bản đồ SVG 2D đối thủ, đại lý, trạm, điểm đề xuấ
   - Còn lại `sharedRel` có "cần xác minh": chỉ ghi chú, chờ xác nhận.
 - Hệ thống đại lý JAC (61 điểm) nạp từ file Excel bằng `tools_sync_jac_xlsx.py` (nguồn `jac_xlsx`).
 - Danh sách 8 hãng 4 vùng (file Excel) bổ sung bằng `tools_sync_8hang_xlsx.py`; thêm hãng `dongfeng`, `tq` (nguồn `x8_xlsx`).
+- File Master đối thủ bổ sung bằng `tools_sync_master_xlsx.py`: trường `web`, `fb`, `email` từng điểm; hãng `vm` (VM Motors).
 - Thaco Truck (133 điểm, tọa độ hãng, không có địa chỉ) nạp bằng `tools_sync_thaco_web.py`; điểm không địa chỉ được rà trùng theo khoảng cách (dưới 1 km: cần xác minh; cặp đã xác nhận: dưới 3 km).
 
 ### 8.25 `updater.js`: Cập nhật từ mạng (10 dòng)
