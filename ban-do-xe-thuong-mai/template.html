@@ -545,7 +545,7 @@ const DEALER_SALES = NET.dealers.filter(d => d.leCum != null);
 /* đại lý Đô Thành kinh doanh nhiều thương hiệu: điểm bán đối thủ cùng địa chỉ (tools_shared_dealers.py) */
 const MULTI = (() => { const m = {}; (CNET.dealers || []).forEach(d => { if(d.sharedKey && d.multi) (m[d.sharedKey] = m[d.sharedKey] || []).push(d); }); return m; })();
 const multiOf = c => MULTI[c.salesKey || c.name] || null;
-const BRAND_NM = {thaco:"Thaco", teraco:"Teraco", jac:"JAC", foton:"Foton", tmt:"TMT", isuzu:"Isuzu", veam:"VEAM", kimlong:"Kim Long", srm:"SRM"};
+const BRAND_NM = {thaco:"Thaco", teraco:"Teraco", jac:"JAC", foton:"Foton", tmt:"TMT", isuzu:"Isuzu", veam:"VEAM", kimlong:"Kim Long", srm:"SRM", dongfeng:"Dongfeng", tq:"TQ Wuling"};
 const BASE_DEALERS = JSON.parse(JSON.stringify(NET.dealers));
 const SRC = JSON.parse(document.getElementById("src-data").textContent);
 const PRODUCTS = JSON.parse(document.getElementById("prod-data").textContent);
