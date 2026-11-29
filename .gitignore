@@ -9,3 +9,4 @@ ban-do-xe-thuong-mai/*.md
 # công cụ build (esbuild) cài cục bộ
 ban-do-xe-thuong-mai/node_modules
 ban-do-xe-thuong-mai/package-lock.json
+__pycache__/
