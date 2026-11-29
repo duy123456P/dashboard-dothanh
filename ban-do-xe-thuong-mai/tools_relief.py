@@ -1,13 +1,13 @@
 import numpy as np, math, json, sys
 from PIL import Image, ImageDraw, ImageFilter
 S=sys.argv[1]; GEO=sys.argv[2]; OUT=sys.argv[3]
-z=8; x0,x1,y0,y1=200,211,110,123
+z=8; x0,x1,y0,y1=195,213,107,124   # ô độ cao terrarium z8 (s3.amazonaws.com/elevation-tiles-prod, dữ liệu mở)
 mos=np.zeros(((y1-y0+1)*256,(x1-x0+1)*256),np.float32)
 for x in range(x0,x1+1):
   for y in range(y0,y1+1):
     a=np.asarray(Image.open(f"{S}/dem/t8/{x}_{y}.png").convert("RGB")).astype(np.float32)
     mos[(y-y0)*256:(y-y0+1)*256,(x-x0)*256:(x-x0+1)*256]=a[...,0]*256+a[...,1]+a[...,2]/256-32768
-LNG0,LNG1,LAT0,LAT1=101.5,117.5,7.0,24.0
+LNG0,LNG1,LAT0,LAT1=95.5,120.5,4.5,27.5   # vùng mở rộng: Myanmar, Thái Lan, Lào, Campuchia, Nam Trung Quốc, Hải Nam, Biển Đông
 def sample(W,H):
   lng=np.linspace(LNG0,LNG1,W); lat=np.linspace(LAT1,LAT0,H)
   px=((lng+180)/360*2**z - x0)*256
@@ -17,7 +17,7 @@ def sample(W,H):
   fx=PX-i0; fy=PY-j0
   return (mos[j0,i0]*(1-fx)*(1-fy)+mos[j0,i0+1]*fx*(1-fy)+mos[j0+1,i0]*(1-fx)*fy+mos[j0+1,i0+1]*fx*fy)
 # texture
-TW,TH=4096,4352
+TW,TH=4096,4096
 E=sample(TW,TH)
 geo=json.load(open(GEO))
 def to_px(lng,lat,W,H): return ((lng-LNG0)/(LNG1-LNG0)*W,(LAT1-lat)/(LAT1-LAT0)*H)
@@ -47,7 +47,7 @@ lum=(0.35+0.85*shade)[...,None]
 landc=np.clip(col*lum,0,255)
 # neighbours: muted, cooler
 gray=landc.mean(axis=2,keepdims=True)
-nb=np.clip((gray*0.45+landc*0.55)*0.62+np.array([6,16,30]),0,255)
+nb=np.clip((gray*0.3+landc*0.7)*0.82+np.array([4,10,20]),0,255)   # láng giềng: rõ như bản đồ thường, nhạt hơn Việt Nam
 landc=landc*vn[...,None]+nb*(1-vn[...,None])
 # ocean: deep teal, lighter on shelf
 dep=np.clip(-E,0,4000)/4000
@@ -55,7 +55,7 @@ sea=np.array([64,190,200])*(1-dep[...,None]**0.5)+np.array([10,48,78])*(dep[...,
 img=np.where(land[...,None],landc,sea).astype(np.uint8)
 Image.fromarray(img).resize((4096,4096),Image.LANCZOS).save(f"{OUT}/relief.webp","WEBP",quality=75,method=6)
 # heightmap grid 512 x 544, encoded meters+12000 in R,G
-HW,HH=1024,1088
+HW,HH=1280,1176
 Eh=sample(HW,HH)
 mk=Image.new("L",(HW,HH),0); dk=ImageDraw.Draw(mk)
 for f in geo["features"]:
@@ -63,8 +63,8 @@ for f in geo["features"]:
   for p in polys: dk.polygon([to_px(x,y,HW,HH) for x,y in p[0]],fill=255)
 mk=np.asarray(mk)>127
 Eh=np.where(mk&(Eh<2),2+np.clip(Eh,0,None),Eh)
-# biển: làm tròn độ sâu 25 m (đáy biển chỉ vẽ mờ), đất liền giữ nguyên từng mét → ảnh nhẹ một nửa
-Eh=np.where(Eh<0,np.minimum(-1,np.maximum(-4500,np.round(Eh/25)*25)),Eh)
+# biển: làm tròn độ sâu (đáy biển chỉ vẽ mờ), đất liền giữ nguyên từng mét → ảnh nhẹ một nửa
+Eh=np.where(Eh<0,np.minimum(-1,np.maximum(-4500,np.round(Eh/50)*50)),Eh)   # biển làm tròn 50 m
 v=np.clip(np.round(Eh+12000),0,65535).astype(np.uint32)
 enc=np.stack([(v>>8)&255,v&255,np.zeros_like(v)],-1).astype(np.uint8)
 Image.fromarray(enc).save(f"{OUT}/height.webp","WEBP",lossless=True,method=6,quality=100)

@@ -1,0 +1,114 @@
+{
+"mkt": {
+"gan": 5,
+"ok": 2107,
+"chung": 3,
+"lech": 3
+},
+"osm": {
+"ok": 315,
+"lech": 3
+},
+"issues_mkt": [
+{
+"name": "Công ty TNHH MTV Cao su Bình Long",
+"province": "Đồng Nai",
+"q": "gan",
+"km": null,
+"addr": "QL13, P. Hưng Chiến, TX Bình Long (cũ), Đồng Nai"
+},
+{
+"name": "CTY TNHH MTV Doãn Đức",
+"province": "Đồng Nai",
+"q": "gan",
+"km": null,
+"addr": "KP7, Long Phước, Phước Long (cũ), Đồng Nai"
+},
+{
+"name": "Cty TNHH MTV Cao Gia Quý",
+"province": "Đồng Nai",
+"q": "gan",
+"km": null,
+"addr": "Đồng Phú (cũ), Đồng Nai"
+},
+{
+"name": "CTy TNHH MTV TM-DV Hoàng Kim",
+"province": "Đồng Nai",
+"q": "gan",
+"km": null,
+"addr": "KP Ninh Phước, TT Lộc Ninh (cũ), Đồng Nai"
+},
+{
+"name": "Viễn thông Bình Phước (VNPT)",
+"province": "Đồng Nai",
+"q": "gan",
+"km": null,
+"addr": "1137 Phú Riềng Đỏ, P. Tân Bình, Đồng Xoài (cũ), Đồng Nai"
+},
+{
+"name": "Nhà Phân Phối Khánh Lan",
+"province": "TP. Hồ Chí Minh",
+"q": "chung",
+"km": null,
+"addr": "Nhà Phân Phối Khánh Lan, 603;605, Đường Hậu Giang, Khu phố 4, Phường Bình Phú, Thành phố Hồ Chí Minh, 73122, Việt Nam"
+},
+{
+"name": "Cửa Hàng Hùng Long",
+"province": "TP. Hồ Chí Minh",
+"q": "chung",
+"km": null,
+"addr": ""
+},
+{
+"name": "Cửa Hàng Thanh Thi",
+"province": "TP. Hồ Chí Minh",
+"q": "chung",
+"km": null,
+"addr": ""
+},
+{
+"name": "Đại Lý Vất Liệu Xây Dựng Chín Dữ",
+"province": "TP. Hồ Chí Minh",
+"q": "lech",
+"km": 24,
+"addr": ""
+},
+{
+"name": "LisadoFoods Viet Nam",
+"province": "Hà Nội",
+"q": "lech",
+"km": 22,
+"addr": ""
+},
+{
+"name": "Nhà Máy Thức Ăn Chăn Nuôi Cao Cấp Dabaco",
+"province": "Hà Nội",
+"q": "lech",
+"km": 15,
+"addr": ""
+}
+],
+"issues_osm": [
+{
+"name": "Đại Lý Vất Liệu Xây Dựng Chín Dữ",
+"province": "TP. Hồ Chí Minh",
+"q": "lech",
+"km": 24,
+"addr": ""
+},
+{
+"name": "LisadoFoods Viet Nam",
+"province": "Hà Nội",
+"q": "lech",
+"km": 22,
+"addr": ""
+},
+{
+"name": "Nhà Máy Thức Ăn Chăn Nuôi Cao Cấp Dabaco",
+"province": "Hà Nội",
+"q": "lech",
+"km": 15,
+"addr": ""
+}
+]
+}
