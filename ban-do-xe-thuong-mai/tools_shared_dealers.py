@@ -26,7 +26,8 @@ RIVAL = {"Công ty TNHH Cơ khí Ô tô Phú Cường (Đồng Tháp)": "ĐT Ti�
          "CTCP Nhân Lực – TP.HCM": "XNK TM Ô Tô Vũ Hùng", "Phú Mẫn Auto (Bình Dương & Q.12)": "XNK TM Ô Tô Vũ Hùng", "TQ Wuling Miền Nam": "XNK TM Ô Tô Vũ Hùng",
          "Phú Mẫn": "XNK TM Ô Tô Vũ Hùng",  # VM Motors Phú Mẫn, cùng doanh nghiệp Phú Mẫn 632 QL1A với Dongfeng
          "THACO AUTO Tải Bus - Hà Nội": "Auto Đông Nam - CN Chương Mỹ", "Thaco Truck Xưởng Giải Phóng": "Auto Đông Nam - CN Chương Mỹ", "Thaco Truck Xưởng Hà Đông": "Auto Đông Nam - CN Chương Mỹ",
-         "Thaco Truck Xưởng Bắc Ninh": "Ô Tô Nhật Dương"}
+         "Thaco Truck Xưởng Bắc Ninh": "Ô Tô Nhật Dương",
+         "Đệ Nhất Sài Gòn": "XNK TM Ô Tô Vũ Hùng", "XNK Phân phối Ô tô Sài Gòn": "Vũ Hùng"}
 # Danh sách hãng ghi rõ cơ sở là của chính Đô Thành (trạm dịch vụ Dongfeng tại Đô Thành Long An): gộp đúng đại lý, ghim vị trí
 NAME_DT = {}  # anh Duy xác nhận: hai trạm Dongfeng mang tên Đô Thành Long An là đối thủ (xem RIVAL)
 NAME_DT_NOTE = "Danh sách 8 hãng anh Duy gửi 29/11/2026: trạm dịch vụ 3S Dongfeng tại đại lý Đô Thành"
@@ -46,7 +47,7 @@ for d in C["dealers"]:
     if d["name"] in NO_MATCH: continue
     _t = next((x for x in NET["dealers"] if (x.get("salesKey") or x["name"]) == RIVAL.get(d["name"])), None)
     _g = (_t.get("gm") or [_t["lat"], _t["lng"]]) if _t else None
-    if d["name"] in RIVAL and (d.get("lat") is None or km(d, {"lat": _g[0], "lng": _g[1]}) < 5):  # cùng tên ở nơi khác thì không áp
+    if d["name"] in RIVAL and (d.get("lat") is None or km(d, {"lat": _g[0], "lng": _g[1]}) < 10):  # cùng tên ở nơi khác (xa trên 10 km) thì không áp
         d["rivalNear"] = RIVAL[d["name"]]; d["rivalNote"] = "Anh Duy xác nhận 29/11/2026: đối thủ, không thuộc đại lý Đô Thành"; hits.append(("đối thủ (anh Duy xác nhận)", d["rivalNear"], d["b"], d["name"])); continue
     if d["name"] in NAME_DT:
         o = next(x for x in NET["dealers"] if (x.get("salesKey") or x["name"]) == NAME_DT[d["name"]]); tk = NAME_DT[d["name"]]
