@@ -15,7 +15,11 @@ ONLY_DT = {"ĐT Đà Nẵng": "Anh Duy xác nhận 29/11/2026: ĐT Đà Nẵng l
 # Anh Duy xác nhận 29/11/2026: cùng tên doanh nghiệp, khác địa chỉ = chi nhánh của chính đại lý Đô Thành, kinh doanh cả thương hiệu đối thủ
 BRANCH = {"Ô Tô Hiền Nhung", "Dũng Lạc", "Hưng Vượng", "Ô Tô Quang Phát", "Ô Tô Hải Thành", "Hồng Vinh", "Hùng Tuyến", "Ô Tô Nhật Dương", "TM An Mạnh", "Ô Tô Khánh Chi", "Phước Lộc"}
 # điểm mới xuất hiện sau ngày xác nhận, chưa được anh Duy xác nhận dù cùng hãng đã xác nhận: giữ "cần xác minh"
-NOT_YET = {"Công ty TNHH XNK Ô tô Miền Nam"}  # JAC 68 QL1A An Phú Đông (danh sách JAC 29/11/2026), cùng số nhà với VEAM "Công ty ô tô Miền Nam"
+NOT_YET = set()
+# Anh Duy xác nhận 29/11/2026: Ô tô Miền Nam (68 QL1A, An Phú Đông) thuộc đại lý Vũ Hùng = chi nhánh khác địa chỉ, giữ tọa độ chi nhánh
+BRANCH_AT = {"68 ql1a an phu dong": "XNK TM Ô Tô Vũ Hùng"}
+# Anh Duy xác nhận 29/11/2026: là đối thủ, không phải đại lý Đô Thành
+RIVAL = {"Công ty TNHH Cơ khí Ô tô Phú Cường (Đồng Tháp)": "ĐT Tiền Giang"}
 BRANCH_REL = "chi nhánh đại lý Đô Thành, khác địa chỉ"
 import unicodedata as _u
 _fo = lambda x: _u.normalize("NFD", x.replace("đ", "d").replace("Đ", "D")).encode("ascii", "ignore").decode().lower()
@@ -37,9 +41,15 @@ for d in C["dealers"]:
             near = [x for x in NET["dealers"] if km(x, o) < 3]
             if near: t = min(near, key=lambda x: km(x, o))
         tk = t.get("salesKey") or t["name"]
+        if d["name"] in RIVAL:
+            d["rivalNear"] = RIVAL[d["name"]]; d["rivalNote"] = "Anh Duy xác nhận 29/11/2026: đối thủ, không thuộc đại lý Đô Thành"; hits.append(("đối thủ (anh Duy xác nhận)", d["rivalNear"], d["b"], d["name"])); break
         if tk in ONLY_DT:
             d["rivalNear"] = tk; d["rivalNote"] = ONLY_DT[tk]; hits.append(("đối thủ sát đại lý cấp 1", tk, d["b"], d["name"])); break
         d["sharedKey"] = tk; d["sharedName"] = t["name"]
+        ba = next((k for k in BRANCH_AT if k in _fo(d["addr"]).replace("quoc lo 1a", "ql1a").replace("ql 1a", "ql1a").replace(",", " ").replace("phuong ", "").replace("p. ", "").replace("  ", " ")), None)
+        if ba and BRANCH_AT[ba] == d["sharedKey"]:
+            d["sharedRel"] = BRANCH_REL; d["multi"] = True; d["sharedNote"] = "Anh Duy xác nhận 29/11/2026: Ô tô Miền Nam (68 QL1A) thuộc Vũ Hùng"
+            d["sharedDT"] = d["sharedKey"] + " (" + BRANCH_REL + ", " + d["sharedNote"] + ")"; hits.append((BRANCH_REL, d["sharedKey"], d["b"], d["name"])); break
         if rel != "cùng địa chỉ" and (d["sharedKey"], d["b"]) in CONFIRMED and d["name"] not in NOT_YET: rel = "cùng địa chỉ"; d["sharedNote"] = CONFIRMED[(d["sharedKey"], d["b"])]
         d["sharedRel"] = rel; d["sharedDT"] = d["sharedKey"] + " (" + rel + (", " + d["sharedNote"] if d.get("sharedNote") else "") + ")"
         if rel == "cùng địa chỉ":
@@ -64,4 +74,4 @@ g = defaultdict(list)
 for rel, k, b, n in hits: g[(rel, k)].append(b + ": " + n)
 for (rel, k), v in sorted(g.items()): print(rel, "|", k, "|", v)
 M = [d for d in C["dealers"] if d.get("multi")]
-print(len([d for d in M if d["sharedRel"] == "cùng địa chỉ"]), "điểm cùng địa chỉ,", len([d for d in M if d["sharedRel"] == BRANCH_REL]), "điểm chi nhánh khác địa chỉ,", len({d["sharedKey"] for d in M}), "đại lý Đô Thành đa thương hiệu;", len([d for d in C["dealers"] if d.get("rivalNear")]), "điểm đối thủ sát đại lý cấp 1")
+print(len([d for d in M if d["sharedRel"] == "cùng địa chỉ"]), "điểm cùng địa chỉ,", len([d for d in M if d["sharedRel"] == BRANCH_REL]), "điểm chi nhánh khác địa chỉ,", len({d["sharedKey"] for d in M}), "đại lý Đô Thành đa thương hiệu;", len([d for d in C["dealers"] if d.get("rivalNear")]), "điểm đối thủ đã xác nhận sát đại lý Đô Thành")
