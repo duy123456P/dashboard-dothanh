@@ -91,11 +91,11 @@ const {esc, fmtInt, fmt1} = CV, M = CV.MKT, LOYX = CV.loyalty || {}, sum = a => 
 const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase();
 const DLN = i => (M.dealers[i] || "").split("–")[0].trim(), gm = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 const T = k => sum(M.plan.map(p => p[k])), today = new Date().toISOString().slice(0, 10);
-// link cho đội đi thị trường: Bản đồ (đúng tọa độ) · Chỉ đường (Google Maps dẫn đường) · Tìm tên (doanh nghiệp, địa chỉ); độ tin cậy vị trí theo tools_audit_customers.py
+// link cho đội đi thị trường: Bản đồ (trang doanh nghiệp: tên tại tọa độ) · Chỉ đường (Google Maps dẫn đường) · Tìm tên (doanh nghiệp, địa chỉ); độ tin cậy vị trí theo tools_audit_customers.py
 const GQ = x => x.geoq || (x.lat == null ? "thieu" : "ok");
 const GQN = {ok: "Đúng", chung: "Vị trí chung", lech: "Lệch tỉnh", thieu: "Chưa định vị", gan: "Gần đúng"};
 const GQT = {ok: "Tọa độ riêng, đúng tỉnh", chung: "Nhiều doanh nghiệp chung một chấm: vị trí gần đúng, bấm Tìm tên khi đi thị trường", lech: "Tọa độ nằm ngoài tỉnh ghi trong danh sách: kiểm tra lại tỉnh, đại lý phụ trách", thieu: "Chưa có tọa độ: dùng Tìm tên", gan: "Nguồn ghi vị trí gần đúng: dùng Tìm tên để xác nhận"};
-const LK = x => { const L = []; if(x.lat != null){ L.push(["Bản đồ", gm(x.lat, x.lng)]); L.push(["Chỉ đường", `https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}`]); }
+const LK = x => { const L = []; if(x.lat != null){ L.push(["Bản đồ", CV.gmPlace ? CV.gmPlace(x.name, x.lat, x.lng) : gm(x.lat, x.lng)]); L.push(["Chỉ đường", `https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}`]); }
   L.push(["Tìm tên", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([x.name, x.addr || x.area, x.province].filter(Boolean).join(", ").slice(0, 180))]); return L; };
 CV.mktLinks = LK; CV.mktGeoQ = GQ;
 const AS = Object.fromEntries((M.assume || []).map(([k, v]) => [k, v])), rate = (re, d) => { const k = Object.keys(AS).find(x => re.test(x)); return k ? +AS[k] : d; };

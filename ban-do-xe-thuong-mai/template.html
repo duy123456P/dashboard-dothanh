@@ -720,8 +720,10 @@ function fmtInt(v){ return v==null||isNaN(v) ? "—" : nf0.format(v); }
 function fmt1(v){ return v==null||isNaN(v) ? "—" : nf1.format(v); }
 function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 /* Google Maps: tọa độ chính thức (gm) → ghim đúng điểm; nếu chưa có → tìm theo tên + địa chỉ + tỉnh */
+// trang showroom trên Google Maps: tìm đúng tên tại tọa độ → mở trang địa điểm (ảnh mặt tiền, biển hiệu, giờ mở cửa, đánh giá)
+function gmPlace(name, lat, lng, z){ return "https://www.google.com/maps/search/" + encodeURIComponent(String(name || "").replace(/\s+/g, " ").trim().slice(0, 120)).replace(/%20/g, "+").replace(/%2F/gi, "-") + "/@" + (+lat).toFixed(6) + "," + (+lng).toFixed(6) + "," + (z || 17) + "z"; }
 function gmapUrl(o){ if(!o) return ""; const b = "https://www.google.com/maps/search/?api=1&query=";
-  if(o.gm) return b + o.gm[0] + "," + o.gm[1];
+  if(o.gm) return gmPlace(o.webName || o.name, o.gm[0], o.gm[1]);
   return b + encodeURIComponent([o.webName || o.name, o.addr || o.address, o.province].filter(Boolean).join(", ")); }
 function gmapMd(k, label){ const o = placeOf(k); return o ? `[${label}](${gmapUrl(o).replace(/\(/g, "%28").replace(/\)/g, "%29")})` : label; }
 function placeOf(k){ if(!k) return null; if(typeof k === "object") return k; const n = String(k).trim();
@@ -2472,6 +2474,7 @@ function renderAll(){
   uioIn.value = uioNat; renderPriceSec(); scoreSites(); renderSiteSection(); benToolsRefresh(); renderStruct(); syncButtons(); renderKpis(); refreshMap(); renderLegend(); renderRank(); renderTable(); renderDossier(); renderCenters(); renderMatrix();
 }
 window.__CV = {
+  gmPlace,
   get rows(){ return rows; }, set rows(v){ rows = v; }, BASE, NET, CNET, CUST: CUSTD, MKT: MKTD, gmapUrl, gmapA, gmapMd, placeOf, get showComp(){ return showComp; }, get showCust(){ return showCust; }, BASE_DEALERS, CENTERS, DEALER_SALES, ZONES, METRICS, NUM_KEYS, EDIT_COLS, COMP, SEGS, POST,
   get tam(){ return tam; }, set tam(v){ tam = v; }, get uioNat(){ return uioNat; }, set uioNat(v){ uioNat = v; },
   get zone(){ return zone; }, get selected(){ return selected; }, get metric(){ return metric; },

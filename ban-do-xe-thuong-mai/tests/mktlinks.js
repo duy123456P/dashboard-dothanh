@@ -15,6 +15,6 @@ const {chromium} = require('playwright'); const path = require('path'); const fs
   const f = await dl.path(); const csv = fs.readFileSync(f, 'utf8'); const lines = csv.trim().split(/\r\n/);
   r.csv = {name: dl.suggestedFilename(), lines: lines.length, head: lines[0].slice(0, 120), hasDir: /maps\/dir\/\?api=1&destination=/.test(csv), bom: csv.charCodeAt(0) === 0xfeff};
   console.log(JSON.stringify(r), 'errs', JSON.stringify(errs));
-  const ok = r.rows > 100 && r.links.length === 3 && /search\/\?api=1/.test(r.links[0][1]) && /dir\/\?api=1/.test(r.links[1][1]) && r.bad > 0 && r.bad < 50 && r.csv.lines > 2000 && r.csv.hasDir && r.csv.bom && !errs.length;
+  const ok = r.rows > 100 && r.links.length === 3 && /maps\/search\//.test(r.links[0][1]) && /dir\/\?api=1/.test(r.links[1][1]) && r.bad > 0 && r.bad < 50 && r.csv.lines > 2000 && r.csv.hasDir && r.csv.bom && !errs.length;
   console.log(ok ? 'ĐẠT' : 'LỖI'); await b.close(); process.exit(ok ? 0 : 1);
 })();
