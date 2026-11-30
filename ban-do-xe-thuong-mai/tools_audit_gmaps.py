@@ -40,7 +40,7 @@ def chk(kind, name, prov, lat, lng, url=None, gm=None):
     elif prov: issues.append((kind, name, prov, "tên tỉnh không có trong bản đồ"))
     if url:
         if " " in url or not (url.startswith("https://www.google.com/maps") or url.startswith("https://maps.app.goo.gl/")): issues.append((kind, name, prov, "URL sai định dạng: " + url[:80]))
-        m = re.search(r"[?&]q(?:uery)?=(-?\d+\.\d+),(-?\d+\.\d+)", url)
+        m = re.search(r"[?&]q(?:uery)?=(-?\d+\.\d+),(-?\d+\.\d+)", url) or re.search(r"/@(-?\d+\.\d+),(-?\d+\.\d+),", url)
         if m and km(lng, lat, float(m.group(2)), float(m.group(1))) > 0.5: issues.append((kind, name, prov, "URL lệch tọa độ bản ghi"))
         if "ftid=" in url and not re.search(r"ftid=0x[0-9a-f]+:0x[0-9a-f]+", urllib.parse.unquote(url)): issues.append((kind, name, prov, "ftid sai định dạng"))
 for d in net["dealers"]: chk("Đại lý Đô Thành", d["name"], d["province"], d.get("lat"), d.get("lng"), None, d.get("gm"))
