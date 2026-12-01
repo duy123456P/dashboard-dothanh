@@ -36,8 +36,8 @@ document.addEventListener("pointermove", e => { const t = e.target.closest && e.
 
 /* ---------- dữ liệu ---------- */
 function data(){
-  const N = CV.NET, D = N.dealers.filter(d => d.leCum != null), le = D.reduce((a,d) => a + d.leCum, 0), kh = D.reduce((a,d) => a + d.khCum, 0), T = N.totals;
-  return {N, D, le, kh, T, pano: CV.compPano ? CV.compPano() : null, net: CV.netStats ? CV.netStats() : null};
+  const N = CV.NET, D = N.dealers.filter(d => d.leCum != null), le = D.reduce((a,d) => a + d.leCum, 0), le11 = D.reduce((a,d) => a + (d.leCum11 ?? d.leCum), 0), kh = D.reduce((a,d) => a + d.khCum, 0), T = N.totals;
+  return {N, D, le, le11, kh, T, pano: CV.compPano ? CV.compPano() : null, net: CV.netStats ? CV.netStats() : null};
 }
 
 /* ---------- đồng hồ vòng ---------- */
@@ -105,7 +105,7 @@ if(anchor){
 }
 function render(){
   const el = document.getElementById("hudGrid"); if(!el) return; const X = data(), T = X.T, V = X.N.vama;
-  const rings = [ring(X.le, X.kh, "Bán lẻ lũy kế T10 so với KH", ""), ring(T.thT10, T.khT10, "Tháng 10: thực hiện / KH", ""), ring(T.izT10, T.izKhT10, "IZ Series tháng 10", ""), ring(T.msT10, T.msKhT10, "MISSU tháng 10", ""), ring(X.le, T.khYear, "Tiến độ KH năm 2026", "còn " + fmtInt(T.khYear - X.le) + " xe")].join("");
+  const rings = [ring(X.le, X.kh, "Bán lẻ lũy kế T10 so với KH", ""), ring(T.thT10, T.khT10, "Tháng 10: thực hiện / KH", ""), ring(T.izT10, T.izKhT10, "IZ Series tháng 10", ""), ring(T.msT10, T.msKhT10, "MISSU tháng 10", ""), ring(X.le11, T.khYear, X.le11 !== X.le ? "Tiến độ KH năm 2026 (lũy kế T1–T11)" : "Tiến độ KH năm 2026", "còn " + fmtInt(T.khYear - X.le11) + " xe")].join("");
   const vama = V.brands.filter(b => b[1] > 0).map(b => ({k: b[0], v: b[1], hi: b[0] === "DOTHANH", t: "Tháng 9: " + fmtInt(b[2]) + " xe"}));
   const net = X.net ? [{k: "Đô Thành", v: X.net.dt.dealers + X.net.dt.stations, c: C.dt, hi: true, t: `${X.net.dt.dealers} đại lý + ${X.net.dt.stations} trạm DV, ${X.net.dt.prov} tỉnh`}].concat(X.net.rows.map(r => ({k: r.b.name, v: r.n, c: C[r.k] || C.neutral, t: r.b.total}))) : [];
   const reg = Object.entries(V.regionT9 || {}).map(([k,v],i) => ({k: "Miền " + k, v, c: ["#5fd0e8", "#16a0bd", "#0e6f86"][i] || C.neutral}));

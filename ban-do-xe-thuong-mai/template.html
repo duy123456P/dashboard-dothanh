@@ -2472,7 +2472,10 @@ function priceMarkdown(m){
 /* ---------- data sources & timestamps ---------- */
 function fmtTime(iso){ const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleString("vi-VN", {timeZone:"Asia/Ho_Chi_Minh", hour:"2-digit", minute:"2-digit", day:"2-digit", month:"2-digit", year:"numeric"}); }
 function renderSources(){
-  document.getElementById("updBadge").innerHTML = `<i></i>Dữ liệu cập nhật: <b>${fmtTime(SRC.updated)}</b> · VAMA, Cục CSGT, Cục Đăng kiểm, Thuế, Cục Thống kê`;
+  // mốc mới nhất trong các nguồn: nguồn thị trường (sources.json) và số bán hàng mới nhất (bán lẻ T11 nhận ngày ..., chốt đến ...)
+  const T11U = (() => { try{ return JSON.parse(document.getElementById("sales-data").textContent).t11 || null; }catch(e){ return null; } })();
+  const latest = [SRC.updated, T11U && (T11U.received || T11U.asOf)].filter(Boolean).sort().pop();
+  document.getElementById("updBadge").innerHTML = `<i></i>Dữ liệu cập nhật: <b>${fmtTime(latest)}</b>${T11U && T11U.full ? ` · bán lẻ đến ${T11U.asOf.split("-").reverse().join("/")}` : ""} · VAMA, Cục CSGT, Cục Đăng kiểm, Thuế, Cục Thống kê`;
   document.getElementById("srcGrid").innerHTML = SRC.sources.map(x => `<article class="src"><div class="o">${esc(x.org)}</div><div class="n">${esc(x.name)}</div>
     <div class="n">Kỳ số liệu: <b style="color:#fff">${esc(x.period)}</b></div>
     <dl>${x.items.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
@@ -2500,7 +2503,7 @@ window.__CV = {
   kick3d,
   uv2ll: uv => [LNG0 + uv.x*(LNG1-LNG0), LAT0 + uv.y*(LAT1-LAT0)], provAt: (lng, lat) => provinceAt(lng, lat),
   get view3d(){ return {get anim(){ return !!camAnim; }, get renderBusy(){ return !!loop.now; }, get renderWhy(){ return loop.why; }, terrainHit, get terrain(){ return terrain; }, get raycaster(){ return raycaster; }, camera, controls, wx, K, LAT0, LAT1, stopIntro(){ introT0 = -1e9; autoRotate = false; if(controls) controls.autoRotate = false; }}; },
-  findRow, norm, clone, strip, mergeRows, compute, renderAll, save, saveLocal(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify({rows: rows.map(strip), tam, uioNat})); }catch(e){} },
+  findRow, norm, clone, strip, mergeRows, compute, renderAll, save, saveLocal(){ const f = window.__CV && window.__CV.onSave; try{ if(window.__CV) window.__CV.onSave = null; save(); } finally { if(window.__CV) window.__CV.onSave = f; } },   // lưu kiểu v2 (chỉ ô sửa tay), không đẩy lên bản chia sẻ
   select, showTab, focusOn, openAi, benTab, addMsg, mdToHtml, finishBubble, askAi, offerFile, toast, esc, fmtInt, fmt1, calc, buildReport,
   INFRA, km, provinceOfPoint, structOf, centersOf, get SITES(){ return SITES; }, get aiTools(){ return AI_TOOLS; }, renderDossier, get sample(){ return sample; }, get downloads(){ return downloads; }, localHooks: [], tools: [], ctx: null, onSave: null,
 };

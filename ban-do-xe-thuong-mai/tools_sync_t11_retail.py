@@ -51,7 +51,7 @@ if old.get("byDealer") and old.get("asOf") == "2026-11-21":
         upto = sum(n for w, n in x["weeks"].items() if w != "22–30/11"); prev = (old["byDealer"].get(dl) or {}).get("n", 0)
         if upto != prev: diff.append(f"{dl} {prev}→{upto}")
     checks.append(f"So với số tạm tính đến 21/11 ({old.get('total')} xe): đến 21/11 danh sách mới có {sum(n for w, n in byW.items() if w != '22–30/11')} xe" + (f"; khác theo đại lý: {', '.join(diff)} (hóa đơn bổ sung hoặc điều chỉnh sau ngày chốt)." if diff else ", khớp từng đại lý."))
-S["t11"] = {"asOf": max(r["date"] for r in rows).isoformat(), "full": True, "source": f"Danh sách xuất hóa đơn bán lẻ T11/2026 đủ tháng (anh Duy gửi 01/12/2026), {tot} xe; kiểm tra từng số khung (không lưu số khung)",
+S["t11"] = {"asOf": max(r["date"] for r in rows).isoformat(), "full": True, "received": os.environ.get("RECEIVED", "2026-12-01T09:00:00+07:00"), "source": f"Danh sách xuất hóa đơn bán lẻ T11/2026 đủ tháng (anh Duy gửi 01/12/2026), {tot} xe; kiểm tra từng số khung (không lưu số khung)",
     "total": tot, "byGroup": dict(byG.most_common()), "byModel": dict(byM.most_common()),
     "byDealer": {k: {"n": v["n"], "region": v["region"], "models": dict(v["models"].most_common()), "weeks": dict(v["weeks"])} for k, v in sorted(byD.items(), key=lambda kv: -kv[1]["n"])},
     "byWeek": {w: byW.get(w, 0) for w in ["01–07/11", "08–14/11", "15–21/11", "22–30/11"]}, "checks": checks, "prevPartial": {"asOf": old.get("asOf"), "total": old.get("total")} if old.get("asOf") != "2026-11-30" else old.get("prevPartial")}
