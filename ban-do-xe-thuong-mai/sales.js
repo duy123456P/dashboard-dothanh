@@ -247,6 +247,6 @@ CV.tools.push({name: "doanh_so_chi_tiet", label: "Đang tra doanh số…", desc
     else if(mien){ names = S.dealers.filter(x => up(x.region).includes(up(mien))).map(x => x.name); } return salesMd(names, model); }});
 CV.localHooks.unshift(raw => { const t = raw.replace(/^ben\s*(ơi)?[,:\s]+/i, "").trim(); if(/dự báo (doanh số|bán hàng|2027|năm)|khả năng đạt (kế hoạch|kh)/i.test(t)) return fcMd2(); if(!/doanh số|bán lẻ|bán sỉ|tồn kho|thưởng/i.test(t) || /dự báo/i.test(t)) return null;
   const d = S.dealers.find(x => up(t).includes(up(x.name))); if(!d && !/chi tiết|theo tháng|theo model|từng/i.test(t)) return null; return salesMd(d ? [d.name] : null); });
-const prev = CV.ctx; CV.ctx = () => (prev ? prev() : "") + `\nDOANH SỐ CHI TIẾT (Tổng hợp TDBH ${S.sourceUpdated}, CSI): có số đại lý × tháng T1–T10/2026 và model × năm 2023–2026; hỏi chi tiết dùng doanh_so_chi_tiet; dự báo doanh số 2026–2027, khả năng đạt KH dùng du_bao_doanh_so.`;
+const prev = CV.ctx; CV.ctx = () => (prev ? prev() : "") + (S.t11 && S.t11.full ? `\nBÁN LẺ THÁNG 11/2026 (hóa đơn đủ tháng): ${S.t11.total} xe; lũy kế T1–T11 (chuẩn hóa đơn) ${OFF10(null) + S.t11.total} xe; dùng ban_le_t11, doi_soat_doanh_so.` : "") + `\nDOANH SỐ CHI TIẾT (Tổng hợp TDBH ${S.sourceUpdated}, CSI): có số đại lý × tháng T1–T10/2026 và model × năm 2023–2026; hỏi chi tiết dùng doanh_so_chi_tiet; dự báo doanh số 2026–2027, khả năng đạt KH dùng du_bao_doanh_so.`;
 render();
 })();

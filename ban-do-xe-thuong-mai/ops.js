@@ -164,7 +164,7 @@ function localCommand(raw){
     const z = CV.ZONES.find(x => N(x) === N(m[2]) || N(x.replace("Khu vực ","")) === N(m[2])); if(z){ CV.setMap({zone:z}); return `Đã lọc **${esc(z)}**.`; }
     if(/toàn quốc|cả nước/.test(m[2])){ CV.setMap({zone:""}); return "Đã về **toàn quốc**."; }
     const tg = findTarget(text); if(tg){ if(tg.kind === "prov"){ CV.select(tg.row.name, true); CV.showTab("P"); CV.focusOn(tg.row.lp[0], tg.row.lp[1], 90); return `Đã mở **${esc(tg.row.name)}**.`; }
-      CV.select(tg.d.province, true); CV.focusOn(tg.d.lng, tg.d.lat, 55); return `Đã bay tới đại lý **${esc(tg.label)}** (${esc(tg.d.province)}): bán lẻ lũy kế T10 ${fmtInt(tg.d.leCum)} / KH ${fmtInt(tg.d.khCum)} xe.`; }
+      CV.select(tg.d.province, true); CV.focusOn(tg.d.lng, tg.d.lat, 55); return `Đã bay tới đại lý **${esc(tg.label)}** (${esc(tg.d.province)}): bán lẻ lũy kế T11 ${fmtInt(tg.d.leCum11 ?? tg.d.leCum)} xe${tg.d.leT11 != null ? " (T11 " + fmtInt(tg.d.leT11) + ")" : ""}; T1–T10 ${fmtInt(tg.d.leCum)} / KH ${fmtInt(tg.d.khCum)} xe.`; }
   }
   if(/^(toàn quốc|cả nước)$/.test(low)){ CV.setMap({zone:""}); return "Đã về **toàn quốc**."; }
   if((m = low.match(/^(?:chỉ số|xem chỉ số|tô màu theo)\s+(.+)$/))){ const k = Object.keys(CV.METRICS).find(k => CV.METRICS[k].label.toLowerCase().includes(m[1].trim())); if(k){ CV.setMap({metric:k, bars:true, color:"metric"}); return `Đã chuyển chỉ số **${esc(CV.METRICS[k].label)}**, dựng cột 3D.`; } }
