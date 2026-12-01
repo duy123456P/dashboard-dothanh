@@ -75,19 +75,24 @@ let mapRev = null, applyingRemote = false, pushT = null;
 function diffMap(){
   const prov = {};
   CV.rows.forEach(r => { const b = CV.BASE.find(x => x.name === r.name) || {}; const o = {};
-    [...CV.NUM_KEYS, "note"].forEach(k => { const a = r[k] == null ? null : r[k], z = b[k] == null ? null : b[k]; if(a !== z) o[k] = a; }); if(Object.keys(o).length) prov[r.name] = o; });
+    [...CV.NUM_KEYS, "note"].forEach(k => { const a = r[k] == null ? null : r[k], z = b[k] == null ? null : b[k]; if(a !== z) o[k] = [a, z]; }); if(Object.keys(o).length) prov[r.name] = o; });
   const dealer = {};
-  CV.NET.dealers.forEach((d,i) => { const b = CV.BASE_DEALERS[i], o = {}; DEALER_FIELDS.forEach(k => { const a = d[k] == null ? null : d[k], z = b[k] == null ? null : b[k]; if(a !== z) o[k] = a; }); if(Object.keys(o).length) dealer[d.id] = o; });
-  return {prov, dealer, tam: CV.tam, uioNat: CV.uioNat};
+  CV.NET.dealers.forEach((d,i) => { const b = CV.BASE_DEALERS[i], o = {}; DEALER_FIELDS.forEach(k => { const a = d[k] == null ? null : d[k], z = b[k] == null ? null : b[k]; if(a !== z) o[k] = [a, z]; }); if(Object.keys(o).length) dealer[d.id] = o; });
+  return {v: 2, prov, dealer, tam: CV.tam, uioNat: CV.uioNat};   // v2: mỗi ô kèm số gốc lúc sửa [giá trị, số gốc]
 }
 CV.onSave = () => { if(applyingRemote || mode !== "db") return; clearTimeout(pushT); pushT = setTimeout(() => { mapRev = gid("r"); put("shared/mapdata", {...diffMap(), rev: mapRev, by: me, at: nowIso()}); renderSync(); }, 1200); };
+CV._applyMapdata = d => applyMapdata(d);   // dùng cho kiểm thử (tests/storage.js)
 function applyMapdata(d){
   if(!d || d.rev === mapRev) return; mapRev = d.rev; applyingRemote = true;
   try{
+    // Chỉ áp ô có số gốc lúc sửa trùng số gốc hiện tại; dữ liệu chính thức đã cập nhật thì dùng số mới.
+    // Bản chia sẻ kiểu cũ (không ghi số gốc) bị bỏ qua: nó chứa số cũ (ví dụ bán lẻ T10 2.191) che số mới.
+    const J = v => JSON.stringify(v ?? null), V2 = d.v === 2;
     CV.rows = CV.clone(CV.BASE);
-    CV.mergeRows(Object.entries(d.prov || {}).map(([name, o]) => ({name, ...Object.fromEntries(Object.entries(o).filter(([,v]) => v != null))})));
-    CV.NET.dealers.forEach((x,i) => { const b = CV.BASE_DEALERS[i]; DEALER_FIELDS.forEach(k => { x[k] = b[k]; }); Object.assign(x, (d.dealer || {})[x.id] || {}); });
-    if(d.tam) CV.tam = +d.tam; if(d.uioNat) CV.uioNat = +d.uioNat; CV.saveLocal(); CV.renderAll();
+    if(V2) CV.rows.forEach(r => { const o = (d.prov || {})[r.name], b = CV.BASE.find(x => x.name === r.name) || {}; if(!o) return; Object.entries(o).forEach(([k, pr]) => { if(Array.isArray(pr) && J(b[k]) === J(pr[1]) && pr[0] != null) r[k] = pr[0]; }); });
+    CV.NET.dealers.forEach((x,i) => { const b = CV.BASE_DEALERS[i]; DEALER_FIELDS.forEach(k => { x[k] = b[k]; }); const o = V2 ? (d.dealer || {})[x.id] : null;
+      if(o) Object.entries(o).forEach(([k, pr]) => { if(Array.isArray(pr) && J(b[k]) === J(pr[1])) x[k] = pr[0]; }); });
+    if(V2 && d.tam) CV.tam = +d.tam; if(V2 && d.uioNat) CV.uioNat = +d.uioNat; CV.saveLocal(); CV.renderAll();
   } finally { applyingRemote = false; }
 }
 function logChange(c){ const items = S.changes.concat([{at: nowIso(), by: meId(), ...c}]).slice(-300); if(mode === "local"){ S.changes = items; saveLocal(); } put("shared/changes", {items}); }
