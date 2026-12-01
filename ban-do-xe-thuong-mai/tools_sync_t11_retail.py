@@ -55,6 +55,14 @@ S["t11"] = {"asOf": max(r["date"] for r in rows).isoformat(), "full": True, "sou
     "total": tot, "byGroup": dict(byG.most_common()), "byModel": dict(byM.most_common()),
     "byDealer": {k: {"n": v["n"], "region": v["region"], "models": dict(v["models"].most_common()), "weeks": dict(v["weeks"])} for k, v in sorted(byD.items(), key=lambda kv: -kv[1]["n"])},
     "byWeek": {w: byW.get(w, 0) for w in ["01–07/11", "08–14/11", "15–21/11", "22–30/11"]}, "checks": checks, "prevPartial": {"asOf": old.get("asOf"), "total": old.get("total")} if old.get("asOf") != "2026-11-30" else old.get("prevPartial")}
+# tháng 11 vào số liệu từng đại lý theo tháng (chỉ bán lẻ theo hóa đơn; KH, bán sỉ, tồn T11 chưa có nên không ghi)
+for d in S["dealers"]:
+    x = byD.get(d["name"])
+    if x is None: d["m"].pop("2026-11", None); continue
+    mo = dict(x["models"]); g = collections.Counter("JP" if k.startswith("JP") else ("MISSU" if k in set(S.get("missu", [])) else "IZ") for k in mo for _ in range(mo[k]))
+    d["m"]["2026-11"] = {"le": x["n"], "izLe": g.get("IZ", 0) + g.get("JP", 0), "msLe": g.get("MISSU", 0), "jpLe": g.get("JP", 0), "models": mo, "src": "hóa đơn bán lẻ T11 (đủ tháng)"}
+missD = [k for k in byD if k not in {d["name"] for d in S["dealers"]}]
+if missD: checks.append("Đại lý có bán T11 nhưng chưa có trong bảng doanh số theo tháng: " + ", ".join(missD) + ".")
 _ind = 1 if open("sales.json", encoding="utf8").read(3).startswith("{\n") else None   # giữ định dạng tệp gốc
 json.dump(S, open("sales.json", "w"), ensure_ascii=False, indent=_ind, separators=None if _ind else (",", ":"))
 N = json.load(open("network.json")); seen = set(); cum = {"t10": 0, "t11": 0}
@@ -67,6 +75,15 @@ for d in N["dealers"]:
     cum["t10"] += d["leCumT10"]; cum["t11"] += d["leT11"]
 _ind = 1 if open("network.json", encoding="utf8").read(3).startswith("{\n") else None
 json.dump(N, open("network.json", "w"), ensure_ascii=False, indent=_ind, separators=None if _ind else (",", ":"))
+# T11 theo tỉnh (tỉnh của đại lý xuất hóa đơn) → provinces.json "leT11", để ô tổng và lọc theo vùng cộng đúng
+byP = collections.Counter()
+for d in N["dealers"]:
+    if d.get("leT11"): byP[d["province"]] += d["leT11"]
+P = json.load(open("provinces.json"))
+for r in P: r["leT11"] = byP.get(r["name"], 0)
+_ind = 1 if open("provinces.json", encoding="utf8").read(3).startswith("[\n") else None
+json.dump(P, open("provinces.json", "w"), ensure_ascii=False, indent=_ind, separators=None if _ind else (",", ":"))
+print("T11 theo tỉnh:", sum(byP.values()), dict(byP.most_common(6)))
 miss = [k for k in byD if k not in seen]
 print(f"T11: {tot} xe; nhóm {dict(byG)}; tuần {dict(byW)}"); print("lũy kế T1–T10", cum["t10"], "+ T11", cum["t11"], "= T1–T11", cum["t10"] + cum["t11"])
 print("đại lý trong danh sách nhưng không có trên bản đồ:", miss or "không"); print("\n".join("  - " + c for c in checks))
