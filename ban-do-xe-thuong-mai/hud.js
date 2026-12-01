@@ -66,7 +66,7 @@ function bullet(D, w = 760){
   const top = D.slice().sort((a,b) => b.leCum - a.leCum).slice(0, 12), max = Math.max(...top.map(d => Math.max(d.leCum, d.khCum)), 1), rh = 26, lw = 160, bw = w - lw - 90, H = top.length*rh + 26;
   const x = v => lw + v/max*bw, grid = [0,.25,.5,.75,1].map(f => `<line x1="${lw + f*bw}" y1="0" x2="${lw + f*bw}" y2="${H-18}" stroke="${C.grid}"/><text x="${lw + f*bw}" y="${H-4}" text-anchor="middle" fill="${C.muted}" font-size="10">${fmtInt(f*max)}</text>`).join("");
   return `<svg viewBox="0 0 ${w} ${H}" role="img" aria-label="Bán lẻ lũy kế so với kế hoạch, 12 đại lý">${grid}${top.map((d,i) => { const y = i*rh + 2, p = d.khCum ? d.leCum/d.khCum : 0, col = p >= .9 ? C.good : p >= .6 ? C.warn : C.bad;
-    return `<g data-tip="<b>${esc(d.salesKey || d.name)}</b> · ${esc(d.province)}<br>Bán lẻ lũy kế T10: ${fmtInt(d.leCum)} xe<br>KH lũy kế: ${fmtInt(d.khCum)} xe · đạt ${fmt1(p*100)}%"><rect x="0" y="${y}" width="${w}" height="${rh}" fill="transparent"/>
+    return `<g data-tip="<b>${esc(d.salesKey || d.name)}</b> · ${esc(d.province)}<br>Bán lẻ lũy kế T11: ${fmtInt(d.leCum11 ?? d.leCum)} xe${d.leT11 != null ? " (T11: " + fmtInt(d.leT11) + ")" : ""}<br>Lũy kế T1–T10: ${fmtInt(d.leCum)} xe<br>KH lũy kế: ${fmtInt(d.khCum)} xe · đạt ${fmt1(p*100)}%"><rect x="0" y="${y}" width="${w}" height="${rh}" fill="transparent"/>
       <text x="${lw-8}" y="${y+15}" text-anchor="end" fill="${C.ink}" font-size="12">${esc(d.salesKey || d.name)}</text>
       <rect x="${lw}" y="${y+5}" width="${x(d.khCum)-lw}" height="14" rx="4" fill="rgba(142,167,199,.14)"/>
       <rect class="bar" style="animation-delay:${i*50}ms" x="${lw}" y="${y+8}" width="${Math.max(2, x(d.leCum)-lw)}" height="8" rx="4" fill="${C.dt}"/>

@@ -173,7 +173,8 @@ function render(){
   const el = document.getElementById("slCombo"); if(!el) return; const names = scope(), ser = series(names);
   const le = sum(ser.map(x => x.le)), kh = sum(ser.map(x => x.kh)), si = sum(ser.map(x => x.si)), t10 = ser[ser.length-1], ton = ser[ser.length-2].ton, avg3 = sum(ser.slice(-4, -1).map(x => x.le))/3, M = models(names, "2026");
   document.getElementById("slScope").textContent = names ? (names.length === 1 ? names[0] : (document.getElementById("slReg").value + " · " + names.length + " đại lý")) : "toàn hệ thống";
-  document.getElementById("slTiles").innerHTML = [[fmtInt(le), "xe bán lẻ T1–T10"], [kh ? fmtInt(le/kh*100) + "%" : "—", `đạt KH lũy kế (${fmtInt(kh)})`], [fmtInt(si), "xe bán sỉ T1–T10 (kho NM)"], [`${fmtInt(t10.izLe)} · ${fmtInt(t10.msLe)}`, "IZ · MISSU tháng 10"], [fmtInt(ton), `tồn cuối T9 ≈ ${avg3 ? fmt1(ton/avg3) : "—"} tháng bán`], [M[0] ? M[0].m : "—", `model bán nhiều nhất 2026 (${M[0] ? fmtInt(M[0].y26) : 0} xe)`], [fmt1(sum(ser.map(x => x.thuong))), "thưởng tạm tính (tr đ)"]]
+  const T11 = S.t11, n11 = T11 ? sum(Object.entries(T11.byDealer).filter(([d]) => !names || names.some(n => n === d || n.replace(/Ô tô|Ô Tô/i, "").trim() === d.replace(/Ô tô|Ô Tô/i, "").trim())).map(([, x]) => x.n)) : null;
+  document.getElementById("slTiles").innerHTML = [[fmtInt(le), "xe bán lẻ T1–T10"]].concat(n11 != null ? [[fmtInt(n11), `xe bán lẻ T11 (hóa đơn${T11.full ? " đủ tháng" : " đến " + T11.asOf.slice(8) + "/11"}) · lũy kế T1–T11 ${fmtInt(le + n11)}`]] : []).concat([[kh ? fmtInt(le/kh*100) + "%" : "—", `đạt KH lũy kế (${fmtInt(kh)})`], [fmtInt(si), "xe bán sỉ T1–T10 (kho NM)"], [`${fmtInt(t10.izLe)} · ${fmtInt(t10.msLe)}`, "IZ · MISSU tháng 10"], [fmtInt(ton), `tồn cuối T9 ≈ ${avg3 ? fmt1(ton/avg3) : "—"} tháng bán`], [M[0] ? M[0].m : "—", `model bán nhiều nhất 2026 (${M[0] ? fmtInt(M[0].y26) : 0} xe)`], [fmt1(sum(ser.map(x => x.thuong))), "thưởng tạm tính (tr đ)"]])
     .map(([v,l]) => `<div class="stat"><div class="v">${esc(String(v))}</div><div class="l">${esc(l)}</div></div>`).join("");
   el.innerHTML = combo(ser);
   document.getElementById("slHeat").innerHTML = heat(names);
@@ -186,7 +187,7 @@ function render(){
 function t11Html(names){
   const T = S.t11; if(!T) return ""; const ds = Object.entries(T.byDealer).filter(([d]) => !names || names.some(n => n === d || n.replace(/Ô tô|Ô Tô/i, "").trim() === d.replace(/Ô tô|Ô Tô/i, "").trim()));
   const tot = names ? sum(ds.map(([, x]) => x.n)) : T.total;
-  return `<div class="hp w12" style="margin-top:12px"><h3>Bán lẻ tháng 11/2026 đến ${esc(T.asOf.split("-").reverse().slice(0, 2).join("/"))} <span>${esc(T.source)}</span></h3>
+  return `<div class="hp w12" style="margin-top:12px"><h3>Bán lẻ tháng 11/2026 ${T.full ? "(đủ tháng, đến " : "đến "}${esc(T.asOf.split("-").reverse().slice(0, 2).join("/"))}${T.full ? ")" : ""} <span>${esc(T.source)}</span></h3>
     <p class="small"><b>${fmtInt(tot)} xe</b>${names ? "" : ` (IZ ${T.byGroup.IZ || 0}, MISSU ${T.byGroup.MISSU || 0}, JP ${T.byGroup.JP || 0}); theo tuần: ${Object.entries(T.byWeek).map(([w, n]) => w + " " + n).join(", ")}`}.</p>
     <div style="overflow-x:auto"><table class="tasktbl small"><thead><tr><th>Đại lý</th><th class="num">Xe</th><th>Model</th></tr></thead><tbody>${ds.map(([d, x]) => `<tr><td>${esc(d)}</td><td class="num"><b>${x.n}</b></td><td class="tiny">${esc(Object.entries(x.models).map(([m, n]) => m + " " + n).join(", "))}</td></tr>`).join("")}</tbody></table></div>
     <h4>Kiểm tra dữ liệu từng số khung</h4><ul class="small">${T.checks.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>`;
