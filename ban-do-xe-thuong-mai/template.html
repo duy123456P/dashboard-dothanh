@@ -356,7 +356,7 @@ td.name{cursor:pointer;font-weight:600;color:#fff}
     <aside class="glass side">
       <div class="tabs" role="tablist">
         <button type="button" role="tab" id="tabP" aria-selected="true" aria-controls="paneP">Hồ sơ tỉnh</button>
-        <button type="button" role="tab" id="tabC" aria-selected="false" aria-controls="paneC">Đại lý · số bán T10</button>
+        <button type="button" role="tab" id="tabC" aria-selected="false" aria-controls="paneC">Đại lý · số bán T11</button>
       </div>
       <div class="pane" id="paneP" role="tabpanel" aria-labelledby="tabP" aria-live="polite"></div>
       <div class="pane" id="paneC" role="tabpanel" aria-labelledby="tabC" hidden></div>
@@ -552,6 +552,10 @@ const CENTERS = (() => {
   return ds.concat(extra);
 })();
 const DEALER_SALES = NET.dealers.filter(d => d.leCum != null);
+// số bán hàng mới nhất (chuẩn hóa đơn): lũy kế T1–T11 theo đại lý; bán sỉ lũy kế T10 theo kho NM (sales.json)
+const SALESJ = (() => { try{ return JSON.parse(document.getElementById("sales-data").textContent); }catch(e){ return {}; } })();
+const LE11_TOTAL = DEALER_SALES.reduce((a,d)=>a+(d.leCum11 ?? d.leCum),0), LE10_TOTAL = DEALER_SALES.reduce((a,d)=>a+d.leCum,0);
+const siT10Of = key => { const d = (SALESJ.dealers || []).find(x => x.name === key); const v = d && d.m && d.m["2026-10"] ? d.m["2026-10"].siCum : null; return v == null ? null : v; };
 /* đại lý Đô Thành kinh doanh nhiều thương hiệu: điểm bán đối thủ cùng địa chỉ (tools_shared_dealers.py) */
 const MULTI = (() => { const m = {}; (CNET.dealers || []).forEach(d => { if(d.sharedKey && d.multi) (m[d.sharedKey] = m[d.sharedKey] || []).push(d); }); return m; })();
 const multiOf = c => MULTI[c.salesKey || c.name] || null;
@@ -725,6 +729,7 @@ const METRICS = {
   urban:{label:"Tỷ lệ đô thị hóa", unit:"%", get:r=>r.urban, fmt:v=>fmtInt(v)},
   communes:{label:"Số xã / phường", unit:"đơn vị", get:r=>r.communes, fmt:v=>fmtInt(v)},
   sales:{label:"Bán lẻ lũy kế T10/2026", unit:"xe", get:r=>r.sales, fmt:v=>fmtInt(v)},
+  sales11:{label:"Bán lẻ lũy kế T1–T11/2026", unit:"xe", get:r=>(r.sales||0)+(r.leT11||0), fmt:v=>fmtInt(v)},
   kpct:{label:"% KH lũy kế T10", unit:"%", get:r=>r._kpct, fmt:v=>fmtInt(v)},
   share:{label:"Thị phần phân khúc ĐT", unit:"%", get:r=>r._share, fmt:v=>fmt1(v)},
 };
@@ -1254,7 +1259,7 @@ function centerTip(c){
     <div class="muted">${c.type==="C1"?"Đại lý cấp 1 · "+esc(c.region):c.type==="C2"?"Đại lý cấp 2 · "+esc(c.region):"Trạm dịch vụ ủy quyền"}${c.svc?" · có trạm dịch vụ ủy quyền":""}</div>
     ${(c.addr || c.address) ? `<div class="muted">${esc(c.addr || c.address)}${c.phone?" · "+esc(c.phone):""}</div>` : ""}${multiOf(c) ? `<div style="color:#ff6b6b;font-weight:600">★ Kinh doanh nhiều thương hiệu: Đô Thành, ${esc([...new Set(multiOf(c).map(x => BRAND_NM[x.b] || x.b))].join(", "))}</div>` : ""}<div class="tiny" style="color:var(--cyan)">Nhấn vào ghim để mở Google Maps${c.gm ? " (tọa độ chính thức dothanhauto.com)" : " (tìm theo tên)"}</div>
     <div class="g num"><span>Tỉnh</span><b>${esc(c.province)}</b><span>Khu vực</span><b>${esc(r?r.zone:"")}</b>
-    ${c.leCum!=null ? `<span>Bán lẻ lũy kế T11</span><b>${fmtInt(c.leCum11 ?? c.leCum)} xe</b>${c.leT11!=null?`<span>Tháng 11 (hóa đơn bán lẻ)</span><b>${fmtInt(c.leT11)} xe</b>`:""}<span>KH lũy kế T10</span><b>${fmtInt(c.khCum)} xe · đạt ${fmtInt(c.leCum/c.khCum*100)}% (T1–T10)</b><span>Tháng 10 (TH/KH)</span><b>${fmtInt(c.thT10)} / ${fmtInt(c.khT10)} xe</b><span>Bán sỉ lũy kế T9</span><b>${fmtInt(c.siT9)} xe</b>${c.grade?`<span>Xếp hạng năng lực</span><b>${c.grade} · ${fmt1(c.score)} điểm</b>`:""}` : c.tier==="C2" ? `<span>Số bán</span><b>gộp vào đại lý cấp 1 / ĐL khác</b>` : ""}
+    ${c.leCum!=null ? `<span>Bán lẻ lũy kế T11</span><b>${fmtInt(c.leCum11 ?? c.leCum)} xe</b>${c.leT11!=null?`<span>Tháng 11 (hóa đơn bán lẻ)</span><b>${fmtInt(c.leT11)} xe</b>`:""}<span>KH lũy kế T10</span><b>${fmtInt(c.khCum)} xe · đạt ${fmtInt(c.leCum/c.khCum*100)}% (T1–T10)</b><span>Tháng 10 (TH/KH)</span><b>${fmtInt(c.thT10)} / ${fmtInt(c.khT10)} xe</b>${siT10Of(c.salesKey) != null ? `<span>Bán sỉ lũy kế T10 (kho NM)</span><b>${fmtInt(siT10Of(c.salesKey))} xe</b>` : `<span>Bán sỉ lũy kế T9</span><b>${fmtInt(c.siT9)} xe</b>`}${c.grade?`<span>Xếp hạng năng lực</span><b>${c.grade} · ${fmt1(c.score)} điểm</b>`:""}` : c.tier==="C2" ? `<span>Số bán</span><b>gộp vào đại lý cấp 1 / ĐL khác</b>` : ""}
     <span>ĐK mới xe tải tỉnh</span><b>${r?fmtInt(r._market):"—"} xe</b></div>`;
 }
 function regionTip(name){
@@ -1274,7 +1279,7 @@ function regionTip(name){
       <span>GRDP / người</span><b>${fmtInt(r._gpc)} tr đ</b>
       <span>Độ cao TB</span><b>${fmtInt(r.elev)} m</b>
       <span>Đại lý C1 · C2 · trạm</span><b>${r._c4} · ${r._c3} · ${r._tdv}</b>
-      <span>Bán lẻ lũy kế T10</span><b>${fmtInt(r.sales)} xe${r.target?" · "+fmtInt(r._kpct)+"% KH":""}</b>
+      <span>Bán lẻ lũy kế T11</span><b>${fmtInt((r.sales||0)+(r.leT11||0))} xe${r.leT11?" (T11 "+fmtInt(r.leT11)+")":""}</b><span>Lũy kế T1–T10 / KH</span><b>${fmtInt(r.sales)} xe${r.target?" · "+fmtInt(r._kpct)+"% KH":""}</b>
       <span>Hạng ưu tiên</span><b>${r._tier}</b>
     </div><div class="muted" style="margin-top:6px">${pinned && selected===r.name ? "Đang ghim · bấm lại để bỏ ghim" : "Bấm để ghim hồ sơ"}</div>`;
 }
@@ -1431,8 +1436,8 @@ function renderDossier(){
     <div><h3>Mạng lưới &amp; kinh doanh</h3>
       <div class="ctrs">${cs.length ? cs.map(ctrRow).join("") : '<div class="muted">Chưa có đại lý / trạm dịch vụ Đô Thành trong tỉnh.</div>'}</div>
       <div class="stats num" style="margin-top:8px">
-        <div class="stat"><div class="v">${fmtInt(r.sales)}</div><div class="l">Bán lẻ lũy kế T10/2026 (xe)</div></div>
-        <div class="stat"><div class="v">${fmtInt(r.target)}${r.target?` <small>${fmtInt(r._kpct)}%</small>`:""}</div><div class="l">KH lũy kế T10 (xe) · % đạt</div></div>
+        <div class="stat"><div class="v">${fmtInt((r.sales||0)+(r.leT11||0))}</div><div class="l">Bán lẻ lũy kế T1–T11/2026 (xe) · T11 ${fmtInt(r.leT11||0)} · T1–T10 ${fmtInt(r.sales)}</div></div>
+        <div class="stat"><div class="v">${fmtInt(r.target)}${r.target?` <small>${fmtInt(r._kpct)}%</small>`:""}</div><div class="l">KH lũy kế T10 (xe) · % đạt T1–T10</div></div>
         <div class="stat"><div class="v">${r.sales?fmt1(r._share)+"%":"—"}</div><div class="l">Thị phần phân khúc Đô Thành (bán lẻ T1–T10 / ĐK cùng phân khúc 10 tháng)</div></div>
       </div>
       <ul class="actions">${suggestions(r).map(([c,t])=>`<li>${c?`<span class="pill ${c}">${c==="bad"?"Cần làm":c==="warn"?"Lưu ý":"Tốt"}</span> `:""}${t}</li>`).join("")}</ul>
@@ -1456,25 +1461,30 @@ function renderDossier(){
   const u = document.getElementById("unpin"); if(u) u.addEventListener("click", ()=>{ pinned=false; needOverlay = true; renderDossier(); });
   document.getElementById("instProv").addEventListener("click", () => instantReport("province"));
   document.getElementById("goStruct").addEventListener("click", () => { pinned = true; structScope = "province"; renderStruct(); document.getElementById("structSec").scrollIntoView({behavior:"smooth", block:"start"}); });
-  document.getElementById("askAiProv").addEventListener("click", () => askAi(`Phân tích chuyên sâu ${r.name}: vĩ mô, vi mô thị trường xe thương mại, mạng lưới đại lý hiện có, số bán lẻ lũy kế T10 so với kế hoạch, rủi ro và 5 hành động ưu tiên trong 6 tháng tới.`));
+  document.getElementById("askAiProv").addEventListener("click", () => askAi(`Phân tích chuyên sâu ${r.name}: vĩ mô, vi mô thị trường xe thương mại, mạng lưới đại lý hiện có, số bán lẻ lũy kế T1–T11 (tháng 11 hóa đơn đủ tháng) so với kế hoạch, rủi ro và 5 hành động ưu tiên trong 6 tháng tới.`));
   wireCtrRows(el);
 }
 function renderCenters(){
   const el = document.getElementById("paneC"), c4 = CENTERS.filter(c=>c.type==="C1").length, c3 = CENTERS.filter(c=>c.type==="C2").length, T = NET.totals;
   const le = DEALER_SALES.reduce((a,d)=>a+d.leCum,0), le11 = DEALER_SALES.reduce((a,d)=>a+(d.leCum11 ?? d.leCum),0), t11 = DEALER_SALES.reduce((a,d)=>a+(d.leT11||0),0), kh = T.khT9 + T.khT10;
+  // tháng 11: số thực theo hóa đơn; KH T11 toàn quốc theo Tổng hợp TDBH (sales.json nat.kh); bán sỉ lũy kế T10 theo kho NM; tồn ĐL ngày chốt file tồn
+  const SJ = (() => { try{ return JSON.parse(document.getElementById("sales-data").textContent); }catch(e){ return {}; } })(), t11G = (SJ.t11 || {}).byGroup || {};
+  const khT11 = ((SJ.nat || {}).kh || [])[10] || null, kh11 = khT11 ? kh + khT11 : null;
+  const si10 = (SJ.dealers || []).reduce((a,d)=>a+(((d.m || {})["2026-10"] || {}).siCum || 0),0), INVJ = (window.__CV && window.__CV.inv) || null;
   el.innerHTML = `<div><h3>Mạng lưới ${c4 + c3} đại lý · ${NET.stations.length} trạm dịch vụ</h3>
     <div class="stats num" style="margin-top:8px">
       <div class="stat"><div class="v">${fmtInt(le11)}</div><div class="l">Bán lẻ lũy kế T1–T11/2026 (xe) · T1–T10 ${fmtInt(le)}</div></div>
       <div class="stat"><div class="v">${fmtInt(t11)}</div><div class="l">Tháng 11/2026: hóa đơn bán lẻ đủ tháng (xe)</div></div>
-      <div class="stat"><div class="v">${fmtInt(le/kh*100)}%</div><div class="l">Đạt KH lũy kế T10 ${fmtInt(kh)} xe (T1–T10, gồm ĐL khác)</div></div>
+      <div class="stat"><div class="v">${kh11 ? fmtInt(le11/kh11*100) : fmtInt(le/kh*100)}%</div><div class="l">${kh11 ? `Đạt KH lũy kế T11 ${fmtInt(kh11)} xe (T1–T11) · T1–T10 ${fmtInt(le/kh*100)}%` : `Đạt KH lũy kế T10 ${fmtInt(kh)} xe (T1–T10, gồm ĐL khác)`}</div></div>
+      ${t11 ? `<div class="stat"><div class="v">${fmtInt(t11)}${khT11 ? "/" + fmtInt(khT11) : ""}</div><div class="l">Tháng 11: IZ ${fmtInt((t11G.IZ || 0) + (t11G.JP || 0))} (gồm JP ${fmtInt(t11G.JP || 0)}) · MISSU ${fmtInt(t11G.MISSU || 0)}${khT11 ? " · " + fmtInt(t11/khT11*100) + "% KH" : ""}</div></div>` : ""}
       <div class="stat"><div class="v">${fmtInt(T.thT10)}/${fmtInt(T.khT10)}</div><div class="l">Tháng 10: IZ ${T.izT10}/${T.izKhT10} · MISSU ${T.msT10}/${T.msKhT10}</div></div>
-      <div class="stat"><div class="v">${fmtInt(T.siT9)}</div><div class="l">Bán sỉ lũy kế T9 · tồn ĐL ${fmtInt(T.tonT9)}</div></div>
+      <div class="stat"><div class="v">${fmtInt(si10 || T.siT9)}</div><div class="l">${si10 ? "Bán sỉ lũy kế T10 (kho NM)" : "Bán sỉ lũy kế T9"} · tồn ĐL ${INVJ ? fmtInt(INVJ.total) + " (" + INVJ.asOf.split("-").reverse().slice(0, 2).join("/") + ")" : fmtInt(T.tonT9)}</div></div>
       <div class="stat"><div class="v">${fmtInt(T.khYear)}</div><div class="l">KH cả năm 2026 · còn ${fmtInt(T.khYear-le11)} xe</div></div>
       <div class="stat"><div class="v">${fmtInt(NET.vama.dothanh)}</div><div class="l">VAMA DOTHANH ${esc(NET.vama.period)}</div></div></div>
     <h4 style="margin:10px 0 4px">Top bán lẻ lũy kế T11 <span class="muted small">(% = đạt KH lũy kế T1–T10)</span></h4>${[...DEALER_SALES].sort((a,b)=>(b.leCum11??b.leCum)-(a.leCum11??a.leCum)).map((d,i)=>{ const p = d.leCum/d.khCum*100, col = css(p>=70?"--good":p>=50?"--warn":"--bad");
       return `<div class="rk" style="cursor:default"><span class="i num">${i+1}</span><span class="nm">${gmapA(d, esc(d.salesKey))}</span><span class="b" style="width:${((d.leCum11??d.leCum)/Math.max(...DEALER_SALES.map(x=>x.leCum11??x.leCum))*100).toFixed(1)}%;background:linear-gradient(90deg,${col}55,${col})"></span><span class="v">${fmtInt(d.leCum11??d.leCum)}${d.leT11!=null?` (T11 ${fmtInt(d.leT11)})`:""} · ${fmtInt(p)}%</span></div>`; }).join("")}
     <div class="pinl" style="margin-top:8px"><span><i class="dot" style="background:var(--pin-4s)"></i>Cấp 1 (${c4})</span><span><i class="dot" style="background:var(--pin-3s)"></i>Cấp 2 (${c3})</span><span><i class="dot" style="background:var(--pin-tdv)"></i>Trạm DV riêng (${CENTERS.length-c4-c3})</span></div>
-    <div class="muted" style="margin-top:6px">Số trên mỗi dòng: bán lẻ lũy kế T10 / KH lũy kế T10. Đại lý cấp 2 chưa tách số bán. Nguồn: ${esc(NET.sourceDealers)}; ${esc(NET.sourceStations)}. ${esc(NET.coordNote)}.</div></div>` +
+    <div class="muted" style="margin-top:6px">Số trên mỗi dòng: bán lẻ lũy kế T11 (trong ngoặc: tháng 11) · % đạt KH lũy kế T1–T10. Đại lý cấp 2 chưa tách số bán. Nguồn: ${esc(NET.sourceDealers)}; ${esc(NET.sourceStations)}. ${esc(NET.coordNote)}.</div></div>` +
     ZONES.filter(z => !zone || z === zone).map(z => {
       const cs = CENTERS.filter(c => (findRow(c.province)||{}).zone === z), mk = rows.filter(r=>r.zone===z).reduce((a,r)=>a+r._market,0);
       const zl = cs.reduce((a,c)=>a+(c.leCum||0),0);
@@ -1626,8 +1636,8 @@ const QUICK = [
   ["Báo cáo tổng quan", "Lập báo cáo tổng quan thị trường xe thương mại toàn quốc theo 11 khu vực kinh doanh: quy mô, tăng trưởng, độ phủ trung tâm, 5 điểm nóng và 5 khuyến nghị."],
   ["Khu vực đang chọn", null], ["Tỉnh đang chọn", null],
   ["Kế hoạch từng mặt trận", "Lập kế hoạch tác chiến cho từng thế trận (Tổng tấn công, Mở mặt trận, Phòng thủ – khai thác, Du kích – chọn lọc): liệt kê các tỉnh trong mỗi thế trận, mục tiêu 2026 đề xuất, lực lượng, cách đánh, chỉ số đo; ưu tiên 5 mặt trận quan trọng nhất."],
-  ["Nên mở đại lý ở đâu?", "Xếp hạng 8 tỉnh nên mở thêm đại lý cấp 1/cấp 2 hoặc trạm dịch vụ dựa trên số đăng ký mới, UIO, số xe trên mỗi đại lý hiện có, bán lẻ lũy kế T10 so với kế hoạch và động lực tăng trưởng. Nêu lý do và hình thức phù hợp."],
-  ["Số bán lũy kế T10", "Đánh giá số bán lẻ lũy kế T1–T10/2026 của từng đại lý so với kế hoạch: top đạt, top hụt, nguyên nhân có thể và 5 hành động để về đích kế hoạch năm 4.462 xe."],
+  ["Nên mở đại lý ở đâu?", "Xếp hạng 8 tỉnh nên mở thêm đại lý cấp 1/cấp 2 hoặc trạm dịch vụ dựa trên số đăng ký mới, UIO, số xe trên mỗi đại lý hiện có, bán lẻ lũy kế T1–T11 so với kế hoạch và động lực tăng trưởng. Nêu lý do và hình thức phù hợp."],
+  ["Số bán lũy kế T11", "Đánh giá số bán lẻ lũy kế T1–T11/2026 (tháng 11 theo hóa đơn đủ tháng) của từng đại lý so với kế hoạch: top đạt, top hụt, nguyên nhân có thể và 5 hành động để về đích kế hoạch năm 4.462 xe."],
   ["Địa hình & sản phẩm", "Phân tích ảnh hưởng của địa hình (miền núi, cao nguyên, đồng bằng) tới nhu cầu dòng xe và dịch vụ hậu mãi theo từng khu vực; đề xuất cấu hình xe và dịch vụ phù hợp."],
   ["Kế hoạch 90 ngày", "Đề xuất kế hoạch hành động 90 ngày cho mạng lưới: mục tiêu, việc cần làm theo khu vực, chỉ số theo dõi."],
   ["Mở đại lý ở đâu?", "Dựa trên recommend_sites, đề xuất 5 vị trí mở đại lý/trung tâm mới ưu tiên nhất cho Đô Thành Auto: lý do (dân cư, trục giao thông, logistics, khoảng trống mạng lưới, đối thủ), hình thức phù hợp, mức đầu tư sơ bộ cần khảo sát, rủi ro và lộ trình 12 tháng. Dùng focus_location để chỉ vị trí số 1 trên bản đồ."],
@@ -1636,7 +1646,7 @@ const QUICK = [
 ];
 function quickPrompt(i){
   if(i === 1) return zone ? `Phân tích ${zone}: các tỉnh, quy mô thị trường, trung tâm hiện có, khoảng trống độ phủ, so sánh với các khu vực khác và đề xuất.` : "Chưa chọn khu vực: hãy so sánh 11 khu vực kinh doanh về thị trường, số trung tâm và xe/trung tâm, rồi chỉ ra 3 khu vực cần ưu tiên.";
-  if(i === 2) return selected ? `Phân tích chuyên sâu ${selected}: vĩ mô, vi mô thị trường xe thương mại, mạng lưới đại lý, số bán lũy kế T10, rủi ro và 5 hành động ưu tiên.` : "Chưa chọn tỉnh: hãy gợi ý 5 tỉnh nên xem kỹ nhất và lý do, rồi mở tỉnh quan trọng nhất trên bản đồ.";
+  if(i === 2) return selected ? `Phân tích chuyên sâu ${selected}: vĩ mô, vi mô thị trường xe thương mại, mạng lưới đại lý, số bán lũy kế T1–T11, rủi ro và 5 hành động ưu tiên.` : "Chưa chọn tỉnh: hãy gợi ý 5 tỉnh nên xem kỹ nhất và lý do, rồi mở tỉnh quan trọng nhất trên bản đồ.";
   return QUICK[i][1];
 }
 document.getElementById("aiQuick").innerHTML = QUICK.map(([l],i)=>`<button type="button" data-i="${i}">${esc(l)}</button>`).join("");
@@ -1817,7 +1827,7 @@ _Ngày ${date}${kind==="zone" && !zone ? " · chưa chọn khu vực nên báo c
 - **${list.length} tỉnh/thành**, dân số ${fmt1(pop/1000)} triệu, GRDP ${n0(g)} nghìn tỷ đồng.
 - **ĐK mới xe tải 2026 (quy năm): ${n0(reg)} xe** (${p1(reg/totReg*100)} cả nước); **UIO xe thương mại: ${n0(u)} xe**; tỷ lệ ĐK mới/UIO ${p1(reg/u*100)}.
 - Mạng lưới: **${c4+c3} đại lý** (${c4} cấp 1, ${c3} cấp 2) và ${cs.length-c4-c3} trạm dịch vụ riêng, bình quân ${c4+c3 ? n0(reg/(c4+c3)) : "—"} xe ĐK mới mỗi đại lý.
-- **Bán lẻ lũy kế T1–T10/2026: ${n0(le)} xe**${kh ? `, đạt ${p1(le/kh*100)} KH lũy kế ${n0(kh)} xe` : ""}.
+- **Bán lẻ lũy kế T1–T11/2026: ${n0(le + list.reduce((a,x)=>a+(x.leT11||0),0))} xe** (tháng 11: ${n0(list.reduce((a,x)=>a+(x.leT11||0),0))} xe, hóa đơn đủ tháng); T1–T10 ${n0(le)} xe${kh ? `, đạt ${p1(le/kh*100)} KH lũy kế T10 ${n0(kh)} xe` : ""}.
 - Thế trận: ${Object.entries(POST).map(([k,P])=>`${P.label} ${cnt(k).length}`).join(" · ")}.
 
 ## 2. Theo khu vực kinh doanh
@@ -1850,7 +1860,7 @@ function instantReport(kind){
 fab.addEventListener("click", () => openAi(true));
 document.getElementById("aiClose").addEventListener("click", () => openAi(false));
 function greet(){
-  addMsg("a", mdToHtml(`Chào anh/chị, em là **Ben**. Trong họp anh/chị cứ gõ thẳng: \`122.235 × 8%\`, \`gộp Hà Nội, Bắc Ninh, Hưng Yên\`, \`tách TP. Hồ Chí Minh\`: em trả lời ngay. Các tab **Tính nhanh**, **Giá trị SP** (so sánh TCO) và **Sale talk** dùng được cả khi không có AI.\n\n Em đọc trực tiếp dữ liệu 34 tỉnh, 11 khu vực, 50 đại lý, 25 trạm dịch vụ và số bán lẻ lũy kế T10/2026 của từng đại lý.\n\n- **Báo cáo tức thì:** bấm là có ngay báo cáo đầy đủ số liệu (toàn quốc, khu vực, từng tỉnh, 34 mặt trận, khoảng trống độ phủ).\n- **Ben phân tích:** chọn mẫu hoặc gõ câu hỏi; chế độ *Nhanh* trả lời trong vài giây, *Chuyên sâu* kỹ hơn.\n- Em có thể **mở tỉnh, đổi khu vực, đổi chỉ số, dựng cột 3D** trên bản đồ khi trả lời. Mỗi báo cáo có nút **Tải** và **Sao chép**.`));
+  addMsg("a", mdToHtml(`Chào anh/chị, em là **Ben**. Trong họp anh/chị cứ gõ thẳng: \`122.235 × 8%\`, \`gộp Hà Nội, Bắc Ninh, Hưng Yên\`, \`tách TP. Hồ Chí Minh\`: em trả lời ngay. Các tab **Tính nhanh**, **Giá trị SP** (so sánh TCO) và **Sale talk** dùng được cả khi không có AI.\n\n Em đọc trực tiếp dữ liệu 34 tỉnh, 11 khu vực, 50 đại lý, 25 trạm dịch vụ và số bán lẻ lũy kế T1–T11/2026 của từng đại lý (hóa đơn; tháng 11 đủ tháng).\n\n- **Báo cáo tức thì:** bấm là có ngay báo cáo đầy đủ số liệu (toàn quốc, khu vực, từng tỉnh, 34 mặt trận, khoảng trống độ phủ).\n- **Ben phân tích:** chọn mẫu hoặc gõ câu hỏi; chế độ *Nhanh* trả lời trong vài giây, *Chuyên sâu* kỹ hơn.\n- Em có thể **mở tỉnh, đổi khu vực, đổi chỉ số, dựng cột 3D** trên bản đồ khi trả lời. Mỗi báo cáo có nút **Tải** và **Sao chép**.`));
   if(aiDisabled) aiState.textContent = "Báo cáo tức thì và Ben (tra bằng kỹ năng có sẵn) chạy ở mọi nơi, kể cả offline; phân tích sâu bằng AI chỉ khi mở trang trong Claude.";
 }
 function addMsg(role, html){ if(role === "u"){ const bc = document.getElementById("bChat"); if(bc) bc.classList.add("chatting"); } const d = document.createElement("div"); d.className = "msg " + role; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
@@ -1880,7 +1890,7 @@ function dataSnapshot(){
   const body = rows.map(r => [r.name, r.zone, r.pop, r.communes, r.urban, r.grdp, r.gpc2025 || Math.round(r._gpc), r.growth ?? "", r.econ.join("/"), r.elev, r._uio, r._market, r._turn.toFixed(1),
     r._regReal?"thực":"ước", r._tier, r._c4, r._c3, r._perCenter==null?"":Math.round(r._perCenter), r.sales||0, r.target||0, POST[r._post].label, r._attr, r._str, r._tgt26,
     r._comp.map(([l,v])=>l+" "+v+"%").join(", ") || "chưa có", r.mix.join("/"), r.season.join(""), r.seasonNotes.join("; ")].join("|")).join("\n");
-  return `${head}\n${body}\n\nĐK mới xe tải toàn quốc 2026 quy năm: ${tam} xe (10T/2026 98.955 xe; ĐK thực T10/2026 theo tỉnh: file DKM). UIO xe thương mại toàn quốc (Cục Đăng kiểm 8/2026: xe tải + khách + chuyên dùng): ${uioNat} xe.\n\nNGUỒN MỚI NHẤT (cập nhật ${fmtTime(SRC.updated)}):\n${SRC.sources.map(x => `${x.org} (${x.period}): ` + x.items.map(i => i[0] + ": " + i[1]).join("; ")).join("\n")} Số "ước" là phân bổ theo mô hình, chưa phải số đăng ký thực tế của tỉnh.\n\nMẠNG LƯỚI ĐÔ THÀNH (${NET.sourceDealers}; ${NET.sourceStations}). Tổng: bán lẻ lũy kế T9 ${NET.totals.leT9}, bán sỉ lũy kế T9 ${NET.totals.siT9}, KH lũy kế T9 ${NET.totals.khT9}; tháng 10 TH ${NET.totals.thT10}/KH ${NET.totals.khT10} (IZ ${NET.totals.izT10}/${NET.totals.izKhT10}, MISSU ${NET.totals.msT10}/${NET.totals.msKhT10}); KH năm ${NET.totals.khYear}. VAMA ${NET.vama.period}: DOTHANH ${NET.vama.dothanh} xe.\nĐại lý|Cấp|Miền|Tỉnh|Bán lẻ lũy kế T10|KH lũy kế T10|TH/KH T10|Bán sỉ lũy kế T9|Tồn T9|Xếp hạng\n${CENTERS.map(c => `${c.id}. ${c.name}|${c.type}|${c.region||""}|${c.province}|${c.leCum??""}|${c.khCum??""}|${c.thT10!=null?c.thT10+"/"+c.khT10:""}|${c.siT9??""}|${c.tonT9??""}|${c.grade?c.grade+" "+c.score:""}`).join("\n")}`;
+  return `${head}\n${body}\n\nĐK mới xe tải toàn quốc 2026 quy năm: ${tam} xe (10T/2026 98.955 xe; ĐK thực T10/2026 theo tỉnh: file DKM). UIO xe thương mại toàn quốc (Cục Đăng kiểm 8/2026: xe tải + khách + chuyên dùng): ${uioNat} xe.\n\nNGUỒN MỚI NHẤT (cập nhật ${fmtTime(SRC.updated)}):\n${SRC.sources.map(x => `${x.org} (${x.period}): ` + x.items.map(i => i[0] + ": " + i[1]).join("; ")).join("\n")} Số "ước" là phân bổ theo mô hình, chưa phải số đăng ký thực tế của tỉnh.\n\nMẠNG LƯỚI ĐÔ THÀNH (${NET.sourceDealers}; ${NET.sourceStations}). Tổng mới nhất (chuẩn hóa đơn): bán lẻ lũy kế T1–T11 ${LE11_TOTAL} xe (T1–T10 ${LE10_TOTAL}, tháng 11 ${LE11_TOTAL - LE10_TOTAL} xe hóa đơn đủ tháng; KH T11 toàn quốc ${((SALESJ.nat || {}).kh || [])[10] ?? "—"}). Cũ: bán lẻ lũy kế T9 ${NET.totals.leT9}, bán sỉ lũy kế T9 ${NET.totals.siT9}, KH lũy kế T9 ${NET.totals.khT9}; tháng 10 TH ${NET.totals.thT10}/KH ${NET.totals.khT10} (IZ ${NET.totals.izT10}/${NET.totals.izKhT10}, MISSU ${NET.totals.msT10}/${NET.totals.msKhT10}); KH năm ${NET.totals.khYear}. VAMA ${NET.vama.period}: DOTHANH ${NET.vama.dothanh} xe.\nĐại lý|Cấp|Miền|Tỉnh|Bán lẻ lũy kế T10|KH lũy kế T10|TH/KH T10|Bán sỉ lũy kế T9|Tồn T9|Xếp hạng\n${CENTERS.map(c => `${c.id}. ${c.name}|${c.type}|${c.region||""}|${c.province}|${c.leCum??""}|${c.khCum??""}|${c.thT10!=null?c.thT10+"/"+c.khT10:""}|${c.siT9??""}|${c.tonT9??""}|${c.grade?c.grade+" "+c.score:""}`).join("\n")}`;
 }
 function rules(){
   return `Bạn là Ben, trợ lý báo cáo và phân tích kinh doanh cho Đô Thành Auto và mạng lưới đại lý, trạm dịch vụ xe thương mại (xe tải, đầu kéo, xe khách) tại Việt Nam. Người dùng là ban lãnh đạo, giám đốc vùng.
@@ -2329,7 +2339,7 @@ const COLORS = [["Trắng","#f4f7fb"],["Xanh dương","#3d7dd8"],["Bạc / xám"
 const REGION_OF = z => ["Khu vực TP. Hồ Chí Minh","Vùng 8"].includes(z) ? "south" : z === "Vùng 9" ? "mekong" : z === "Vùng 7" ? "highland" : ["Vùng 5","Vùng 6"].includes(z) ? "central" : "north";
 const COLOR_BASE = {north:[46,18,10,10,10,3,3], central:[50,20,10,7,8,3,2], highland:[48,22,9,8,8,3,2], south:[54,20,10,5,6,3,2], mekong:[52,24,8,6,5,3,2]};
 const BRANDS = [
-  {k:"dothanh", name:"Đô Thành Auto (ta)", origin:"Việt Nam", seg:"Tải nhẹ → nặng, ben, đầu kéo", models:"MISSU (V56, V65, T26, T33L) · IZ Series (IZ45S → IZ71SL Plus) · JP Series (JP120SL, JP120EXL) · Daewoo Trucks (HC6, HC8, Novus, ben, đầu kéo)", pos:"Giá lẻ công bố T11/2026: MISSU 237–362 tr, IZ 353–563 tr, JP120 590–769 tr; ưu đãi T11 tới 55 tr/xe; 50 đại lý (23 cấp 1) + 25 trạm dịch vụ; bán lẻ lũy kế T1–T10/2026: 2.270 xe", fact:"Nhóm Đô Thành 2.103 xe, trong đó JMC 1.802 xe (10 tháng 2026, VAMA, báo Xây dựng)"},
+  {k:"dothanh", name:"Đô Thành Auto (ta)", origin:"Việt Nam", seg:"Tải nhẹ → nặng, ben, đầu kéo", models:"MISSU (V56, V65, T26, T33L) · IZ Series (IZ45S → IZ71SL Plus) · JP Series (JP120SL, JP120EXL) · Daewoo Trucks (HC6, HC8, Novus, ben, đầu kéo)", pos:"Giá lẻ công bố T11/2026: MISSU 237–362 tr, IZ 353–563 tr, JP120 590–769 tr; ưu đãi T11 tới 55 tr/xe; 50 đại lý (23 cấp 1) + 25 trạm dịch vụ; bán lẻ lũy kế T1–T11/2026: " + fmtInt(LE11_TOTAL) + " xe (hóa đơn; T1–T10 " + fmtInt(LE10_TOTAL) + ")", fact:"Nhóm Đô Thành 2.103 xe, trong đó JMC 1.802 xe (10 tháng 2026, VAMA, báo Xây dựng)"},
   {k:"thaco", name:"Thaco Truck (Kia, Frontier, Towner, Fuso, Ollin, Auman)", origin:"Việt Nam lắp ráp (Chu Lai)", seg:"Tải nhẹ → nặng, xe khách", models:"Kia K200/K250, Frontier TF220/TF230/TF420V–TF480V, Towner 990, Ollin, Auman, Fuso Canter", pos:"Phủ rộng nhất: hơn 450 showroom, xưởng THACO AUTO khắp 34 tỉnh; giá tham khảo van 285–343 tr, K200 339–390 tr", fact:"VAMA YTM T9/2026: 17.947 xe (gấp 9,2 lần DOTHANH); 19.747 xe 10 tháng (báo Xây dựng)"},
   {k:"hyundai", name:"Hyundai (Thành Công Thương mại)", origin:"Hàn Quốc / lắp ráp VN", seg:"Tải nhẹ → nặng, xe khách", models:"Porter H150, New Mighty N250, Mighty EX8, HD240/HD320, County, Universe", pos:"Thương hiệu mạnh, giá trung – cao", fact:"Ví dụ địa phương: 17,65% thị phần Thanh Hóa (7 tháng 2025)"},
   {k:"isuzu", name:"Isuzu Việt Nam", origin:"Nhật Bản", seg:"Tải nhẹ – trung – nặng", models:"QKR, NMR, NPR, NQR, FRR, FVR, Giga", pos:"Bền, tiết kiệm nhiên liệu, giá cao", fact:"Hơn 11.000 xe tải năm 2025, thứ 2 khối VAMA"},
