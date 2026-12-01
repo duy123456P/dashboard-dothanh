@@ -605,6 +605,24 @@
      "si": 39.0,
      "siSrc": "kho NM",
      "siCum": 540.0
+    },
+    "2026-11": {
+     "le": 32,
+     "izLe": 26,
+     "msLe": 6,
+     "jpLe": 1,
+     "models": {
+      "IZ50M-PLUS": 1,
+      "T26": 1,
+      "IZ50M": 4,
+      "IZ65M-PLUS": 4,
+      "IZ71SL-PLUS": 5,
+      "T33L": 4,
+      "IZ50S": 11,
+      "JP120EXL": 1,
+      "V65": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -731,6 +749,24 @@
      "si": 25.0,
      "siSrc": "kho NM",
      "siCum": 197.0
+    },
+    "2026-11": {
+     "le": 17,
+     "izLe": 12,
+     "msLe": 5,
+     "jpLe": 1,
+     "models": {
+      "IZ50S": 4,
+      "IZ65M-PLUS": 4,
+      "IZ50M-PLUS": 1,
+      "T33L": 3,
+      "IZ71SL-PLUS": 1,
+      "IZ50M": 1,
+      "V65": 1,
+      "JP120SL": 1,
+      "T26": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -857,6 +893,18 @@
      "si": 3.0,
      "siSrc": "kho NM",
      "siCum": 59.0
+    },
+    "2026-11": {
+     "le": 4,
+     "izLe": 4,
+     "msLe": 0,
+     "jpLe": 0,
+     "models": {
+      "IZ65M-PLUS": 1,
+      "IZ71SL-PLUS": 1,
+      "IZ50S": 2
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -1109,6 +1157,21 @@
      "si": 8.0,
      "siSrc": "kho NM",
      "siCum": 157.0
+    },
+    "2026-11": {
+     "le": 12,
+     "izLe": 11,
+     "msLe": 1,
+     "jpLe": 0,
+     "models": {
+      "IZ50S": 4,
+      "IZ71SL-PLUS": 3,
+      "IZ50M-PLUS": 1,
+      "IZ60SL-PLUS": 2,
+      "T33L": 1,
+      "IZ45S": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -1235,6 +1298,18 @@
      "si": 2.0,
      "siSrc": "kho NM",
      "siCum": 75.0
+    },
+    "2026-11": {
+     "le": 6,
+     "izLe": 5,
+     "msLe": 1,
+     "jpLe": 0,
+     "models": {
+      "T33L": 1,
+      "IZ50S": 2,
+      "IZ65M-PLUS": 3
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -1613,6 +1688,17 @@
      "si": 3.0,
      "siSrc": "kho NM",
      "siCum": 41.0
+    },
+    "2026-11": {
+     "le": 2,
+     "izLe": 2,
+     "msLe": 0,
+     "jpLe": 1,
+     "models": {
+      "IZ50S": 1,
+      "JP120SL": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -1865,6 +1951,19 @@
      "si": 7.0,
      "siSrc": "kho NM",
      "siCum": 142.0
+    },
+    "2026-11": {
+     "le": 7,
+     "izLe": 6,
+     "msLe": 1,
+     "jpLe": 0,
+     "models": {
+      "IZ45S": 1,
+      "IZ50M": 2,
+      "IZ50S": 3,
+      "T33L": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -1991,6 +2090,21 @@
      "si": 15.0,
      "siSrc": "kho NM",
      "siCum": 115.0
+    },
+    "2026-11": {
+     "le": 13,
+     "izLe": 12,
+     "msLe": 1,
+     "jpLe": 0,
+     "models": {
+      "IZ71SL-PLUS": 2,
+      "IZ50S": 6,
+      "IZ50M": 1,
+      "IZ45S": 2,
+      "IZ65M-PLUS": 1,
+      "T33L": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -2117,6 +2231,22 @@
      "si": 19.0,
      "siSrc": "kho NM",
      "siCum": 169.0
+    },
+    "2026-11": {
+     "le": 19,
+     "izLe": 4,
+     "msLe": 15,
+     "jpLe": 0,
+     "models": {
+      "IZ65M-PLUS": 1,
+      "V65": 10,
+      "V56": 4,
+      "IZ60SL-PLUS": 1,
+      "T33L": 1,
+      "IZ71SL-PLUS": 1,
+      "IZ50M-PLUS": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -2243,6 +2373,18 @@
      "si": 0.0,
      "siSrc": "kho NM",
      "siCum": 48.0
+    },
+    "2026-11": {
+     "le": 3,
+     "izLe": 3,
+     "msLe": 0,
+     "jpLe": 0,
+     "models": {
+      "IZ62M": 1,
+      "IZ45S": 1,
+      "IZ50M": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -2369,6 +2511,16 @@
      "si": 8.0,
      "siSrc": "kho NM",
      "siCum": 44.0
+    },
+    "2026-11": {
+     "le": 1,
+     "izLe": 1,
+     "msLe": 0,
+     "jpLe": 0,
+     "models": {
+      "IZ50M-PLUS": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -2495,6 +2647,17 @@
      "si": 0.0,
      "siSrc": "kho NM",
      "siCum": 15.0
+    },
+    "2026-11": {
+     "le": 3,
+     "izLe": 0,
+     "msLe": 3,
+     "jpLe": 0,
+     "models": {
+      "T33L": 2,
+      "V65": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -2621,6 +2784,18 @@
      "si": 2.0,
      "siSrc": "kho NM",
      "siCum": 78.0
+    },
+    "2026-11": {
+     "le": 4,
+     "izLe": 3,
+     "msLe": 1,
+     "jpLe": 0,
+     "models": {
+      "IZ50S": 2,
+      "IZ62M": 1,
+      "T33L": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -2747,6 +2922,18 @@
      "si": 2.0,
      "siSrc": "kho NM",
      "siCum": 40.0
+    },
+    "2026-11": {
+     "le": 5,
+     "izLe": 5,
+     "msLe": 0,
+     "jpLe": 0,
+     "models": {
+      "IZ65M-PLUS": 1,
+      "IZ50S": 1,
+      "IZ71SL-PLUS": 3
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -2873,6 +3060,19 @@
      "si": 5.0,
      "siSrc": "kho NM",
      "siCum": 121.0
+    },
+    "2026-11": {
+     "le": 10,
+     "izLe": 10,
+     "msLe": 0,
+     "jpLe": 0,
+     "models": {
+      "IZ65M-PLUS": 6,
+      "IZ50S": 2,
+      "IZ71SL-PLUS": 1,
+      "IZ50M": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -2999,6 +3199,20 @@
      "si": 6.0,
      "siSrc": "kho NM",
      "siCum": 92.0
+    },
+    "2026-11": {
+     "le": 9,
+     "izLe": 7,
+     "msLe": 2,
+     "jpLe": 1,
+     "models": {
+      "T33L": 2,
+      "IZ65M-PLUS": 1,
+      "IZ50S": 4,
+      "IZ50M": 1,
+      "JP120SL": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -3125,6 +3339,23 @@
      "si": 48.0,
      "siSrc": "kho NM",
      "siCum": 435.0
+    },
+    "2026-11": {
+     "le": 45,
+     "izLe": 22,
+     "msLe": 23,
+     "jpLe": 2,
+     "models": {
+      "IZ50S": 7,
+      "T26": 14,
+      "IZ65M-PLUS": 8,
+      "T33L": 9,
+      "IZ71SL-PLUS": 2,
+      "IZ50M": 3,
+      "JP120EXL": 1,
+      "JP120SL": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -3251,6 +3482,17 @@
      "si": 4.0,
      "siSrc": "kho NM",
      "siCum": 28.0
+    },
+    "2026-11": {
+     "le": 3,
+     "izLe": 3,
+     "msLe": 0,
+     "jpLe": 0,
+     "models": {
+      "IZ65M-PLUS": 2,
+      "IZ50S": 1
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -3377,6 +3619,18 @@
      "si": 2.0,
      "siSrc": "kho NM",
      "siCum": 65.0
+    },
+    "2026-11": {
+     "le": 6,
+     "izLe": 6,
+     "msLe": 0,
+     "jpLe": 0,
+     "models": {
+      "IZ50M": 1,
+      "IZ65M-PLUS": 2,
+      "IZ50S": 3
+     },
+     "src": "hóa đơn bán lẻ T11 (đủ tháng)"
     }
    }
   },
@@ -16118,8 +16372,7 @@
    "STT 130 ĐT Hậu Giang ngày 21/11: ghi IZ65M-PLUS nhưng tiền tố số khung khác các xe IZ65M-PLUS còn lại (giống IZ50S): kiểm tra lại model trên hóa đơn.",
    "STT 131 ĐT Hậu Giang ngày 21/11: ghi IZ50S nhưng tiền tố số khung khác các xe IZ50S còn lại (giống IZ65M-PLUS): kiểm tra lại model trên hóa đơn.",
    "STT 192 Trường Vũ ngày 30/11: ghi JP120SL nhưng tiền tố số khung khác các xe JP120SL còn lại: kiểm tra lại model trên hóa đơn.",
-   "STT 40 Quang Dương: đời xe ghi 2026 nhưng ký tự năm trong số khung là 2025.",
-   "So với số tạm tính đến 21/11 (125 xe): đến 21/11 danh sách mới có 131 xe; khác theo đại lý: ĐT Đà Nẵng 0→6, Ô Tô Tây Nguyên 0→1 (hóa đơn bổ sung hoặc điều chỉnh sau ngày chốt)."
+   "STT 40 Quang Dương: đời xe ghi 2026 nhưng ký tự năm trong số khung là 2025."
   ],
   "prevPartial": {
    "asOf": "2026-11-21",

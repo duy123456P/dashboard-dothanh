@@ -55,6 +55,14 @@ S["t11"] = {"asOf": max(r["date"] for r in rows).isoformat(), "full": True, "sou
     "total": tot, "byGroup": dict(byG.most_common()), "byModel": dict(byM.most_common()),
     "byDealer": {k: {"n": v["n"], "region": v["region"], "models": dict(v["models"].most_common()), "weeks": dict(v["weeks"])} for k, v in sorted(byD.items(), key=lambda kv: -kv[1]["n"])},
     "byWeek": {w: byW.get(w, 0) for w in ["01–07/11", "08–14/11", "15–21/11", "22–30/11"]}, "checks": checks, "prevPartial": {"asOf": old.get("asOf"), "total": old.get("total")} if old.get("asOf") != "2026-11-30" else old.get("prevPartial")}
+# tháng 11 vào số liệu từng đại lý theo tháng (chỉ bán lẻ theo hóa đơn; KH, bán sỉ, tồn T11 chưa có nên không ghi)
+for d in S["dealers"]:
+    x = byD.get(d["name"])
+    if x is None: d["m"].pop("2026-11", None); continue
+    mo = dict(x["models"]); g = collections.Counter("JP" if k.startswith("JP") else ("MISSU" if k in set(S.get("missu", [])) else "IZ") for k in mo for _ in range(mo[k]))
+    d["m"]["2026-11"] = {"le": x["n"], "izLe": g.get("IZ", 0) + g.get("JP", 0), "msLe": g.get("MISSU", 0), "jpLe": g.get("JP", 0), "models": mo, "src": "hóa đơn bán lẻ T11 (đủ tháng)"}
+missD = [k for k in byD if k not in {d["name"] for d in S["dealers"]}]
+if missD: checks.append("Đại lý có bán T11 nhưng chưa có trong bảng doanh số theo tháng: " + ", ".join(missD) + ".")
 _ind = 1 if open("sales.json", encoding="utf8").read(3).startswith("{\n") else None   # giữ định dạng tệp gốc
 json.dump(S, open("sales.json", "w"), ensure_ascii=False, indent=_ind, separators=None if _ind else (",", ":"))
 N = json.load(open("network.json")); seen = set(); cum = {"t10": 0, "t11": 0}
