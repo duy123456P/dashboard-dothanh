@@ -20,3 +20,5 @@ Kịch bản tự tìm `../index.html` theo thư mục tests. Chạy tất cả 
 | run_all.js | Chạy các kịch bản trên song song, ghi báo cáo ĐẠT/LỖI |
 | update.js | Trung tâm cập nhật: kiểm tra link Google Maps trong máy (không lỗi), báo offline khi mất mạng, kênh tìm tin mới, công cụ Ben kiem_tra_cap_nhat |
 | mktlinks.js | Link địa chỉ khách hàng chiến dịch MKT: Bản đồ, Chỉ đường, Tìm tên; lọc vị trí cần kiểm tra; tải CSV đi thị trường |
+| storage.js | Bản lưu kiểu cũ trên máy bị bỏ (không che số liệu mới); ô sửa tay giữ khi số gốc chưa đổi |
+| recon.js | Đối soát doanh số: tab tháng, dòng xe, chênh lệch; lọc đại lý; CSV; công cụ Ben doi_soat_doanh_so |

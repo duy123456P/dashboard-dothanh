@@ -169,7 +169,8 @@
   ],
   "regT10addr": 1037,
   "regT10dtAddr": 24,
-  "uioW": 0.144419
+  "uioW": 0.144419,
+  "leT11": 32
  },
  {
   "name": "Huế",
@@ -330,7 +331,8 @@
   "cv6m26": 551,
   "regT10addr": 42,
   "regT10dtAddr": 2,
-  "uioW": 0.007782
+  "uioW": 0.007782,
+  "leT11": 0
  },
  {
   "name": "Lai Châu",
@@ -489,7 +491,8 @@
   "cv6m26": 164,
   "regT10addr": 17,
   "regT10dtAddr": 1,
-  "uioW": 0.002142
+  "uioW": 0.002142,
+  "leT11": 0
  },
  {
   "name": "Điện Biên",
@@ -648,7 +651,8 @@
   "cv6m26": 180,
   "regT10addr": 24,
   "regT10dtAddr": 0,
-  "uioW": 0.002822
+  "uioW": 0.002822,
+  "leT11": 0
  },
  {
   "name": "Sơn La",
@@ -804,7 +808,8 @@
   "cv6m26": 575,
   "regT10addr": 55,
   "regT10dtAddr": 2,
-  "uioW": 0.008076
+  "uioW": 0.008076,
+  "leT11": 0
  },
  {
   "name": "Lạng Sơn",
@@ -965,7 +970,8 @@
   "cv6m26": 691,
   "regT10addr": 40,
   "regT10dtAddr": 0,
-  "uioW": 0.010407
+  "uioW": 0.010407,
+  "leT11": 0
  },
  {
   "name": "Quảng Ninh",
@@ -1123,7 +1129,8 @@
   "cv6m26": 1042,
   "regT10addr": 64,
   "regT10dtAddr": 1,
-  "uioW": 0.014233
+  "uioW": 0.014233,
+  "leT11": 0
  },
  {
   "name": "Thanh Hóa",
@@ -1292,7 +1299,8 @@
   "cv6m26": 1812,
   "regT10addr": 137,
   "regT10dtAddr": 2,
-  "uioW": 0.025123
+  "uioW": 0.025123,
+  "leT11": 4
  },
  {
   "name": "Nghệ An",
@@ -1457,7 +1465,8 @@
   "cv6m26": 1870,
   "regT10addr": 136,
   "regT10dtAddr": 3,
-  "uioW": 0.025665
+  "uioW": 0.025665,
+  "leT11": 0
  },
  {
   "name": "Hà Tĩnh",
@@ -1611,7 +1620,8 @@
   "cv6m26": 763,
   "regT10addr": 49,
   "regT10dtAddr": 2,
-  "uioW": 0.009325
+  "uioW": 0.009325,
+  "leT11": 0
  },
  {
   "name": "Cao Bằng",
@@ -1770,7 +1780,8 @@
   "cv6m26": 175,
   "regT10addr": 15,
   "regT10dtAddr": 0,
-  "uioW": 0.002511
+  "uioW": 0.002511,
+  "leT11": 0
  },
  {
   "name": "Tuyên Quang",
@@ -1938,7 +1949,8 @@
   "cv6m26": 620,
   "regT10addr": 54,
   "regT10dtAddr": 3,
-  "uioW": 0.009288
+  "uioW": 0.009288,
+  "leT11": 0
  },
  {
   "name": "Lào Cai",
@@ -2108,7 +2120,8 @@
   "cv6m26": 595,
   "regT10addr": 51,
   "regT10dtAddr": 3,
-  "uioW": 0.009958
+  "uioW": 0.009958,
+  "leT11": 0
  },
  {
   "name": "Thái Nguyên",
@@ -2269,7 +2282,8 @@
   "cv6m26": 1142,
   "regT10addr": 77,
   "regT10dtAddr": 2,
-  "uioW": 0.015218
+  "uioW": 0.015218,
+  "leT11": 0
  },
  {
   "name": "Phú Thọ",
@@ -2444,7 +2458,8 @@
   "cv6m26": 2305,
   "regT10addr": 181,
   "regT10dtAddr": 10,
-  "uioW": 0.031478
+  "uioW": 0.031478,
+  "leT11": 0
  },
  {
   "name": "Bắc Ninh",
@@ -2609,7 +2624,8 @@
   "cv6m26": 3021,
   "regT10addr": 183,
   "regT10dtAddr": 7,
-  "uioW": 0.040541
+  "uioW": 0.040541,
+  "leT11": 0
  },
  {
   "name": "Hưng Yên",
@@ -2774,7 +2790,8 @@
   "cv6m26": 2084,
   "regT10addr": 170,
   "regT10dtAddr": 7,
-  "uioW": 0.028715
+  "uioW": 0.028715,
+  "leT11": 0
  },
  {
   "name": "Hải Phòng",
@@ -2963,7 +2980,8 @@
   ],
   "regT10addr": 213,
   "regT10dtAddr": 9,
-  "uioW": 0.048757
+  "uioW": 0.048757,
+  "leT11": 17
  },
  {
   "name": "Ninh Bình",
@@ -3133,7 +3151,8 @@
   "cv6m26": 2424,
   "regT10addr": 139,
   "regT10dtAddr": 3,
-  "uioW": 0.031384
+  "uioW": 0.031384,
+  "leT11": 0
  },
  {
   "name": "Quảng Trị",
@@ -3299,7 +3318,8 @@
   "cv6m26": 1086,
   "regT10addr": 82,
   "regT10dtAddr": 2,
-  "uioW": 0.014344
+  "uioW": 0.014344,
+  "leT11": 0
  },
  {
   "name": "Đà Nẵng",
@@ -3551,7 +3571,8 @@
   "cv6m26": 1821,
   "regT10addr": 112,
   "regT10dtAddr": 6,
-  "uioW": 0.024856
+  "uioW": 0.024856,
+  "leT11": 12
  },
  {
   "name": "Quảng Ngãi",
@@ -3730,7 +3751,8 @@
   "cv6m26": 673,
   "regT10addr": 50,
   "regT10dtAddr": 2,
-  "uioW": 0.010899
+  "uioW": 0.010899,
+  "leT11": 0
  },
  {
   "name": "Gia Lai",
@@ -3914,7 +3936,8 @@
   "cv6m26": 1418,
   "regT10addr": 124,
   "regT10dtAddr": 4,
-  "uioW": 0.024717
+  "uioW": 0.024717,
+  "leT11": 0
  },
  {
   "name": "Khánh Hòa",
@@ -4082,7 +4105,8 @@
   "cv6m26": 917,
   "regT10addr": 82,
   "regT10dtAddr": 2,
-  "uioW": 0.015097
+  "uioW": 0.015097,
+  "leT11": 0
  },
  {
   "name": "Lâm Đồng",
@@ -4265,7 +4289,8 @@
   "cv6m26": 1868,
   "regT10addr": 201,
   "regT10dtAddr": 8,
-  "uioW": 0.02957
+  "uioW": 0.02957,
+  "leT11": 4
  },
  {
   "name": "Đắk Lắk",
@@ -4449,7 +4474,8 @@
   "cv6m26": 1312,
   "regT10addr": 111,
   "regT10dtAddr": 4,
-  "uioW": 0.023603
+  "uioW": 0.023603,
+  "leT11": 8
  },
  {
   "name": "TP. Hồ Chí Minh",
@@ -4660,7 +4686,8 @@
   "regT10addr": 1065,
   "regT10dtAddr": 27,
   "regT10dtHeavy": 2,
-  "uioW": 0.211247
+  "uioW": 0.211247,
+  "leT11": 39
  },
  {
   "name": "Đồng Nai",
@@ -4828,7 +4855,8 @@
   "cv6m26": 2725,
   "regT10addr": 207,
   "regT10dtAddr": 4,
-  "uioW": 0.050842
+  "uioW": 0.050842,
+  "leT11": 3
  },
  {
   "name": "Tây Ninh",
@@ -4998,7 +5026,8 @@
   "cv6m26": 1371,
   "regT10addr": 135,
   "regT10dtAddr": 8,
-  "uioW": 0.023091
+  "uioW": 0.023091,
+  "leT11": 4
  },
  {
   "name": "Cần Thơ",
@@ -5191,7 +5220,8 @@
   "cv6m26": 1746,
   "regT10addr": 199,
   "regT10dtAddr": 20,
-  "uioW": 0.025627
+  "uioW": 0.025627,
+  "leT11": 55
  },
  {
   "name": "Vĩnh Long",
@@ -5380,7 +5410,8 @@
   "cv6m26": 1321,
   "regT10addr": 156,
   "regT10dtAddr": 15,
-  "uioW": 0.020042
+  "uioW": 0.020042,
+  "leT11": 0
  },
  {
   "name": "Đồng Tháp",
@@ -5562,7 +5593,8 @@
   "cv6m26": 1540,
   "regT10addr": 159,
   "regT10dtAddr": 15,
-  "uioW": 0.023499
+  "uioW": 0.023499,
+  "leT11": 14
  },
  {
   "name": "Cà Mau",
@@ -5723,7 +5755,8 @@
   "cv6m26": 864,
   "regT10addr": 105,
   "regT10dtAddr": 10,
-  "uioW": 0.011445
+  "uioW": 0.011445,
+  "leT11": 0
  },
  {
   "name": "An Giang",
@@ -5893,6 +5926,7 @@
   "cv6m26": 1658,
   "regT10addr": 175,
   "regT10dtAddr": 16,
-  "uioW": 0.023275
+  "uioW": 0.023275,
+  "leT11": 9
  }
 ]

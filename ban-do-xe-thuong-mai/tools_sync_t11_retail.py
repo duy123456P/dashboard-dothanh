@@ -75,6 +75,15 @@ for d in N["dealers"]:
     cum["t10"] += d["leCumT10"]; cum["t11"] += d["leT11"]
 _ind = 1 if open("network.json", encoding="utf8").read(3).startswith("{\n") else None
 json.dump(N, open("network.json", "w"), ensure_ascii=False, indent=_ind, separators=None if _ind else (",", ":"))
+# T11 theo tỉnh (tỉnh của đại lý xuất hóa đơn) → provinces.json "leT11", để ô tổng và lọc theo vùng cộng đúng
+byP = collections.Counter()
+for d in N["dealers"]:
+    if d.get("leT11"): byP[d["province"]] += d["leT11"]
+P = json.load(open("provinces.json"))
+for r in P: r["leT11"] = byP.get(r["name"], 0)
+_ind = 1 if open("provinces.json", encoding="utf8").read(3).startswith("[\n") else None
+json.dump(P, open("provinces.json", "w"), ensure_ascii=False, indent=_ind, separators=None if _ind else (",", ":"))
+print("T11 theo tỉnh:", sum(byP.values()), dict(byP.most_common(6)))
 miss = [k for k in byD if k not in seen]
 print(f"T11: {tot} xe; nhóm {dict(byG)}; tuần {dict(byW)}"); print("lũy kế T1–T10", cum["t10"], "+ T11", cum["t11"], "= T1–T11", cum["t10"] + cum["t11"])
 print("đại lý trong danh sách nhưng không có trên bản đồ:", miss or "không"); print("\n".join("  - " + c for c in checks))

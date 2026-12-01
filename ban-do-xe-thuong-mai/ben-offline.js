@@ -21,6 +21,7 @@ const I = [
   ["list_tasks", /danh sach (viec|dau viec)|dau viec|cong viec cua|viec cua/, 4],
   ["ra_soat_lead_tuan", /\blead\b|ra soat tuan|khach tiem nang .*(diem|cham)|cham diem lead/, 6],
   ["nang_luc_canh_tranh", /nang luc canh tranh|tru cot|tran dung|4 tru cot/, 6],
+  ["doi_soat_doanh_so", /doi soat|lech so lieu|chenh lech (doanh so|ban le)|khop so lieu/, 7],
   ["kiem_tra_cap_nhat", /kiem tra (link|duong dan)|link (google )?map|google map|cap nhat (tu mang|tin|thong tin|doi thu|thi truong)|tin moi (nhat )?(ve )?doi thu|chuong trinh ban hang (moi|thang nay)/, 7],
   ["tim_nguon_ai", /deep research|tim nguon|dan chung|chatgpt|grok|perplexity|tim kiem bang ai/, 6],
   ["chien_truong", /chien truong|mat tran .*(dai ly|\w+)|chien luoc mat tran|doi thu quanh/, 6],

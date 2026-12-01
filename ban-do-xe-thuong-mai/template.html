@@ -522,6 +522,7 @@ td.name{cursor:pointer;font-weight:600;color:#fff}
 <script>/*__THREE__*/</script>
 <script id="geo-data" type="application/json">/*__GEO__*/</script>
 <script id="nb-data" type="application/json">/*__NEIGH__*/</script>
+<script id="recon-data" type="application/json">/*__RECON__*/</script>
 <script id="prov-data" type="application/json">/*__DATA__*/</script>
 <script id="center-data" type="application/json">/*__NETWORK__*/</script>
 <script id="compnet-data" type="application/json">/*__COMPNET__*/</script>
@@ -622,8 +623,21 @@ function clone(x){ return JSON.parse(JSON.stringify(x)); }
 function norm(s){ return String(s).normalize("NFC").toLowerCase().replace(/^(tp\.?|thành phố|tỉnh)\s*/,"").replace(/[\s.]/g,""); }
 function findRow(name){ const n = norm(name||""); return rows.find(r => norm(r.name) === n) || rows.find(r => r.merged.some(m => norm(m) === n)); }
 function strip(r){ return Object.fromEntries(Object.entries(r).filter(([k]) => !k.startsWith("_"))); }
-function load(){ try{ const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); if(s && Array.isArray(s.rows)){ mergeRows(s.rows); if(s.tam) tam = +s.tam; if(s.uioNat) uioNat = +s.uioNat; } }catch(e){} }
-function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify({rows: rows.map(strip), tam, uioNat})); }catch(e){} if(window.__CV && window.__CV.onSave) window.__CV.onSave(); }
+// Lưu trên máy CHỈ những ô anh sửa tay, kèm giá trị gốc lúc sửa (v2). Khi dữ liệu chính thức trong file đổi (cập nhật số liệu mới),
+// ô đó dùng số mới, không bị số cũ trên máy che. Bản lưu kiểu cũ (v1: chép toàn bộ bảng) bị bỏ vì chứa số cũ (ví dụ bán lẻ 2.191 thay vì 2.252).
+const TAM0 = tam, UIO0 = uioNat, J_ = v => JSON.stringify(v ?? null);
+let staleNote = "";
+function load(){ try{ const s = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); if(!s) return;
+  if(s.v === 2){ let used = 0, stale = 0;
+    Object.entries(s.edits || {}).forEach(([name, kv]) => { const r = findRow(name), b = BASE.find(x => x.name === name); if(!r || !b) return;
+      Object.entries(kv).forEach(([k, [val, was]]) => { if(J_(b[k]) === J_(was)){ r[k] = val; used++; } else stale++; }); });
+    if(s.tam && s.tamWas === TAM0) tam = +s.tam; if(s.uioNat && s.uioWas === UIO0) uioNat = +s.uioNat;
+    if(stale) staleNote = `${stale} ô anh sửa tay trước đây đã có số liệu chính thức mới hơn: bản đồ dùng số mới.`; }
+  else if(Array.isArray(s.rows)){ staleNote = "Đã bỏ bản lưu cũ trên máy (chép cả bảng, gồm số liệu cũ) để dùng số liệu mới nhất."; localStorage.removeItem(STORE_KEY); }
+  }catch(e){} }
+function save(){ try{ const edits = {};
+  rows.forEach(r => { const b = BASE.find(x => x.name === r.name); if(!b) return; Object.keys(r).forEach(k => { if(k.startsWith("_") || k === "name") return; if(J_(r[k]) !== J_(b[k])) (edits[r.name] = edits[r.name] || {})[k] = [r[k], b[k] ?? null]; }); });
+  localStorage.setItem(STORE_KEY, JSON.stringify({v: 2, edits, tam, tamWas: TAM0, uioNat, uioWas: UIO0})); }catch(e){} if(window.__CV && window.__CV.onSave) window.__CV.onSave(); }
 function mergeRows(incoming){
   let n = 0;
   incoming.forEach(src => {
@@ -776,7 +790,7 @@ function renderKpis(){
     [fmtInt(!zone && !rows.some(r=>r._regReal) ? tam : market), zone ? "ĐK mới xe tải 2026 (quy năm)" : "ĐK mới xe tải 2026 (quy năm)", `<b>Đăng ký mới xe tải 2026, quy năm</b><br>${zone ? "Phân bổ theo đăng ký thực tháng 10/2026 (file DKM) của các tỉnh trong vùng." : "10 tháng 2026: 98.955 xe (+24% cùng kỳ), báo cáo IZ 8 phân khúc; quy năm theo tỷ lệ cả năm 2025 / 10 tháng 2025."}`],
     [fmtInt(!zone && !rows.some(r=>r._uioReal) ? uioNat : sum("_uio")), zone ? "UIO xe thương mại (ước)" : "UIO xe TM · Cục Đăng kiểm", `<b>UIO xe thương mại đang lưu hành</b><br>Tổng cả nước 1.951.883 xe (Cục Đăng kiểm, 8/2026).<br>Theo tỉnh: Hà Nội, TP.HCM, Hải Phòng neo theo tổng ô tô công bố; tỉnh khác phân bổ 85% theo đăng ký xe TM 2025 + 6T/2026, 15% theo xe tải hết niên hạn 2025 (Cục Đăng kiểm).`],
     [`${cs.filter(c=>c.type==="C1").length} · ${cs.filter(c=>c.type==="C2").length}`, "Đại lý cấp 1 · cấp 2"],
-    [fmtInt(sales), `Bán lẻ lũy kế T10 · ${sum("target") ? fmtInt(sales/sum("target")*100)+"% KH" : "—"}`],
+    [fmtInt(sales + sum("leT11")), sum("leT11") ? `Bán lẻ lũy kế T1–T11 · T11 ${fmtInt(sum("leT11"))} xe · T1–T10 ${fmtInt(sales)} = ${sum("target") ? fmtInt(sales/sum("target")*100)+"% KH" : "—"}` : `Bán lẻ lũy kế T10 · ${sum("target") ? fmtInt(sales/sum("target")*100)+"% KH" : "—"}`, `<b>Bán lẻ lũy kế T1–T11/2026: ${fmtInt(sales + sum("leT11"))} xe</b><br>T1–T10: ${fmtInt(sales)} xe (báo cáo thưởng, hóa đơn bán lẻ), đạt ${sum("target") ? fmtInt(sales/sum("target")*100) + "%" : "—"} KH lũy kế T10 ${fmtInt(sum("target"))} xe.<br>T11: ${fmtInt(sum("leT11"))} xe (danh sách hóa đơn bán lẻ đủ tháng), chia theo tỉnh của đại lý xuất hóa đơn.<br>Chưa có KH T11 nên % tính trên T1–T10.`],
     zone ? [sum("regT10addr") ? fmt1(sum("regT10dtAddr")/sum("regT10addr")*100)+"%" : "—", "Thị phần Đô Thành T10/2026", `<b>Thị phần Đô Thành T10/2026 tại vùng</b><br>Đăng ký thực ${fmtInt(sum("regT10dtAddr"))}/${fmtInt(sum("regT10addr"))} xe trong 5 phân khúc Đô Thành có sản phẩm (Van, tải nhỏ I–II, tải nhẹ I–II), không gồm xe điện.`]
       : [fmt1(DT10.dac/DT10.mkt*100)+"% · hạng " + rk, "Thị phần Đô Thành 10T/2026", `<b>Thị phần Đô Thành 10T/2026: ${fmt1(DT10.dac/DT10.mkt*100)}%, hạng ${rk}</b><br>${fmtInt(DT10.dac)}/${fmtInt(DT10.mkt)} xe, báo cáo thị trường DAC; chỉ tính 5 phân khúc Đô Thành có sản phẩm (Van, tải nhỏ I–II, tải nhẹ I–II), không gồm xe điện.<br>Đăng ký thực T10/2026 (cùng phân khúc): <b>${fmt1(sum("regT10dtAddr")/sum("regT10addr")*100)}%</b> (${fmtInt(sum("regT10dtAddr"))}/${fmtInt(sum("regT10addr"))} xe).<br>Toàn bộ xe tải T10/2026: <b>${fmt1(dtAll/sum("regT10")*100)}%</b> (${fmtInt(dtAll)}/${fmtInt(sum("regT10"))} xe, gồm ${fmtInt(sum("regT10dtHeavy"))} đầu kéo Daewoo).<br><i>Thị phần phân khúc có sản phẩm phản ánh đúng sức cạnh tranh; toàn bộ xe tải gồm cả tải nặng, đầu kéo mà Đô Thành gần như chưa tham gia.</i>`]
   ];
@@ -2491,7 +2505,7 @@ window.__CV = {
   INFRA, km, provinceOfPoint, structOf, centersOf, get SITES(){ return SITES; }, get aiTools(){ return AI_TOOLS; }, renderDossier, get sample(){ return sample; }, get downloads(){ return downloads; }, localHooks: [], tools: [], ctx: null, onSave: null,
 };
 function init(){
-  load(); renderAll();
+  load(); renderAll(); if(staleNote) setTimeout(() => { try{ window.__CV && window.__CV.toast ? window.__CV.toast(staleNote) : console.info(staleNote); }catch(e){} }, 2500);
   initScene().then(() => { refreshMap(); }).catch(err => {
     document.getElementById("loadmsg").textContent = (typeof THREE === "undefined")
       ? "Không tải được thư viện 3D. Kiểm tra kết nối mạng rồi tải lại trang."
