@@ -14,7 +14,7 @@ const run = (name, cmd, args) => new Promise(res => { const t0 = Date.now(); let
 (async () => {
   const R = [];
   if (has('--build')) { try { R.push({name: 'build', ok: true, ms: 0, line: '', tail: execSync('python3 build.py', {cwd: ROOT}).toString().trim()}); } catch (e) { R.push({name: 'build', ok: false, line: String(e.stdout || e.message).slice(0, 300)}); } }
-  const q = [...SUITE]; const workers = Array.from({length: J}, async () => { while (q.length) { const n = q.shift(); R.push(await run(n, 'node', [path.join('tests', n + '.js')])); } }); await Promise.all(workers);
+  const q = [...SUITE]; const workers = Array.from({length: J}, async () => { while (q.length) { const n = q.shift(); R.push(await run(n, 'node', ['-r', './tests/_slow.js', path.join('tests', n + '.js')])); } }); await Promise.all(workers);
   if (has('--lock')) { if (!process.env.MAP_PASSWORD) R.push({name: 'lock', ok: false, line: 'thiếu MAP_PASSWORD'}); else { try { execSync('python3 tools_lock.py', {cwd: ROOT, env: process.env}); R.push(await run('offline', 'node', [path.join('tests', 'offline.js'), require('os').tmpdir(), path.resolve(ROOT, '..', 'ban-do', 'index.html')])); } catch (e) { R.push({name: 'lock', ok: false, line: String(e.message).slice(0, 200)}); } } }
   if (has('--perf')) R.push(await run('perf', 'node', [path.join('tests', 'perf.js')]));
   const kb = f => { try { return Math.round(fs.statSync(path.join(ROOT, f)).size / 1024) + ' KB'; } catch (e) { return '-'; } };
