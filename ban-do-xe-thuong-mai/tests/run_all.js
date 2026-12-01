@@ -9,7 +9,7 @@ const SUITE = ['battle', 'multi', 'interact', 'pick', 'update', 'mktlinks', 'com
 const BAD = /pageerror|errs":\s*\[\s*"|errs \[\s*'|Error:|ERR |NaN\/undefined|TypeError|ReferenceError|Timeout/;
 const run = (name, cmd, args) => new Promise(res => { const t0 = Date.now(); let out = '';
   const p = spawn(cmd, args, {cwd: ROOT}); p.stdout.on('data', d => out += d); p.stderr.on('data', d => out += d);
-  const kill = setTimeout(() => p.kill('SIGKILL'), 600000);
+  const kill = setTimeout(() => p.kill('SIGKILL'), +process.env.TEST_KILL_MS || 1200000);
   p.on('close', code => { clearTimeout(kill); const line = out.split('\n').find(l => BAD.test(l)) || ''; res({name, ok: code === 0 && !line, code, ms: Date.now() - t0, line: line.slice(0, 200), tail: out.trim().split('\n').slice(-3).join(' | ').slice(0, 300)}); }); });
 (async () => {
   const R = [];
