@@ -311,11 +311,11 @@ Khách tiềm năng có tọa độ (OSM), khách đã mua theo năm/tỉnh/huy�
 - Hook `CV`: `ctx`, `custFront`, `loyalty`
 
 ### 8.20 `plan27.js`: Tài sản tồn kho, công nợ và lộ trình 2027 (161 dòng)
-Vốn tại đại lý, tuổi tồn, công nợ trong hạn và quá hạn; lộ trình 5.000 xe, 7% thị phần theo ma trận Eisenhower; dealerPlan (23 đại lý, 13 điểm cấp 1 mới).
+Vốn tại đại lý, tuổi tồn, công nợ trong hạn và quá hạn; lộ trình 5.000 xe, 7% thị phần theo ma trận Eisenhower; dealerPlan (23 đại lý, 13 điểm cấp 1 mới); tab "Phủ 63 tỉnh cũ 2027" (cover63: mỗi tỉnh cũ ít nhất một đại lý, CSV, nút mở Chiến trường 2D).
 
 - Hàm chính: eisen, dealerTbl, debtTbl, modelTbl, marketBlk, bars, render, vsRender, jacBlk, scoreTbl, crmRender
-- Công cụ Ben: `tai_san_ton_kho`, `lo_trinh_2027`, `doi_thu_4_khia_canh`, `lich_cham_soc_khach`
-- Hook `CV`: `ctx`, `plan27`
+- Công cụ Ben: `tai_san_ton_kho`, `lo_trinh_2027`, `phu_63_tinh_cu`, `doi_thu_4_khia_canh`, `lich_cham_soc_khach`
+- Hook `CV`: `ctx`, `plan27`, `cover63`, `openCover63`
 
 ### 8.21 `cashflow.js`: Dashboard dòng tiền (187 dòng)
 cashDlg: 15 chỉ số CF-01..15, lịch thu – chi 13 tuần, trường tài chính nhập tay (CV.store), ngưỡng xanh/vàng/đỏ do Tài chính hiệu chỉnh.
@@ -342,7 +342,7 @@ ctrlDlg: quy tắc DC-01..DC-16, RR-01..RR-07 (ghi nhận doanh thu), nút đỏ
 - Giao diện: hộp thoại `ctrlDlg`, nút `btnCtrl`
 
 ### 8.24 `battle.js`: Chiến trường 2D (195 dòng)
-warDlg: bản đồ SVG 2D đối thủ, đại lý, trạm, điểm đề xuất cấp 1, khách tiềm năng, khách đã mua; nhãn đánh số nối đường; logo hãng; bấm điểm mở Google Maps; chiến lược từng mặt trận bằng quy tắc; truyền thông và nhận diện đối thủ; danh sách nguồn.
+warDlg: bản đồ SVG 2D đối thủ, đại lý, trạm, điểm đề xuất cấp 1, khách tiềm năng, khách đã mua; nhãn đánh số nối đường; logo hãng; bấm điểm mở Google Maps; chiến lược từng mặt trận bằng quy tắc; truyền thông và nhận diện đối thủ; danh sách nguồn. Lớp "Tỉnh cũ" (old63.json, nét đứt; đỏ nhạt = chưa có đại lý, vàng nhạt = có trong 13 điểm cấp 1 mới) và điểm đề xuất phủ tỉnh cũ 2027 (sao xanh ngọc).
 
 - Hàm chính: compPoints, ownPoints, stationPoints, newPoints, custPoints, buyerPoints, nearestOwn, inProv, mediaLinks, mediaPanel, srcList, draw, shortName, analyse, strategy, strat …
 - Công cụ Ben: `chien_truong`
@@ -445,6 +445,7 @@ Dữ liệu và tính toán (`load/save`, `mergeRows`, `compute`, `METRICS`), c�
 | `de_xuat_chien_dich` | Kỹ năng đề xuất chiến dịch giải quyết tồn kho và chăm sóc bán hàng cho từng đại lý Đô Thành: tồn, tuổi tồn, model tồn, số xe cần xả; khách mới từ chiến dịch MKT 2027 giao |
 | `tai_san_ton_kho` | Tài sản tồn kho DAC tại đại lý: giá trị, vốn DAC còn nằm tại đại lý (HĐMB trả 10%, MBTB 5%), lãi vốn, tháng bán, xe vượt chuẩn, tuổi tồn, công nợ trong hạn / quá hạn theo |
 | `lo_trinh_2027` | Lộ trình đạt 5.000 xe và thị phần 7% năm 2027: kịch bản thị trường, chỉ tiêu theo phân khúc, cầu nối nguồn tăng (đại lý hiện hữu, đại lý mới, MKT, khách cũ, đội xe, sản p |
+| `phu_63_tinh_cu` | Kế hoạch 2027 mỗi tỉnh cũ (63 tỉnh trước sáp nhập) có ít nhất một đại lý Đô Thành: tỉnh đã có đại lý cấp 1/cấp 2, tỉnh có trong 13 điểm cấp 1 mới, tỉnh trống cần mở mới (đợt mở, vị trí đề xuất, thị trường ước, sản lượng 2027). tinh = tỉnh cũ hoặc tỉnh mới |
 | `doi_thu_4_khia_canh` | So sánh Đô Thành với Thaco, KIA, Hyundai, Isuzu, Teraco, JAC, SRM, Suzuki, TMT, Foton về sản phẩm, dịch vụ, nhận diện thương hiệu, chính sách bán hàng; điểm 1–5; việc Đô  |
 | `lich_cham_soc_khach` | Hành trình khách hàng: DN tiềm năng, khách đã mua 2023–2026 theo năm mua, khách mua lại; phễu chuyển đổi; lịch chiến dịch chăm sóc và bán hàng 12 tháng 2027; 10 đề xuất t |
 | `dong_tien` | Dashboard dòng tiền DAC: dư nợ và tuổi nợ đại lý (kế toán), DSO, vốn chôn trong tồn kho, lãi vốn, lịch tiền về 13 tuần, điểm trũng tiền mặt, chỉ số cảnh báo đứt gãy (đỏ,  |
