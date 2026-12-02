@@ -13,6 +13,11 @@ const {chromium} = require('playwright');
   console.log(JSON.stringify(r, null, 1));
   await p.evaluate(() => window.__CV.view3d.stopIntro());
   await p.evaluate(() => { window.__CV.openBattle(''); }); await p.waitForTimeout(800); await p.screenshot({path: 'w1.png'});
+  const c63 = await p.evaluate(async () => { const CV = window.__CV, C = CV.cover63, c = C.count; const md = await CV.tools.find(t => t.name === 'phu_63_tinh_cu').execute({tinh: 'Hải Phòng'});
+    return {rows: C.rows.length, sum: (c.c1 || 0) + (c.c2 || 0) + (c.plan || 0) + (c.trong || 0), trong: c.trong, old: document.querySelectorAll('#warSvg path[stroke-dasharray]').length,
+      stars: [...document.querySelectorAll('#warDealer option')].filter(o => /Tỉnh cũ/.test(o.textContent)).length, br: CV.plan27.bridge.some(b => b.k === 'cover63'), md: /Hải Dương/.test(md) && /Hải Phòng/.test(md)}; });
+  console.log('cover63', JSON.stringify(c63));
+  if (c63.rows !== 63 || c63.sum !== 63 || c63.old !== 63 || !c63.br || !c63.md) errs.push('cover63 sai: ' + JSON.stringify(c63));
   await p.evaluate(() => { window.__CV.openBattle('TP. Hồ Chí Minh'); }); await p.waitForTimeout(800); await p.screenshot({path: 'w2.png'});
   const t = await p.evaluate(() => { const d = document.getElementById('warStrat'); return d ? d.innerText.slice(0, 2500) : 'NO'; });
   console.log(t);
