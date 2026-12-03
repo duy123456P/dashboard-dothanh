@@ -8,6 +8,11 @@ const {esc, fmtInt, fmt1} = CV, sum = a => a.reduce((x, y) => x + (y || 0), 0);
 const ty = v => fmt1((v || 0) / 1000) + " tỷ", f1 = v => v == null ? "—" : fmt1(v);
 const store = { get(k){ try{ return JSON.parse(localStorage.getItem("dac.plan27." + k)); }catch(e){ return null; } }, set(k, v){ try{ localStorage.setItem("dac.plan27." + k, JSON.stringify(v)); }catch(e){} } };
 CV.plan27 = P;
+/* Nền 2026 cùng cơ sở hóa đơn với toàn bản đồ: thực T1–T11 (BC thưởng T1–T10 + danh sách hóa đơn T11) + dự báo T12 của mô hình dự báo (sales.js) */
+{ let F = null; try{ F = CV.salesForecast && CV.salesForecast(); }catch(e){}
+  if(F && F.f26 && F.months && F.months[0] && F.months[0].actual != null){ const b0 = P.bridge[0]; P.est26 = Math.round(F.f26); b0.n = P.est26;
+    b0.how = `T1–T11 thực ${fmtInt(F.act26)} xe theo hóa đơn (T1–T10 báo cáo thưởng, T11 danh sách hóa đơn ${fmtInt(F.months[0].actual)} xe) + T12 dự báo ${fmtInt(F.months[1].base)} xe`;
+    P.bridgeTotal = sum(P.bridge.map(b => b.n)); } }
 const S = P.stock, F = P.factory, D = P.dealers, DB = P.debt, A = P.acct, MD = P.models, MKt = P.market, dd = x => String(x || "").split("-").reverse().join("/");
 const Q = {1: {t: "Làm ngay", s: "Khẩn cấp & quan trọng · 0–30 ngày", c: "#ff6b6b"}, 2: {t: "Lên kế hoạch", s: "Quan trọng, chưa khẩn · 30–180 ngày", c: "#4ee2a0"},
            3: {t: "Giao việc", s: "Khẩn, ít quan trọng · giao vùng/phòng ban, 7–14 ngày", c: "#ffc35a"}, 4: {t: "Loại bỏ / theo dõi", s: "Không khẩn, không quan trọng", c: "#8ea7c7"}};

@@ -84,17 +84,22 @@ const toc = [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 
   new Paragraph({ spacing: { before: 200, after: 140 }, indent: { left: 567 }, children: [r('Ký duyệt và nơi nhận', { size: 26, i: true })] }), brk()];
 const body = [
   H1('I. CĂN CỨ LẬP KẾ HOẠCH'),
-  P('Kế hoạch được lập trên số liệu thực tế của DAC và thị trường đến tháng 10–11/2026, đối chiếu chéo giữa các nguồn; mọi con số ước tính hoặc giả định đều được ghi rõ ngay tại chỗ sử dụng.', { indent: true }),
+  P('Kế hoạch được lập trên số liệu thực tế của DAC và thị trường đến hết tháng 11/2026 (bán lẻ theo hóa đơn đến 30/11/2026), đối chiếu chéo giữa các nguồn; mọi con số ước tính hoặc giả định đều được ghi rõ ngay tại chỗ sử dụng. Danh sách dữ liệu ban đầu cập nhật ngày 03/12/2026.', { indent: true }),
   table(['Nguồn dữ liệu', 'Nội dung sử dụng', 'Thời điểm'], [
     ['Báo cáo thị trường DAC (IZ, KAMA) 10T/2026', 'Thị trường 8 phân khúc, thị phần, thứ hạng thương hiệu', '10/2026'],
     ['File đăng ký mới từng xe (DKM)', 'Thị trường và thị phần thực theo tỉnh, 5 phân khúc có sản phẩm', '10/2026'],
-    ['File giao dịch bán hàng (ngày TT 100%)', 'Bán lẻ theo tháng, đại lý, model 11/2024–11/2026', '21/11/2026'],
+    ['Báo cáo thưởng DAC 2026 (hóa đơn bán lẻ)', 'Số bán lẻ chính thức T1–T10/2026: 2.252 xe theo đại lý, tháng', '19/11/2026'],
+    ['Danh sách xuất hóa đơn bán lẻ T11/2026 (từng xe)', 'Bán lẻ T11: 201 xe (IZ 136, MISSU 59, JP 6) theo đại lý, model, tuần; lũy kế T1–T11 2.453 xe. Số khung chỉ dùng kiểm tra, không lưu', '30/11/2026 (nhận 01/12/2026)'],
+    ['File giao dịch bán hàng (ngày TT 100%)', 'Bán lẻ theo tháng, đại lý, model 11/2024–11/2026; chuỗi dự báo SARIMAX', '21/11/2026'],
+    ['Đối soát bán lẻ 2026 (TDBH, hóa đơn, ERP, CSI)', 'T1–T10: TDBH 2.270, hóa đơn 2.252, ERP 2.262 xe; 91 chênh lệch đại lý × tháng cần xác minh', '02/12/2026'],
     ['Tồn SR từng xe của đại lý', 'Tồn đại lý, tuổi tồn, loại hợp đồng', '21/11/2026'],
     ['Kho thành phẩm DAC (FILE XE TỔNG HỢP, BC NHẬP–XUẤT–TỒN)', 'Tồn nhà máy, tuổi tồn, bán sỉ theo đại lý', '20/11/2026'],
     ['Báo cáo công nợ trong hạn và quá hạn (Kế toán)', 'Dư nợ, nợ quá hạn theo đại lý, hạn thanh toán', '20/11/2026'],
     ['Kế hoạch ERP 2027, chỉ số mùa vụ ERP', 'Dự báo cơ sở, mùa vụ theo tháng', '11/2026'],
     ['Cục Đăng kiểm Việt Nam', 'UIO xe thương mại 1.951.883 xe; xe tải hết niên hạn 2025 (CV 419/ĐKVN)', '08/2026; 02/2026'],
-    ['Báo cáo thưởng DAC 2026; danh mục đại lý', 'Mạng lưới, tư vấn bán hàng, bán lẻ đại lý cấp 2', '19/11/2026'],
+    ['Danh mục đại lý, trạm dịch vụ (ERP, dothanhauto.com)', '50 điểm đại lý (23 cấp 1, 27 cấp 2), 25 trạm dịch vụ, tư vấn bán hàng', '19–22/11/2026'],
+    ['Mạng lưới đối thủ (danh sách 8 hãng, JAC, Thaco Truck, tổng hợp đối thủ toàn quốc)', '670 điểm bán, xưởng của 12 hãng có tọa độ; đại lý đa thương hiệu dùng chung địa điểm', '22/11–02/12/2026'],
+    ['Ranh giới 63 tỉnh cũ (geoBoundaries, CC BY 4.0)', 'Phủ đại lý theo tỉnh cũ: 37/63 tỉnh có đại lý, 3 tỉnh trong kế hoạch điểm cấp 1, 23 tỉnh trống', '02/12/2026'],
     ['File chiến dịch MKT cả nước 2027', '156 sự kiện, 2.118 doanh nghiệp tiềm năng có định vị', '11/2026']], [36, 46, 18]),
   note('Toàn bộ số liệu nền được tổng hợp trên Bản đồ thị trường 3D của DAC; công cụ tính toán lưu trong kho mã của dự án để chạy lại khi có số mới.'),
 
@@ -130,7 +135,7 @@ const body = [
   P('Mỗi vị trí có mô tả công việc mới nêu rõ việc chính, quyền quyết định, đầu mối phối hợp và đầu ra. KPI mỗi bộ phận = **60% thẻ điểm khối + 40% chỉ số riêng**, tối đa 5 chỉ số riêng mỗi vị trí; mỗi chỉ số có công thức, nguồn số, người cung cấp và tần suất. Lịch: dự thảo 15/12/2026 → Ban Tổng Giám đốc duyệt 31/12/2026 → áp dụng 01/01/2027; tháng 1/2027 chấm thử, không ảnh hưởng thu nhập; chính thức từ tháng 2/2027.', { indent: true }),
 
   H1('III. TÓM TẮT ĐIỀU HÀNH'),
-  P('Năm 2027 Khối Kinh doanh **cam kết 4.200 xe bán lẻ (thị phần 5,9%)** và **phấn đấu 5.000 xe (7,0%)**, tăng 54–83% so với ước 2026 (2.732 xe; thị phần 4,1%, hạng 9). Hai mức tính trên thị trường 5 phân khúc Đô Thành có sản phẩm, không gồm xe điện, khoảng 71.600 xe/năm nếu đi ngang.', { indent: true }),
+  P('Năm 2027 Khối Kinh doanh **cam kết 4.200 xe bán lẻ (thị phần 5,9%)** và **phấn đấu 5.000 xe (7,0%)**, tăng 50–79% so với ước 2026 (2.799 xe; thị phần 4,1%, hạng 9). Hai mức tính trên thị trường 5 phân khúc Đô Thành có sản phẩm, không gồm xe điện, khoảng 71.600 xe/năm nếu đi ngang.', { indent: true }),
   P('Chỉ tiêu được kiểm chứng bằng mô hình **SARIMAX** và **hồi quy đa biến** chạy trên số bán lẻ thật của DAC: không làm gì thêm thì 2027 chỉ khoảng 2.871 xe; mở điểm bán và tăng tư vấn đúng lịch thì đạt 3.835–4.559 xe; phần còn lại do chiến dịch marketing, đội xe doanh nghiệp và khách cũ mang lại.', { indent: true }),
   table(['Chỉ tiêu chính 2027', 'Cam kết', 'KPI 100%'], [
     ['Bán lẻ (xe)', '4.200', '5.000'], ['Thị phần 5 phân khúc', '5,9%', '7,0%'], ['Doanh thu xe (tỷ đồng, 450 triệu/xe)', '1.890', '2.250'],
@@ -141,10 +146,12 @@ const body = [
   H1('IV. HIỆN TRẠNG 2026 VÀ SỐ LIỆU NỀN'),
   P('Bộ số liệu nền dưới đây được chốt tại 30/11/2026 và khóa sau 15/12/2026; ngày 31/12/2027 đánh giá mức phát triển bằng chính bộ số này, cùng cách đo. Chỉ số chưa có số nền thì không được tính vào đánh giá phát triển.', { indent: true }),
   table(['Mảng', 'Chỉ số', 'Số nền 2026', 'Nguồn, thời điểm', 'KPI 2027'], [
-    ['Kinh doanh xe', 'Bán lẻ cả năm', '2.732 xe (ước; T1–T10 thực 2.262)', 'Giao dịch bán hàng', '5.000 xe'],
+    ['Kinh doanh xe', 'Bán lẻ cả năm', '2.799 xe (ước; T1–T11 thực 2.453 theo hóa đơn + T12 dự báo 346)', 'BC thưởng T1–T10; hóa đơn T11 (30/11/2026)', '5.000 xe'],
+    ['', 'Bán lẻ T11/2026', '201 xe = 49% KH tháng 414 (IZ 136, MISSU 59, JP 6)', 'Danh sách hóa đơn T11', '—'],
+    ['', 'Độ khớp số bán giữa các nguồn', 'TDBH 2.270 · hóa đơn 2.252 · ERP 2.262 (T1–T10); 91 chênh lệch', 'Đối soát 02/12/2026', 'Khớp ≥ 99%'],
     ['', 'Thị phần, thứ hạng', '4,1%, hạng 9', 'Báo cáo thị trường 10T/2026', '7,0%'],
     ['', 'Thị phần theo phân khúc', 'Van 2,0%; tải nhỏ I 2,8%; tải nhỏ II 4,1%; tải nhẹ I 12,0%; tải nhẹ II 0,7%', 'Báo cáo thị trường 10T/2026', '4 / 5 / 7 / 15 / 5%'],
-    ['Phát triển đại lý', 'Đại lý cấp 1; tỉnh có điểm bán', '21 cấp 1 (sau khi Hùng Tuyến, Cương Nguyễn chuyển cấp 2); 26/34 tỉnh', 'Danh mục đại lý 11/2026', '34 cấp 1; 30/34 tỉnh'],
+    ['Phát triển đại lý', 'Đại lý cấp 1; tỉnh có điểm bán', '21 cấp 1 (sau khi Hùng Tuyến, Cương Nguyễn chuyển cấp 2); 26/34 tỉnh; 37/63 tỉnh cũ', 'Danh mục đại lý 11/2026; ranh giới tỉnh cũ', '34 cấp 1; 34/34 tỉnh; 63/63 tỉnh cũ'],
     ['Đào tạo', 'Tư vấn bán hàng; năng suất', '131 người; ~21 xe/người/năm', 'Danh mục đại lý', '231 người; ~22 xe/người'],
     ['Tồn kho', 'Tồn đại lý; xe trên 180 ngày', '957 xe = 4,1 tháng bán; 107 xe', 'Tồn SR 21/11/2026', '≤ 2 tháng; ≤ 15 xe'],
     ['', 'Tồn nhà máy; toàn hệ thống', '966 xe; 8,2 tháng bán (12 tháng kể cả CKD)', 'Kho thành phẩm 20/11/2026', '≤ 1 tháng; ≤ 3 tháng'],
@@ -181,9 +188,10 @@ const body = [
   H2('1. Cầu nối nguồn tăng trưởng'),
   img('chart_bridge.png', 600, 253),
   table(['Nguồn tăng (xe)', 'Cam kết', 'KPI 100%', 'Cách đo'], [
-    ['Nền 2026 (bán lẻ ước cả năm)', '2.732', '2.732', 'Ngày thanh toán 100%'], ['Đại lý hiện có nâng năng suất', '+418', '+717', 'Bán lẻ/đại lý/tháng'], ['Chiến dịch MKT offline 2027', '+383', '+383', 'Xe chốt có mã sự kiện'],
+    ['Nền 2026 (bán lẻ ước cả năm)', '2.799', '2.799', 'Hóa đơn bán lẻ (T1–T11 thực + T12 dự báo)'], ['Đại lý hiện có nâng năng suất', '+351', '+650', 'Bán lẻ/đại lý/tháng'], ['Chiến dịch MKT offline 2027', '+383', '+383', 'Xe chốt có mã sự kiện'],
     ['Khách cũ mua lại, giới thiệu', '+200', '+300', 'Trùng SĐT, mã giới thiệu'], ['Đội xe doanh nghiệp (fleet)', '+200', '+350', 'Hợp đồng ≥ 5 xe'], ['Điểm bán mới, điểm nâng cấp cấp 1', '+182', '+318', 'Bán lẻ điểm mới'],
     ['JP120, Van mở phân khúc', '+85', '+200', 'Bán lẻ JP120, V56, V65'], ['Cộng', '4.200', '5.000', '']], [40, 15, 15, 30], { totalLast: true, num: [1, 2] }),
+  note('Nền 2026 cập nhật 03/12/2026 theo hóa đơn bán lẻ (trước đây 2.732 xe theo ngày thanh toán T1–T10 + ước 2 tháng); phần tăng 67 xe trừ vào dòng đại lý hiện có để giữ cam kết 4.200 và KPI 5.000 xe. Dư địa ngoài cầu nối: phủ kín 63 tỉnh cũ (23 điểm mới mở 01/04, 01/07, 01/10/2027) ≈ +215 xe năm 2027.'),
   H2('2. Kinh doanh xe theo phân khúc'),
   table(['Phân khúc', 'Sản phẩm', 'Thị trường/năm', '2026 (xe · thị phần)', 'Cam kết', 'KPI 100%'], [
     ['Van (< 1 tấn)', 'V56, V65', '7.738', '158 · 2,0%', '232 · 3,0%', '310 · 4,0%'], ['Tải nhỏ I (< 1,5 tấn)', 'MISSU T26, T33L', '14.011', '387 · 2,8%', '560 · 4,0%', '701 · 5,0%'],
