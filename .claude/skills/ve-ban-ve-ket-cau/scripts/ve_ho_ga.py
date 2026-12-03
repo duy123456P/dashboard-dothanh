@@ -250,7 +250,7 @@ def main():
     ap.add_argument("--d-dung", type=int, default=12)
     ap.add_argument("--d-ngang", type=int, default=10)
     ap.add_argument("--d-day", type=int, default=12)
-    ap.add_argument("--neo", type=float, default=300, help="Đoạn neo chân thép đứng vào đáy")
+    ap.add_argument("--neo", type=float, default=400, help="Đoạn neo chân thép đứng vào đáy (≥ 30d)")
     ap.add_argument("--moc", type=float, default=100, help="Móc thép đáy")
     ap.add_argument("--mac-bt", default="B22,5 (M300)")
     ap.add_argument("--thu-muc", default=".")

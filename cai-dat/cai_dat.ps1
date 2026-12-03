@@ -43,9 +43,9 @@ if (-not $py) {
 $pyArgs = @()
 if ($py -eq "py") { $pyArgs = @("-3") }
 
-& $py @pyArgs -m pip install --user --quiet ezdxf matplotlib
+& $py @pyArgs -m pip install --user --quiet ezdxf matplotlib imageio-ffmpeg
 if ($LASTEXITCODE -ne 0) { Dung "LỖI: cài thư viện Python không thành công (kiểm tra mạng Internet)." }
-Write-Host "[2/3] Đã cài thư viện ezdxf, matplotlib" -ForegroundColor Green
+Write-Host "[2/3] Đã cài thư viện ezdxf, matplotlib, imageio-ffmpeg" -ForegroundColor Green
 
 # 3. Chạy thử: vẽ hố ga mẫu rồi tự rà soát
 $tmp = Join-Path $env:TEMP ("kiem_tra_skill_" + (Get-Date -Format "yyyyMMddHHmmss"))

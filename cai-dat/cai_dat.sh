@@ -24,10 +24,11 @@ echo "[1/3] Đã chép skill vào $DICH"
 # 2. Thư viện Python miễn phí
 PY="$(command -v python3 || command -v python || true)"
 [ -n "$PY" ] || { echo "LỖI: chưa có Python 3. Cài tại https://www.python.org/downloads/ rồi chạy lại."; exit 1; }
-"$PY" -m pip install --user --quiet ezdxf matplotlib 2>/dev/null \
-  || "$PY" -m pip install --quiet ezdxf matplotlib 2>/dev/null \
-  || "$PY" -m pip install --user --break-system-packages --quiet ezdxf matplotlib
-echo "[2/3] Đã cài thư viện ezdxf, matplotlib"
+LIBS="ezdxf matplotlib imageio-ffmpeg"
+"$PY" -m pip install --user --quiet $LIBS 2>/dev/null \
+  || "$PY" -m pip install --quiet $LIBS 2>/dev/null \
+  || "$PY" -m pip install --user --break-system-packages --quiet $LIBS
+echo "[2/3] Đã cài thư viện ezdxf, matplotlib, imageio-ffmpeg"
 
 # 3. Chạy thử: vẽ hố ga mẫu rồi tự rà soát
 TMP="$(mktemp -d)"

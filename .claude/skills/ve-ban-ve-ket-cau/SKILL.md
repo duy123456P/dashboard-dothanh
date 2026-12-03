@@ -77,6 +77,8 @@ Với file DWG, đổi sang DXF bằng LibreCAD hoặc ODA File Converter (miễ
 
 `scripts/ve_ho_ga.py` vẽ hố ga hộp vuông có thép 2 lớp, gồm mặt bằng, mặt cắt 1-1, khai triển thép thành, bảng thép và hình 3D lồng thép. Tham số chỉnh qua dòng lệnh (`--B --H --t --td --d-dung …`). Mặc định là số liệu giả định. Kết quả mẫu nằm ở `ban-ve-nhap/HG1/`.
 
+`scripts/dung_3d_hoat_hinh.py` dựng mô hình 3D từ cùng bộ tham số của bản vẽ 2D, đếm từng phần tử (khối bê tông, thanh thép) và kiểm tra 12 tiêu chí trên mô hình: lớp bảo vệ, bước thép, khe hở giữa 2 lớp, neo ≥ 30d, nối 40d, hàm lượng μ ≥ 0,1%, số thanh và khối lượng khớp bảng thép. Kết quả gồm video MP4 khoảng 16 giây (đọc bản vẽ 2D → dựng 3D → bảng kiểm tra ✔/✘) và file `<TEN>_kiem_tra_3D.md`. Cần `ffmpeg`. Chạy cùng tham số với `ve_ho_ga.py`, ví dụ `python dung_3d_hoat_hinh.py --ten HG1 --thu-muc ban-ve-nhap/HG1`. Tiêu chí nào ✘ thì báo kỹ sư, không tự sửa số liệu.
+
 
 `scripts/ve_dam_mau.py` vẽ bản thép dầm D1 gồm:
 - mặt cắt dọc và mặt cắt 1-1 ở tỷ lệ 1/25;

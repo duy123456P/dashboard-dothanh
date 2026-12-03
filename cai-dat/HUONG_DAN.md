@@ -12,7 +12,7 @@ Mở Terminal tại thư mục đã giải nén, gõ: `bash cai-dat/cai_dat.sh`
 
 ## Trình cài đặt làm gì
 - Chép skill vào `%USERPROFILE%\.claude\skills\ve-ban-ve-ket-cau`. Mọi dự án đều dùng được. Nếu đã có bản cũ, trình cài đặt chuyển bản cũ sang `.claude\skills-sao-luu`, không xóa.
-- Cài 2 thư viện Python miễn phí là `ezdxf` và `matplotlib`.
+- Cài 3 thư viện Python miễn phí: `ezdxf`, `matplotlib` và `imageio-ffmpeg` (dùng để xuất video 3D).
 - Vẽ thử một hố ga rồi tự rà soát, để chắc chắn mọi thứ chạy được.
 
 ## Dùng thử
@@ -23,6 +23,7 @@ Claude trả về:
 - bảng thép CSV;
 - ảnh tờ A3;
 - ảnh 3D lồng thép;
+- nếu Anh gõ thêm "dựng 3D và kiểm tra": video dựng 3D kèm bảng kiểm tra 12 tiêu chí;
 - báo cáo rà soát.
 
 Mở file DXF bằng **LibreCAD** (miễn phí: https://librecad.org) hoặc AutoCAD. Bản vẽ đạt thì gõ **"ĐỒNG Ý LƯU"**.
