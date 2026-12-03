@@ -1,0 +1,7 @@
+stt,ma_cong_viec,hang_muc,don_vi,khoi_luong,don_gia_vl_du_toan
+1,BT_M250,Bê tông móng M250,m3,85,1380000
+2,BT_M300,Bê tông cột dầm sàn M300,m3,210,1420000
+3,CT_D10,Cốt thép d<=10,kg,9500,14650
+4,CT_D10_PLUS,Cốt thép d>10,kg,28000,14900
+5,XAY_GACH_220,Xây tường gạch tuynel 2 lỗ dày 220 vữa M75,m3,310,1050000
+6,TRAT_15,Trát tường dày 1.5cm vữa M75,m2,2600,17000

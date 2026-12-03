@@ -1,0 +1,10 @@
+ma_cong_viec,ma_vl,hao_phi,don_vi_cong_viec,ghi_chu
+BT_M250,be_tong_m250,1.025,m3,Bê tông thương phẩm + hao hụt ~2.5%
+BT_M300,be_tong_m300,1.025,m3,
+CT_D10,thep_cb240,1.005,kg,Cốt thép d<=10 (định mức hao hụt tham khảo)
+CT_D10_PLUS,thep_cb300,1.02,kg,Cốt thép d>10
+XAY_GACH_220,gach_tuynel_2lo,550,m3,~550 viên/m3 tường 220 gạch 8x8x18 — đối chiếu định mức hiện hành
+XAY_GACH_220,xi_mang_pcb40,0.0716,m3,Vữa M75 0.29 m3/m3 x 0.247 t/m3 vữa
+XAY_GACH_220,cat_vang,0.316,m3,Vữa M75 0.29 m3/m3 x 1.09 m3 cát/m3 vữa
+TRAT_15,xi_mang_pcb40,0.0042,m2,Vữa M75 0.017 m3/m2
+TRAT_15,cat_vang,0.0185,m2,
