@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-22",
+ "updated": "2026-12-05",
  "brands": [
   {
    "k": "teraco",
@@ -7,12 +7,11 @@
    "maker": "Công ty TNHH Daehan Motors (DMC), KCN Cơ khí ô tô TP.HCM, xã Bình Mỹ",
    "origin": "Lắp ráp tại TP.HCM",
    "priceDoc": "Bảng giá số 383/2025/CV-DMC (24/12/2025), áp dụng từ 24/12/2025, vẫn đang áp dụng (Anh xác nhận 21/11/2026)",
-   "promoDoc": "Thông báo 745/2026/TB-DMC (31/10/2026): CTKM tháng 11/2026, đang áp dụng (hóa đơn 01–30/11/2026)",
+   "promoDoc": "CTKM tháng 12/2026 “Mùa Chạy Hàng – Sẵn Sàng Cùng Teraco”: quà tặng 5–10 tr/xe, áp dụng hóa đơn 01/12–31/12/2026 (daehan.vn đăng 01/12/2026)",
    "promoRules": [
-    "Tặng chi phí nhiên liệu (và bảo hiểm vật chất thân xe với V6, V8, STAR, STAR PLUS), quy đổi tiền mặt 5–10 triệu đồng/xe",
-    "Áp dụng khách hàng cuối ký hợp đồng tại đại lý ủy quyền DMC toàn quốc; đại lý xuất hóa đơn 01/11–30/11/2026",
-    "DMC xuất hóa đơn GTGT 0 đồng (hàng khuyến mại không thu tiền) mang tên người tiêu dùng cuối",
-    "TERA100S không có trong danh sách khuyến mại tháng 11/2026; TERA-V3/V3S được 5 triệu (không có trong bảng giá 24/12/2025)"
+    "Tera Star, Star Plus: phiếu nhiên liệu + bảo hiểm vật chất 1 năm, tổng 10 tr; Tera-V6 (2, 5 chỗ), Tera-V8: phiếu nhiên liệu + bảo hiểm vật chất 10 tr",
+    "Tera150S, Tera350 Plus, Tera-V3/V3S: phiếu nhiên liệu 5 tr; Tera190SL Plus, 245SL Plus, 345SL Plus (thùng 6,3 m): phiếu nhiên liệu 10 tr",
+    "Áp dụng xe xuất hóa đơn 01/12–31/12/2026 tại đại lý ủy quyền Daehan Motors toàn quốc (nguồn: daehan.vn, kiểm tra 05/12/2026)"
    ],
    "notes": [
     "Giá đã bao gồm VAT theo thông lệ bảng giá (cần xác nhận)",
@@ -449,8 +448,8 @@
    "promoHistory": [
     "Tháng 4/2026: TERA-V6 tặng 5 triệu tiền mặt; TERA-V8 tặng camera hành trình, bản quyền Vietmap",
     "Tháng 6, 7, 9, 10/2026: ưu đãi tiền mặt đến 10 triệu đồng",
-    "Tháng 11/2026: quà tặng đến 10 triệu (phiếu nhiên liệu, bảo hiểm vật chất) cho STAR, V3, V6, V8, 150S, 350 Plus, dòng thùng 6,2 m; đại lý quảng bá thêm “hỗ trợ tài chính” (chưa rõ điều kiện)",
-    "Trả góp: đại lý quảng cáo “trả trước 80 triệu nhận xe” TERA STAR"
+    "Trả góp: đại lý quảng cáo “trả trước 80 triệu nhận xe” TERA STAR",
+    "Tháng 11/2026 (TB 745/2026/TB-DMC, hóa đơn 01–30/11/2026, đã hết hạn): quà tặng nhiên liệu, bảo hiểm vật chất quy đổi 5–10 tr/xe"
    ],
    "insight": [
     "Teraco giữ mức khuyến mãi ổn định 5–10 triệu/tháng cả năm 2026, không chạy giảm giá sâu; cạnh tranh bằng giá niêm yết thấp và biên đại lý cao.",
@@ -459,6 +458,10 @@
     "Phân khúc dưới 1,5 tấn Teraco dùng máy xăng giá rẻ: sale talk Đô Thành nên nhấn độ bền, chi phí vận hành, giá trị bán lại."
    ],
    "sources": [
+    [
+     "daehan.vn – CTKM tháng 12/2026 (đăng 01/12/2026)",
+     "https://daehan.vn/mua-xe-teraco-thang-12-2026-uu-dai-lon-don-nhip-kinh-doanh-tet-2027"
+    ],
     [
      "daehan.vn – Tera350 Plus",
      "https://daehan.vn/tera350-plus"
@@ -503,7 +506,7 @@
    "maker": "Tập đoàn Trường Hải (THACO), thương hiệu Thaco Frontier, Towner, Kia K-series, Mitsubishi Fuso, Ollin",
    "origin": "Việt Nam lắp ráp (Chu Lai, Quảng Nam), công nghệ Hàn, Nhật",
    "priceDoc": "Giá bán lẻ tham khảo đại lý Thaco 08–11/2026",
-   "promoDoc": "KM đại lý: Frontier TF480V giảm 343 → 329 tr; còn lại không công bố",
+   "promoDoc": "Chưa có CTKM tháng 12/2026 công khai của hãng; đại lý Thaco Auto niêm yết K250 487,6 tr, không ghi giảm (trang đại lý, cần đối chiếu) (kiểm tra 05/12/2026)",
    "promoRules": [
     "Van TF480V giảm 14 tr (343 → 329 tr) tại đại lý Thaco An Sương",
     "Mạng đại lý Thaco dày nhất thị trường, trả góp liên kết nhiều ngân hàng"
@@ -729,12 +732,10 @@
    "maker": "JAC Motors (Anhui Jianghuai, Trung Quốc); lắp ráp và phân phối tại Việt Nam qua mạng lưới đại lý JAC",
    "origin": "Trung Quốc",
    "priceDoc": "Bảng giá JAC đời 2026 kèm thùng, TB 493/TB-JAC (01/10–30/11/2026); N750 Plus E5A hạ 10 tr giá niêm yết",
-   "promoDoc": "CTKM “JAC – Xe Tốt Giá Hời, Chạy Lời Cuối Năm”: giảm trực tiếp 5–20 tr/xe trên hóa đơn (01/10–30/11/2026)",
+   "promoDoc": "TB 493/TB-JAC (01/10–30/11/2026) đã hết hạn; chưa có văn bản khuyến mãi tháng 12/2026 công khai (jac.com.vn lỗi 503, kiểm tra 05/12/2026)",
    "promoRules": [
-    "H-Series H200/H250/H360: giảm 5 tr/xe; N180S PRO không khuyến mãi",
-    "N-Series PRO/PLUS, N250SL/N350SL, N750/N800/N900 Plus, DAWOS 7.1: giảm 10 tr/xe; DAWOS-SX cabin cao giảm 20 tr/xe",
-    "N750 Plus E5A hạ thêm 10 tr giá niêm yết (bạt 643 → 633 tr): giảm kép 20 tr, áp sát JP120SL",
-    "Hoa hồng TVBH cố định 4 tr/xe toàn dải; 100% N-Series Pro/Plus lắp sẵn mui lướt gió; niêm yết sẵn gói bạt bửng nhôm, sàn/cản inox 430 (+35–40 tr)"
+    "Chưa có chương trình tháng 12/2026 từ hãng; theo dõi khả năng JAC gia hạn hoặc tăng mức giảm để chạy số cuối năm",
+    "Đại lý JAC tự chào giảm 10–20 tr (otojac.com, trang đại lý, cập nhật gần nhất tháng 10/2026: cần đối chiếu)"
    ],
    "notes": [
     "Nguồn: Báo cáo chiến lược cạnh tranh Đô Thành vs JAC T11/2026 (nội bộ DAC), đối chiếu TB 493/TB-JAC. Giá thực bán = giá xe + thùng − KM nhà máy; lăn bánh là ước của báo cáo.",
@@ -1206,7 +1207,7 @@
     ]
    ],
    "promoHistory": [
-    "01/10–30/11/2026: TB 493/TB-JAC giảm 5–20 tr/xe trên hóa đơn; N750 Plus E5A hạ thêm 10 tr giá niêm yết",
+    "01/10–30/11/2026 (đã hết hạn): TB 493/TB-JAC “Xe Tốt Giá Hời, Chạy Lời Cuối Năm” giảm 5–20 tr/xe trên hóa đơn: H-Series H200/H250/H360: giảm 5 tr/xe; N180S PRO không khuyến mãi; N-Series PRO/PLUS, N250SL/N350SL, N750/N800/N900 Plus, DAWOS 7.1: giảm 10 tr/xe; DAWOS-SX cabin cao giảm 20 tr/xe; N750 Plus E5A hạ thêm 10 tr giá niêm yết (bạt 643 → 633 tr): giảm kép 20 tr, áp sát JP120SL",
     "Trước đó: đại lý chạy giảm 15 tr dòng Pro E5 kèm bảo dưỡng lần đầu; trả góp 70–80%"
    ],
    "insight": [
@@ -1345,7 +1346,7 @@
    "maker": "Beiqi Foton (Trung Quốc); phân phối Aumark, Wonder, Auman qua đại lý Foton tại Việt Nam",
    "origin": "Trung Quốc",
    "priceDoc": "Giá bán lẻ tham khảo đại lý 03–11/2026",
-   "promoDoc": "Không tìm thấy khuyến mãi tháng 11/2026 công khai",
+   "promoDoc": "Chưa có CTKM tháng 12/2026 công khai của hãng; đại lý Foton Hải Phòng (foton.vn) đăng giá Auman C160 tháng 12/2026 là giá công bố, chưa áp KM (kiểm tra 05/12/2026)",
    "promoRules": [
     "Chưa có chương trình khuyến mãi tháng 11/2026 công khai; đại lý chào trả góp lãi thấp",
     "Giá Aumark 5–9 tấn giữ ổn định so với 2025"
@@ -1492,6 +1493,10 @@
    ],
    "sources": [
     [
+     "Foton Hải Phòng (đại lý, foton.vn): giá Auman C160 tháng 12/2026",
+     "https://foton.vn/gia-xe-foton-auman-c160-thang-12-2026/"
+    ],
+    [
      "Foton miền Bắc: bảng giá 2026",
      "https://fotonmienbac.vn/bang-gia-xe-tai-foton-moi-nhat-2026"
     ],
@@ -1515,7 +1520,7 @@
    "maker": "CTCP Ô tô TMT (HOSE: TMT), lắp ráp xe tải Cửu Long, TMT Captain, DFSK, Forland, Sinotruk Howo",
    "origin": "Việt Nam lắp ráp, linh kiện Trung Quốc",
    "priceDoc": "Giá bán lẻ tham khảo đại lý 10/2026",
-   "promoDoc": "KM: trả trước 25% nhận xe, không công bố mức giảm tiền mặt",
+   "promoDoc": "Chưa có CTKM tháng 12/2026 công khai; tmtmotors.vn không truy cập được (kiểm tra 05/12/2026)",
    "promoRules": [
     "Đại lý quảng bá trả trước 25% nhận xe, trả góp tới 75–80%",
     "Không có mức giảm tiền mặt công khai tháng 11/2026"
@@ -1690,5 +1695,88 @@
     ]
    ]
   }
- ]
+ ],
+ "news": {
+  "asOf": "2026-12-05",
+  "note": "Tin mới theo mặt trận: tin của hãng hiện ở mặt trận khi hãng có điểm trong 50 km; tin theo điểm hiện khi điểm cách đại lý ≤ 60 km. Quan sát = nguồn chính thức; cần đối chiếu = đại lý, báo.",
+  "macro": [
+   {
+    "date": "2026-12-01",
+    "t": "Tổng cục Thống kê (NSO) T11/2026: vận chuyển hàng hóa 11 tháng 3.184,8 triệu tấn (+15,6%), T11 311,3 triệu tấn (+2,2% so T10); IIP T11 +18,6%, 11 tháng +13,0%; vốn đầu tư công 11 tháng 913,7 nghìn tỷ = 77,4% kế hoạch (+20,1%); bán lẻ 11 tháng +13,9%; xuất khẩu 11 tháng 564,68 tỷ USD (+31,0%). Hàm ý: nhu cầu xe tải chở hàng, công trình tháng 12 còn mạnh (giải ngân đầu tư công dồn cuối năm).",
+    "src": "nso.gov.vn – Báo cáo KT-XH T11 và 11 tháng 2026",
+    "url": "https://www.nso.gov.vn/bai-top/2026/12/bao-cao-tinh-hinh-kinh-te-xa-hoi-thang-muoi-mot-va-11-thang-nam-2026/",
+    "lv": "Quan sát"
+   },
+   {
+    "date": "2026-12-05",
+    "t": "Hiệp hội các nhà sản xuất ô tô Việt Nam (VAMA): số bán T11/2026 chưa công bố (thường giữa tháng); vama.org.vn chưa mở được từ máy chủ. Chưa có số.",
+    "src": "",
+    "url": "",
+    "lv": "chưa có"
+   },
+   {
+    "date": "2026-11-28",
+    "t": "Tháng khuyến mại tập trung quốc gia 01/12/2026–05/01/2027, mức khuyến mại tối đa 100% theo tin báo; chưa thấy quyết định của Bộ Công Thương.",
+    "src": "VnBusiness (báo)",
+    "url": "https://vnbusiness.vn/thang-khuyen-mai-quoc-gia-doanh-nghiep-duoc-khuyen-mai-toi-100.html",
+    "lv": "cần đối chiếu"
+   }
+  ],
+  "items": [
+   {
+    "b": "teraco",
+    "date": "2026-12-01",
+    "t": "CTKM T12 “Mùa Chạy Hàng”: quà 10 tr cho Star/Star Plus, V6, V8, dòng thùng 6,3 m; 5 tr cho 150S, 350 Plus, V3/V3S (hóa đơn 01–31/12/2026). Đối ứng: chào giá ròng TF/K-series kèm bảo dưỡng, không đua quà nhiên liệu.",
+    "src": "daehan.vn",
+    "url": "https://daehan.vn/mua-xe-teraco-thang-12-2026-uu-dai-lon-don-nhip-kinh-doanh-tet-2027",
+    "lv": "Quan sát"
+   },
+   {
+    "b": "jac",
+    "date": "2026-12-05",
+    "t": "TB 493 (giảm 5–20 tr/xe) hết hạn 30/11/2026; chưa có văn bản T12 công khai. Khả năng gia hạn hoặc tăng giảm để chạy số cuối năm: theo dõi qua đại lý.",
+    "src": "kiểm tra jac.com.vn (lỗi 503)",
+    "url": "",
+    "lv": "chưa có"
+   },
+   {
+    "b": "foton",
+    "date": "2026-12-03",
+    "t": "Foton DCC bàn giao lô 178 xe Foton Wonder và Aumark X25L cho J&T Express (khách đội xe chuyển phát, tải nhẹ). Nguy cơ mất khách đội xe logistics: chủ động chào đội xe chuyển phát trong địa bàn.",
+    "src": "Foton Hải Phòng (đại lý, foton.vn)",
+    "url": "https://foton.vn/foton-hai-phong-ra-mat-website-moi/",
+    "lv": "cần đối chiếu"
+   },
+   {
+    "b": "isuzu",
+    "date": "2026-11-03",
+    "lat": 13.934333,
+    "lng": 108.008231,
+    "t": "Mở trạm dịch vụ nhanh QSC Hồng An Gia Lai, 372 Võ Nguyên Giáp, phường Hội Phú, 820 m²: đối thủ tăng năng lực hậu mãi ngay trong địa bàn.",
+    "src": "isuzu-vietnam.com",
+    "url": "https://isuzu-vietnam.com/news/after-sales/thong-tin/isuzu-viet-nam-gioi-thieu-mo-hinh-quick-service-center-qsc-tram-dich-vu-va-ra-mat-co-so-qsc-isuzu-hong-an-tai-gia-lai/",
+    "lv": "Quan sát"
+   },
+   {
+    "b": "isuzu",
+    "date": "2026-11-27",
+    "lat": 22.445081,
+    "lng": 103.997919,
+    "t": "Mở QSC An Việt Lào Cai, 1107 Trần Phú, phường Cam Đường, 600 m².",
+    "src": "isuzu-vietnam.com",
+    "url": "https://isuzu-vietnam.com/news/after-sales/thong-tin/isuzu-viet-nam-tiep-tuc-mo-rong-mang-luoi-quick-service-center-qsc-voi-co-so-moi-tai-lao-cai/",
+    "lv": "Quan sát"
+   },
+   {
+    "b": "isuzu",
+    "date": "2026-12-01",
+    "lat": 11.555346,
+    "lng": 108.97273,
+    "t": "Mở QSC Đại Thịnh Nam Khánh Hòa (Ninh Thuận cũ), 397 QL1A, xã Phước Dinh, 400 m².",
+    "src": "isuzu-vietnam.com",
+    "url": "https://isuzu-vietnam.com/news/after-sales/thong-tin/isuzu-viet-nam-tiep-tuc-mo-rong-mang-luoi-quick-service-center-qsc-tram-dich-vu-voi-co-so-moi-tai-nam-khanh-hoa-2/",
+    "lv": "Quan sát"
+   }
+  ]
+ }
 }

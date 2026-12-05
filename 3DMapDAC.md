@@ -344,7 +344,8 @@ ctrlDlg: quy tắc DC-01..DC-16, RR-01..RR-07 (ghi nhận doanh thu), nút đỏ
 ### 8.24 `battle.js`: Chiến trường 2D (195 dòng)
 warDlg: bản đồ SVG 2D đối thủ, đại lý, trạm, điểm đề xuất cấp 1, khách tiềm năng, khách đã mua; nhãn đánh số nối đường; logo hãng; bấm điểm mở Google Maps; chiến lược từng mặt trận bằng quy tắc; truyền thông và nhận diện đối thủ; danh sách nguồn. Lớp "Tỉnh cũ" (old63.json, nét đứt; đỏ nhạt = chưa có đại lý, vàng nhạt = có trong 13 điểm cấp 1 mới) và điểm đề xuất phủ tỉnh cũ 2027 (sao xanh ngọc).
 
-- Hàm chính: compPoints, ownPoints, stationPoints, newPoints, custPoints, buyerPoints, nearestOwn, inProv, mediaLinks, mediaPanel, srcList, draw, shortName, analyse, strategy, strat …
+- Hàm chính: compPoints, ownPoints, stationPoints, newPoints, custPoints, buyerPoints, nearestOwn, inProv, mediaLinks, mediaPanel, srcList, draw, shortName, analyse, frontNews, newsHtml, newsMd, strategy, strat …
+- Tin mới mặt trận: `competitors.json` → `news` (`macro` áp mọi mặt trận; `items` theo hãng có điểm trong 50 km, hoặc theo tọa độ ≤ 60 km). Mỗi tin có nhãn Quan sát / cần đối chiếu / chưa có số, nguồn và ngày.
 - Công cụ Ben: `chien_truong`
 - Hook `CV`: `battleMd`, `ctx`, `openBattle`
 - Giao diện: hộp thoại `warDlg`, nút `btnWar`

@@ -11,6 +11,18 @@ const gmP = (name, lat, lng) => CV.gmPlace ? CV.gmPlace(name, lat, lng) : gm(lat
 const gm = (lat, lng, q) => "https://www.google.com/maps/search/?api=1&query=" + (q ? encodeURIComponent(q) : lat.toFixed(6) + "," + lng.toFixed(6));
 let C = []; try{ C = JSON.parse(document.getElementById("comp-data").textContent).brands || []; }catch(e){}
 const CB = k => C.find(b => b.k === k) || {};
+let NEWS = {macro: [], items: []}; try{ NEWS = JSON.parse(document.getElementById("comp-data").textContent).news || NEWS; }catch(e){}
+// Tin mới theo mặt trận: tin hãng hiện khi hãng có điểm trong 50 km, tin theo điểm khi điểm cách ≤ 60 km; macro áp dụng mọi mặt trận
+function frontNews(a){
+  const d = a.d, it = (NEWS.items || []).map(n => { if(n.lat != null){ const k = KM(d.lng, d.lat, n.lng, n.lat); return k <= 60 ? Object.assign({km: k}, n) : null; } return a.byB[n.b] ? n : null; }).filter(Boolean);
+  return {it, macro: NEWS.macro || []};
+}
+const nDate = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ""); return m ? m[3] + "/" + m[2] + "/" + m[1] : ""; };
+const nTag = n => n.lv === "Quan sát" ? "Quan sát" : n.lv === "chưa có" ? "chưa có số" : "cần đối chiếu";
+function newsHtml(F){ const one = n => `${n.b ? `<b style="color:${brandCol(n.b)}">${esc(brandName(n.b))}</b>${n.km != null ? " (" + fmt1(n.km) + " km)" : ""}: ` : ""}${esc(n.t)} <span class="tiny muted">[${nTag(n)}, ${nDate(n.date)}${n.url ? ", " + lnk(n.url, n.src) : n.src ? ", " + esc(n.src) : ""}]</span>`;
+  return `<ul class="tiny" style="margin:2px 0;padding-left:16px">${F.it.map(n => "<li>" + one(n) + "</li>").join("") || "<li>Chưa có tin mới của đối thủ trong vùng này.</li>"}${F.macro.map(n => "<li><i>Thị trường:</i> " + one(n) + "</li>").join("")}</ul>`; }
+function newsMd(F){ const one = n => `${n.b ? "**" + brandName(n.b) + "**" + (n.km != null ? " (" + fmt1(n.km) + " km)" : "") + ": " : ""}${n.t} _[${nTag(n)}, ${nDate(n.date)}${n.url ? ", [" + n.src + "](" + n.url.replace(/\(/g, "%28").replace(/\)/g, "%29") + ")" : n.src ? ", " + n.src : ""}]_`;
+  return "\n" + (F.it.length ? F.it : [{t: "Chưa có tin mới của đối thủ trong vùng này."}]).map(n => "  - " + one(n)).join("\n") + "\n" + F.macro.map(n => "  - Thị trường: " + one(n)).join("\n"); }
 const BR = CV.CNET.brands || {}, DT = "#3f6bff", NEWC = "#ffd400";
 let BM = {brands: {}}; try{ BM = JSON.parse(document.getElementById("bmedia-data").textContent); }catch(e){}
 const bm = k => (BM.brands || {})[k] || null;
@@ -224,6 +236,7 @@ function strategy(a){
   const ins = tb && cb.insight ? cb.insight[0] : "";
   L.push(["Thế trận", `Mật độ cạnh tranh ${INT(a.n25)}: ${a.n25} điểm đối thủ trong 25 km${tb ? `; mạnh nhất là ${brandName(tb)} (${tn.n25} điểm trong 25 km, gần nhất ${fmt1(tn.near.d)} km)` : ""}.`]);
   if(tb) L.push(["Đánh vào đâu", `${brandName(tb)}: ${ins || "xem hồ sơ đối thủ"}${rule ? ". Chính sách hiện hành: " + rule : ""}. Đối sách: không đua giảm tiền mặt; chào giá ròng + chi phí sở hữu (bảo dưỡng 2 năm, hỗ trợ lãi), lái thử tại bãi khách; gom danh sách khách đang dùng xe ${brandName(tb)} đến kỳ bảo dưỡng, hết niên hạn.`]);
+  { const F = frontNews(a); L.push(["Tin mới mặt trận (" + nDate(NEWS.asOf).slice(3) + ")", newsHtml(F), newsMd(F)]); }
   const kh = a.cust.length, hot = a.cust.filter(c => c.hot).length, topInd = Object.entries(a.ind).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, v]) => k + " " + v).join(", ");
   L.push(["Khách tiềm năng", kh ? `${fmtInt(kh)} doanh nghiệp tiềm năng trong 30 km (${hot} khách nóng); ngành chính: ${topInd || "chưa phân ngành"}. Giao đội bán gọi, ghé theo thứ tự khách nóng trước; mời tham dự ${a.ev.length ? a.ev.length + " sự kiện MKT đã lên lịch trong tỉnh" : "buổi lưu động đề xuất tại tỉnh"}.` : "Chưa có doanh nghiệp tiềm năng có định vị quanh điểm này: bổ sung danh sách từ OSM, hiệp hội vận tải, khu công nghiệp."]);
   if(a.buyers || a.loy) L.push(["Khách đã mua", `${a.buyers ? fmtInt(a.buyers.n) + " xe Đô Thành đã bán trong tỉnh 2023–2026" : ""}${a.loy ? "; " + a.loy.repeat + " khách mua lại" : ""}. Chăm sóc theo năm mua (thu cũ đổi mới, kiểm tra xe, giới thiệu bạn), mục tiêu mua lại 8%.`]);
@@ -250,7 +263,7 @@ function md_(name){
   const D = ownPoints().concat(newPoints()), d = name ? D.find(x => fold(x.name).includes(fold(name)) || fold(name).includes(fold(x.name))) : null;
   if(!d) return "# Chiến trường\nChọn một đại lý hoặc điểm đề xuất (ví dụ: *chiến lược mặt trận Trường Vũ*). Mở **Chiến trường 2D** để xem bản đồ chi tiết.";
   const a = analyse(d), L = strategy(a);
-  return `# Mặt trận ${d.name} (${d.province})\n_Đối thủ trong 25 km: ${a.n25}; ${Object.entries(a.byB).sort((x, y) => y[1].n25 - x[1].n25).slice(0, 4).map(([k, o]) => brandName(k) + " " + o.n25).join(", ") || "không có"}._\n\n${L.map(([t, x]) => `- **${t}:** ${x}`).join("\n")}\n\n[Mở showroom trên Google Maps](${(d.isNew || d.k === "new" ? gm(d.lat, d.lng) : gmP(d.full || d.name, d.gm ? d.gm[0] : d.lat, d.gm ? d.gm[1] : d.lng)).replace(/\(/g, "%28").replace(/\)/g, "%29")})`;
+  return `# Mặt trận ${d.name} (${d.province})\n_Đối thủ trong 25 km: ${a.n25}; ${Object.entries(a.byB).sort((x, y) => y[1].n25 - x[1].n25).slice(0, 4).map(([k, o]) => brandName(k) + " " + o.n25).join(", ") || "không có"}._\n\n${L.map(([t, x, m]) => `- **${t}:** ${m || x}`).join("\n")}\n\n[Mở showroom trên Google Maps](${(d.isNew || d.k === "new" ? gm(d.lat, d.lng) : gmP(d.full || d.name, d.gm ? d.gm[0] : d.lat, d.gm ? d.gm[1] : d.lng)).replace(/\(/g, "%28").replace(/\)/g, "%29")})`;
 }
 function open(prov, dealer){ if(prov !== undefined) S.prov = prov || ""; sel.value = S.prov; draw(); if(dealer){ const i = (S.dts || []).findIndex(x => fold(x.name).includes(fold(dealer))); const s = dlg.querySelector("#warDealer"); if(i >= 0 && s){ s.value = i; strat(); } } if(!dlg.open) dlg.showModal(); }
 dlg.addEventListener("click", e => { const t = e.target;
