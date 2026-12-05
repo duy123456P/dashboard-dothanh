@@ -85,12 +85,14 @@ function render(){
   <div class="p27tabs" id="p27tabs">${[["e", "Ma trận ưu tiên (Eisenhower)"], ["d", "Đại lý"], ["n", "Công nợ quá hạn"], ["m", "Model & nhập CKD"], ["k", "Lộ trình 5.000 xe · 7%"], ["c", "Phủ 63 tỉnh cũ 2027"]].map(([k, t]) => `<button type="button" data-t="${k}">${t}</button>`).join("")}</div><div id="p27body"></div>
   <p class="tiny muted">Phân nhóm Eisenhower: <b>khẩn</b> = tồn &gt; 3 tháng bán, hoặc ≥ 10% xe quá 180 ngày, hoặc có xe quá 365 ngày; <b>quan trọng</b> = vốn DAC tại đại lý ≥ 3% tổng hoặc tồn ≥ 40 xe. Xe MBTB không có ngày thanh toán 10% nên không tính tuổi. Model không có trong bảng giá: ${Object.entries(P.noPrice).map(([k, n]) => esc(k) + " " + n).join(", ") || "không"} (không tính giá trị).</p>`;
   const tab = store.get("tab") || "e", body = sec.querySelector("#p27body");
+  let cheered = false;
+  const cheer = el => { if(cheered || !CV.fx) return; cheered = true; const r = el.getBoundingClientRect(); CV.fx.celebrate(r.left + r.width / 2, Math.max(120, r.top - 40), 3); };
   const show = t => { store.set("tab", t); sec.querySelectorAll("#p27tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
     body.innerHTML = t === "e" ? eisen() : `<div style="overflow-x:auto">${t === "d" ? dealerTbl() : t === "n" ? `<p class="small">Báo cáo công nợ trong hạn và quá hạn của kế toán đến <b>${dd(A.asOf)}</b> (${esc(A.source)}). HĐMB: <b>${A.MB.n} xe, còn nợ ${ty(A.MB.amt)}</b>, quá hạn ${A.MB.over} xe ${ty(A.MB.overAmt)}; hạn thanh toán ${A.terms.MB} ngày từ ngày xuất kho. MBTB: ${A.MBTB.n} xe, ước ${ty(A.MBTB.amt)} (giá bán cho đại lý × 95%, báo cáo chưa có số tiền), quá hạn ${A.MBTB.over} xe; hạn ${A.terms.MBTB} ngày. Tồn tại đại lý: HĐMB ${S.mb} xe, MBTB ${S.mbtb} xe → phần còn lại đại lý đã thanh toán đủ (cần kế toán xác nhận MBTB).${A.guess ? " Mã đại lý ghép theo giả định: " + Object.values(A.guess).join("; ") + "." : ""}</p>` + debtTbl() : t === "m" ? modelTbl() : ""}</div>` + (t === "k" ? marketBlk() : t === "c" ? coverBlk() : "");
     const cv = body.querySelector("#c63csv"); if(cv) cv.onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([c63Csv()], {type: "text/csv;charset=utf-8"})); a.download = "phu-63-tinh-cu-2027.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
     const mp = body.querySelector("#c63map"); if(mp) mp.onclick = () => CV.openBattle ? CV.openBattle("") : null; };
   CV.openCover63 = () => { show("c"); sec.scrollIntoView({behavior: "smooth", block: "start"}); };
-  sec.querySelector("#p27tabs").addEventListener("click", e => { const b = e.target.closest("button"); if(b) show(b.dataset.t); });
+  sec.querySelector("#p27tabs").addEventListener("click", e => { const b = e.target.closest("button"); if(b){ show(b.dataset.t); if(b.dataset.t === "k" || b.dataset.t === "c") cheer(b); } });   // mốc 5.000 xe, phủ 63 tỉnh: pháo hoa 1 lần mỗi phiên
   sec.querySelector("#p27rate").addEventListener("change", e => { store.set("rate", +e.target.value || 0); render(); });
   show(tab);
 }
