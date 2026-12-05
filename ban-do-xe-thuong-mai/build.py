@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 rd = lambda f: open(os.path.join(HERE, f), encoding="utf-8").read()
 
 MODULES = ["ops.js", "lens.js", "lyhoc.js", "legal.js", "comp.js", "hud.js", "sales.js", "reconcile.js", "fc.js", "glossary.js", "model.js", "inv.js", "tx.js",
-           "audit.js", "board.js", "warplan.js", "radar.js", "policy.js", "market.js", "customers.js", "plan27.js", "cashflow.js", "inputs.js", "controls.js", "battle.js", "updater.js", "research.js", "competitiveness.js", "ben-offline.js", "layout.js"]
+           "audit.js", "board.js", "warplan.js", "radar.js", "policy.js", "market.js", "customers.js", "plan27.js", "cashflow.js", "inputs.js", "controls.js", "battle.js", "updater.js", "research.js", "competitiveness.js", "ben-offline.js", "layout.js", "fx.js"]
 DATA = {  # placeholder → file JSON (nhúng dạng thẻ <script type="application/json"> hoặc hằng trong module)
     "GEO": "vn34.geojson", "DATA": "provinces.json", "NETWORK": "network.json", "PRICELIST": "pricelist.json", "PRODUCTS": "products.json",
     "INFRA": "infra.json", "SOURCES": "sources.json", "COMPNET": "compnet.json", "TX": "tx.json", "PS": "provstats.json", "FG": "factory.json",
@@ -85,6 +85,8 @@ def main():
     page = page.replace("/*__OPS_JS__*/", minify("\n;\n".join(js), "js"))
     vend = rd("vendor/three-r147-bundle.min.js"); assert "</script" not in vend.lower()
     page = page.replace("/*__THREE__*/", vend)
+    pfx = rd("vendor/pixelfx-dac.min.js"); assert "</script" not in pfx.lower()
+    page = page.replace("/*__PIXELFX__*/", pfx)   # pixelfx (MIT): hiệu ứng pixel, đóng gói bằng tools_pixelfx.sh
     for k, f in DATA.items():
         ph = "/*__%s__*/" % k; assert page.count(ph) == 1, ph; page = page.replace(ph, js_json(f))
     for k, (f, mt) in IMAGES.items():

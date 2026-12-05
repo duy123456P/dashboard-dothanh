@@ -389,6 +389,13 @@ Chạy cuối: gom các khối dưới bản đồ thành nhóm thu gọn (radar
 - Công cụ Ben: không có
 - Hook `CV`: `openGroup`
 
+
+### 8.29 `fx.js`: Hiệu ứng pixel (pixelfx, MIT)
+Lớp canvas `#fxLayer` cố định trên cùng (không nhận chuột), 1 pixel hiệu ứng = 3 px màn hình. Ba khoảnh khắc: mở màn bản đồ (pixel-dissolve navy, lộ dần), bấm tỉnh hoặc đại lý trên bản đồ 3D (collect-burst cyan hoặc vàng), mốc kế hoạch 2027 khi mở tab "Lộ trình 5.000 xe" hoặc "Phủ 63 tỉnh cũ" (firework-burst cyan/teal, lõi vàng; 1 lần mỗi phiên). Vòng vẽ chỉ chạy khi có hiệu ứng; tắt theo `prefers-reduced-motion`, nút "Hiệu ứng" trên thanh công cụ (nhớ `dac.fx.on`), lệnh Ben "tắt hiệu ứng" / "bật hiệu ứng".
+
+- Thư viện: `vendor/pixelfx-dac.min.js` (đóng gói bằng `tools_pixelfx.sh`), nhúng qua `/*__PIXELFX__*/`.
+- Hook `CV`: `fx` (`burst`, `celebrate`, `intro`, `set`, `on`, `active`); sự kiện `cv:fx` (`pick`, `intro`, `celebrate`).
+- Test: `tests/fx.js`.
 ### 8.0 Lõi `template.html`
 Dữ liệu và tính toán (`load/save`, `mergeRows`, `compute`, `METRICS`), cảnh 3D (mục 5), hồ sơ tỉnh (`renderDossier`, `frontCard`, `renderMatrix`), đại lý (`renderCenters`), xếp hạng (`renderRank`), bảng dữ liệu (CSV/JSON/dán: `toCsv`, `parseCsv`, `applyText`), Ben (`askAi`, `pickTools`, `buildReport`, `instantReport`, `mdToHtml`, `dataSnapshot`, `rules`), đề xuất đại lý (`scoreSites`, `buildSites`), hạ tầng (`buildInfra`), hạng mục khách hàng (`buildCustPins`).
 

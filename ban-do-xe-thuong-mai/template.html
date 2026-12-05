@@ -939,8 +939,9 @@ async function initScene(){
   stage.addEventListener("pointermove", onMove); stage.addEventListener("pointerleave", () => { mouse.inside = false; setHover(null); showTip(null); });
   let down = null;
   stage.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
-  stage.addEventListener("pointerup", e => { if(down && Math.hypot(e.clientX-down[0], e.clientY-down[1]) < 5) onClick(); down = null; });
+  stage.addEventListener("pointerup", e => { if(down && Math.hypot(e.clientX-down[0], e.clientY-down[1]) < 5) onClick(e); down = null; });
   document.getElementById("loadmsg").hidden = true;
+  setTimeout(() => document.dispatchEvent(new CustomEvent("cv:fx", {detail: {k: "intro"}})), 0);
   introT0 = matchMedia("(prefers-reduced-motion: reduce)").matches ? -1e9 : performance.now();
   buildPins(); buildBars(); drawOverlay(); buildInfra(); buildSites();
   // vẽ theo nhu cầu: mọi thao tác, thay đổi góc nhìn đánh thức vòng vẽ; để yên 1,5 giây thì nghỉ (vẽ an toàn 1 lần/giây)
@@ -1201,7 +1202,8 @@ function setHover(n){
   if(n && !pinned && !ISLANDS[n]){ selected = n; renderDossier(); highlightRow(); }
   stage.style.cursor = n ? "pointer" : "";
 }
-function onClick(){
+function onClick(e){
+  if(e && (hoverPlace || (hoverName && !ISLANDS[hoverName]))) document.dispatchEvent(new CustomEvent("cv:fx", {detail: {k: "pick", x: e.clientX, y: e.clientY, kind: hoverPlace ? "dealer" : "prov"}}));
   if(hoverPlace){ const u = hoverPlace.map || gmapUrl(hoverPlace); if(u) window.open(u, "_blank", "noopener"); }
   if(!hoverName || ISLANDS[hoverName]) return;
   if(pinned && selected === hoverName){ pinned = false; renderDossier(); needOverlay = true; }
@@ -2533,6 +2535,7 @@ function init(){
 init();
 })();
 </script>
+<script>/*__PIXELFX__*/</script>
 <script>
 /*__OPS_JS__*/
 </script>
