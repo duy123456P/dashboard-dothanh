@@ -18,6 +18,8 @@ const {chromium} = require('playwright');
       stars: [...document.querySelectorAll('#warDealer option')].filter(o => /Tỉnh cũ/.test(o.textContent)).length, br: CV.plan27.bridge.some(b => b.k === 'cover63'), md: /Hải Dương/.test(md) && /Hải Phòng/.test(md)}; });
   console.log('cover63', JSON.stringify(c63));
   if (c63.rows !== 63 || c63.sum !== 63 || c63.old !== 63 || !c63.br || !c63.md) errs.push('cover63 sai: ' + JSON.stringify(c63));
+  const nw = await p.evaluate(() => { const m = window.__CV.battleMd('Hùng Tuyến'), t = window.__CV.battleMd('Trường Vũ'); return {qsc: /QSC Hồng An/.test(m) && /Tin mới mặt trận/.test(m), nso: /nso\.gov\.vn/.test(t), far: !/QSC Hồng An/.test(t)}; });
+  console.log('news', JSON.stringify(nw)); if (!nw.qsc || !nw.nso || !nw.far) errs.push('tin mặt trận sai: ' + JSON.stringify(nw));
   await p.evaluate(() => { window.__CV.openBattle('TP. Hồ Chí Minh'); }); await p.waitForTimeout(800); await p.screenshot({path: 'w2.png'});
   const t = await p.evaluate(() => { const d = document.getElementById('warStrat'); return d ? d.innerText.slice(0, 2500) : 'NO'; });
   console.log(t);
