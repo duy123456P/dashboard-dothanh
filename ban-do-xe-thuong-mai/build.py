@@ -26,7 +26,7 @@ DATA = {  # placeholder → file JSON (nhúng dạng thẻ <script type="applica
     "GEO": "vn34.geojson", "DATA": "provinces.json", "NETWORK": "network.json", "PRICELIST": "pricelist.json", "PRODUCTS": "products.json",
     "INFRA": "infra.json", "SOURCES": "sources.json", "COMPNET": "compnet.json", "TX": "tx.json", "PS": "provstats.json", "FG": "factory.json",
     "INV": "inventory.json", "SALES": "sales.json", "COMP": "competitors.json", "LEGAL": "legal.json", "CUST": "customers.json", "MKT": "mkt2027.json", "DEBT": "debt2026.json", "BMEDIA": "brandmedia.json", "NEIGH": "neighbors.json", "RECON": "reconcile.json"}
-INLINE = {"radar.js": ("/*__RADAR__*/null", "radar.json"), "policy.js": ("/*__BONUS__*/null", "bonus2026.json"), "market.js": ("/*__MARKET__*/null", "market2026.json"), "plan27.js": ("/*__PLAN__*/null", "plan2027.json"), "battle.js": ("/*__OLD63__*/null", "old63.json")}
+INLINE = {"radar.js": ("/*__RADAR__*/null", "radar.json"), "policy.js": ("/*__BONUS__*/null", "bonus2026.json"), "market.js": ("/*__MARKET__*/null", "market2026.json"), "plan27.js": ("/*__PLAN__*/null", "plan2027.json"), "battle.js": ("/*__OLD63__*/null", "old63.json"), "lens.js": ("/*__DEMOG__*/null", "demog.json")}
 IMAGES = {"LOGO": ("logo-dothanh.png", "image/png"), "BBHLOGO": ("logo-bbh.png", "image/png"), "RELIEF": ("relief.webp", "image/webp"), "HEIGHT": ("height.webp", "image/webp")}
 
 FONTS = [("Be Vietnam Pro", "be-vietnam-pro", (400, 500, 600, 700)), ("Chakra Petch", "chakra-petch", (500, 600, 700))]
@@ -59,6 +59,21 @@ def minify(code, loader):
     if r.returncode: raise SystemExit("esbuild lỗi (%s):\n%s" % (loader, r.stderr.decode()[:2000]))
     return r.stdout.decode()
 
+FRESH_KEYS = ("asOf", "updated", "checked", "retrieved", "sourceUpdated")
+def fresh():
+    """Bảng độ mới: ngày dữ liệu của từng file JSON + thời điểm dựng (nút "Cập nhật", updater.js)."""
+    import datetime
+    o = {}
+    for f in sorted(set(DATA.values()) | {v[1] for v in INLINE.values()} | {"market2026.json", "demog.json"}):
+        try: d = json.loads(rd(f))
+        except Exception: continue
+        if isinstance(d, dict):
+            v = next((d[k] for k in FRESH_KEYS if isinstance(d.get(k), str)), None)
+            if f == "competitors.json" and isinstance(d.get("news"), dict): o["competitors.news.json"] = d["news"].get("asOf")
+            if v: o[f] = v
+    tz = datetime.timezone(datetime.timedelta(hours=7))
+    return json.dumps({"built": datetime.datetime.now(tz).strftime("%Y-%m-%dT%H:%M:%S+07:00"), "files": o}, ensure_ascii=False)
+
 def main():
     js = []
     for m in MODULES:
@@ -66,6 +81,7 @@ def main():
         assert "</script" not in src.lower(), m
         if m in INLINE:
             ph, f = INLINE[m]; assert ph in src, (m, ph); src = src.replace(ph, js_json(f))
+        if "/*__FRESH__*/null" in src: src = src.replace("/*__FRESH__*/null", fresh())
         js.append(src)
     page = rd("template.html").replace("<!--__OPS_SECTION__-->", rd("ops.html")).replace("<!--__OPS_BEN__-->", rd("ops-ben.html"))
     import re

@@ -396,6 +396,15 @@ Lớp canvas `#fxLayer` cố định trên cùng (không nhận chuột), 1 pixe
 - Thư viện: `vendor/pixelfx-dac.min.js` (đóng gói bằng `tools_pixelfx.sh`), nhúng qua `/*__PIXELFX__*/`.
 - Hook `CV`: `fx` (`burst`, `celebrate`, `intro`, `set`, `on`, `active`); sự kiện `cv:fx` (`pick`, `intro`, `celebrate`).
 - Test: `tests/fx.js`.
+
+### 8.30 Lớp `danso` (lens.js + `demog.json`): Dân số – tuổi, giới tính, lao động
+Hồ sơ tỉnh: cơ cấu 0-14/15-64/65+ (thanh tỷ lệ), chỉ số già hóa (người 60+ / 100 trẻ 0-14), tỷ số phụ thuộc chung, trẻ, già, tỷ số giới tính, % nữ (DSGK 01/4/2024); dân số, thành thị, TFR, tuổi thọ, di cư thuần, lực lượng lao động, đào tạo, phi chính thức (Niên giám 2025 sơ bộ); lực lượng lao động theo nhóm tuổi, lao động theo ngành, nghề nghiệp (Báo cáo LĐVL 2024, theo vùng); bảng "độ tuổi nào làm ngành nào" cấp cả nước (15-24 so với toàn bộ). Gợi ý bán xe tải gắn nhãn Giả định. Tỉnh mới gộp: cộng dồn số tuyệt đối, tỷ lệ bình quân gia quyền (già hóa theo số trẻ 0-14, giới tính tính lại từ số nam, nữ). Bảng chéo tuổi × ngành cấp tỉnh: chưa có.
+- Lớp `xahoi` có tóm tắt và nút sang lớp `danso`; bản đồ tô theo `METRICS.aging` (ẩn), có thêm `METRICS.dep`.
+- Ben: `show_lens` lens `danso` (lệnh "hiện cơ cấu tuổi …", "già hóa", "giới tính", "lao động"); `get_indicators` có khối `dan_so`.
+- Dựng dữ liệu: `tools_demog_parse.py`, `tools_demog.py` (README). Test: `tests/demog.js`.
+
+### 8.31 Nút "Cập nhật" (updater.js): độ mới dữ liệu
+`build.py` ghi `FRESH` (thời điểm dựng + ngày số liệu của từng file JSON: asOf, updated, checked, retrieved) vào `updater.js`. Nút **Cập nhật** trên thanh công cụ hiện số mục cũ, tô nổi khi hôm nay chưa bấm; Trung tâm cập nhật có mục 0 "Độ mới dữ liệu" theo 6 nhóm: thị trường, đối thủ, chính phủ, dân số (nguồn công khai, Ben làm mới), khách hàng, nội bộ (Data Master). Có liên kết bản trực tuyến mới nhất, nút tải lại khi mở trong Claude. Tác vụ chạy mỗi sáng (phiên cloud mới) chưa bật: cần anh cho phép tạo tác vụ định kỳ. Hook `CV`: `freshness()`, `updBadge()`; Ben `kiem_tra_cap_nhat` báo độ mới trước khi kiểm tra link.
 ### 8.0 Lõi `template.html`
 Dữ liệu và tính toán (`load/save`, `mergeRows`, `compute`, `METRICS`), cảnh 3D (mục 5), hồ sơ tỉnh (`renderDossier`, `frontCard`, `renderMatrix`), đại lý (`renderCenters`), xếp hạng (`renderRank`), bảng dữ liệu (CSV/JSON/dán: `toCsv`, `parseCsv`, `applyText`), Ben (`askAi`, `pickTools`, `buildReport`, `instantReport`, `mdToHtml`, `dataSnapshot`, `rules`), đề xuất đại lý (`scoreSites`, `buildSites`), hạ tầng (`buildInfra`), hạng mục khách hàng (`buildCustPins`).
 
