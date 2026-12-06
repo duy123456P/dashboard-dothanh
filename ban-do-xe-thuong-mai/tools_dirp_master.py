@@ -7,7 +7,7 @@ có baseline, chi phí quảng cáo, attribution, đối soát, AI Agent có ph�
 - Bảng giao dịch: 1 chuỗi ví dụ (chữ nghiêng xanh) nối mã xuyên suốt từ lead đến hóa đơn, công nợ, dịch vụ, clawback.
 - Tên sheet, tên cột snake_case tiếng Anh (giữ theo file mẫu, chuyển thẳng sang PostgreSQL/Prisma); giải thích tiếng Việt ở chú thích tiêu đề,
   sheet 02_data_dictionary.
-Dùng: python3 tools_dirp_master.py <ra.xlsx>"""
+Dùng: python3 tools_dirp_master.py <ra.xlsx> [--users danh_sach_nhan_su.xlsx]"""
 import json, os, re, sys, unicodedata, datetime
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -19,6 +19,7 @@ from openpyxl.formatting.rule import FormulaRule
 HERE = os.path.dirname(os.path.abspath(__file__))
 J = lambda f: json.load(open(os.path.join(HERE, f), encoding="utf-8"))
 OUT = sys.argv[1]
+USERS_XLSX = sys.argv[sys.argv.index("--users") + 1] if "--users" in sys.argv else None   # danh sách nhân sự anh gửi
 N, P, PV, PL, B = J("network.json"), J("products.json"), J("provinces.json"), J("plan2027.json"), J("bonus2026.json")
 COMP, CNET = J("competitors.json"), J("compnet.json")
 ROWS_F = 1000                      # số dòng kéo sẵn công thức
@@ -100,7 +101,7 @@ fko = lambda s: "fko:" + s
 
 # =====================================================================  10 – DANH MỤC (MASTER DATA)
 regs = {"Miền Bắc": "MB", "Miền Trung - Tây Nguyên": "MT", "Miền Nam": "MN", "Miền Tây": "MTY"}
-sheet("10_regions", "Danh mục", "Miền kinh doanh", [("region_id", "pk", 10, "MB, MT, MN, MTY", None), ("region_name", "in", 26, "", None), ("manager_user_id", fko("16_users"), 14, "Giám đốc vùng", None)],
+sheet("10_regions", "Danh mục", "Miền kinh doanh", [("region_id", "pk", 10, "MB, MT, MN, MTY", None), ("region_name", "in", 26, "", None), ("manager_user_id", fko("16_users"), 14, "Giám đốc vùng (08_org_positions CV-VG-xx)", None)],
       [[v, k, None] for k, v in regs.items()], "Kinh doanh", "Khi đổi cơ cấu", "Có sẵn")
 pv_id, rows = {}, []
 for i, p in enumerate(PV, 1):
@@ -157,39 +158,173 @@ def old_of(d):
     return best
 rows = [[dl_id[d["name"]], d["name"], d.get("salesKey") or "", d["tier"], parent(d), regs.get(d["region"], ""), pv_id.get(d["province"], ""), old_of(d),
          re.sub(r"(Nhà|nhà)\s+(ông|bà)\s+[^,]+", r"\1 riêng", d.get("addr") or ""), d["lat"], d["lng"], "HĐMB", "ACTIVE", None, None] for d in dealers]
-sheet("13_dealers", "Danh mục", "Đại lý cấp 1, cấp 2 (50 điểm; thêm điểm mới vào cuối, không đổi mã cũ). Ô vàng: cần anh xác nhận đại lý cấp 1 quản lý",
+sheet("13_dealers", "Danh mục", "Đại lý cấp 1, cấp 2 (50 điểm; thêm điểm mới vào cuối, không đổi mã cũ). Cấp 2 chưa gắn cấp 1 thì để trống: chính là đại lý cấp 2",
       [("dealer_id", "pk", 9, "DL001…; không tái sử dụng mã đã ngừng", None), ("dealer_name", "in", 30, "Tên giao dịch", None), ("report_name", "opt", 16, "Tên viết tắt trong TDBH, file thưởng", None),
-       ("tier", "in", 6, "C1 / C2", None), ("parent_dealer_id", fko("13_dealers"), 12, "Cấp 2 ghi mã cấp 1 quản lý", None), ("region_id", fk("10_regions"), 9, "", None),
+       ("tier", "in", 6, "C1 / C2", None), ("parent_dealer_id", fko("13_dealers"), 12, "Cấp 2 có cấp 1 quản lý thì ghi mã cấp 1; trống = đại lý cấp 2 (không qua cấp 1)", None), ("region_id", fk("10_regions"), 9, "", None),
        ("province_id", fk("11_provinces"), 10, "Tỉnh mới", None), ("old_province_id", fk("12_old_provinces"), 12, "Tỉnh cũ (phủ 63 tỉnh)", None), ("address", "in", 44, "Địa chỉ doanh nghiệp (không ghi tên người)", None),
        ("lat", "opt", 10, "", "0.000000"), ("lng", "opt", 10, "", "0.000000"), ("main_contract_type", "opt", 12, "HĐMB / MBTB / Ký gửi", None),
        ("status", "in", 11, "ACTIVE / PAUSED / CLOSED / PLANNED", None), ("start_date", "opt", 11, "", D), ("manager_user_id", fko("16_users"), 13, "Người quản lý đại lý", None)],
       rows, "Phát triển đại lý", "Khi có thay đổi", "Có sẵn")
-_w = wb["13_dealers"]
-for rr in range(2, _w.max_row + 1):
-    if _w.cell(rr, 4).value == "C2" and not _w.cell(rr, 5).value:
-        _w.cell(rr, 5).fill = YEL; _w.cell(rr, 5).comment = Comment("Cần anh xác nhận đại lý cấp 1 quản lý điểm này", "DAC")
 pick("13_dealers", "tier", ["C1", "C2"]); pick("13_dealers", "status", ["ACTIVE", "PAUSED", "CLOSED", "PLANNED"]); pick("13_dealers", "main_contract_type", ["HĐMB", "MBTB", "Ký gửi"])
 sheet("14_service_stations", "Danh mục", "Trạm dịch vụ ủy quyền", [("station_id", "pk", 9, "TR01…", None), ("station_name", "in", 34, "", None), ("province_id", fk("11_provinces"), 10, "", None),
       ("dealer_id", fko("13_dealers"), 10, "Nếu trạm thuộc đại lý", None), ("address", "in", 44, "", None), ("lat", "opt", 10, "", "0.000000"), ("lng", "opt", 10, "", "0.000000"), ("is_3s", "opt", 7, "Có / Không", None)],
       [[f"TR{s['id']:02d}", s["name"], pv_id.get(s["province"], ""), "", s.get("address", ""), s["lat"], s["lng"], ""] for s in N["stations"]], "Dịch vụ", "Khi có thay đổi", "Có sẵn")
 
+# ---- SƠ ĐỒ TỔ CHỨC theo "Đô Thành AI Company" (136 AI, 16 khối; data_src/ai136.json) + nhân sự thật (--users: Báo cáo danh sách lao động)
+AI = J("data_src/ai136.json")["K"]
+KCODE = [k["a"][0]["id"].split("-")[0] for k in AI]           # DH, KD, VG, DL, FL, MK, CS, DV, PT, KH, TT, TC, PC, PL, NS, IT
+HEAD_TITLE = "PGĐ Khối Kinh doanh"
+DEPTS = [(c, k["name"], "" if c == "DH" else "DH", k["rev"], len(k["a"])) for c, k in zip(KCODE, AI)]
+REV = {c: r for c, _, _, r, _ in DEPTS}
+sheet("09_departments", "Tổ chức", "16 khối theo sơ đồ 136 AI của anh Duy: mỗi khối có một vị trí duyệt (quản lý khối); trên các khối là PGĐ Khối Kinh doanh",
+      [("department_id", "pk", 9, "Mã khối = tiền tố mã AI (DH-01…)", None), ("department_name", "in", 32, "Tên theo sơ đồ 136 AI", None), ("parent_department_id", fko("09_departments"), 9, "", None),
+       ("manager_position", "in", 28, "Vị trí duyệt của khối (theo sơ đồ)", None), ("ai_agents", "in", 7, "Số AI trong khối", INT),
+       ("manager_user_id", fko("16_users"), 12, "Người đang giữ vị trí (từ 08_org_positions; khối 4 vùng: vùng đầu tiên có người)", None), ("staffing", "f", 22, "", None)],
+      [list(d) + [None, None] for d in DEPTS], "Khối Kinh doanh", "Khi đổi cơ cấu", "Sơ đồ 136 AI")
+
+# vai trò: cấp duyệt 3 PGĐ Khối · 2 quản lý khối/vùng · 1 phó phòng, tổ trưởng (khi được ủy quyền), quản lý đại lý · 0 nhân viên
 ROLES = [
- ("BOD", "Ban Giám đốc", "Xem toàn bộ; duyệt mức Critical", "ALL"), ("SALES_DIR", "Giám đốc kinh doanh khối", "Duyệt High: giá, chính sách, ngân sách, clawback L3", "ALL"),
- ("REGION_MGR", "Giám đốc vùng", "Duyệt Medium trong vùng; gán lại đại lý, lead", "REGION"), ("DEALER_MGR", "Quản lý đại lý", "Duyệt lead bị từ chối, lịch hẹn, báo giá trong đại lý", "DEALER"),
- ("SALES", "Tư vấn bán hàng (TVBH)", "Lead, lịch hẹn, lái thử, báo giá của mình", "OWN"), ("BDC", "BDC / Telesales", "Gọi lead, đặt lịch; không sửa giá", "REGION"),
- ("MKT", "Marketing", "Chiến dịch, ngân sách, nguồn lead; đề xuất dừng chiến dịch", "ALL"), ("TRADE", "Trade marketing", "Khuyến mãi, POSM, trưng bày; duyệt baseline khuyến mãi", "ALL"),
- ("SVC_ADV", "Cố vấn dịch vụ", "Lệnh sửa chữa, bảo hành", "DEALER"), ("TECH", "Kỹ thuật viên", "Công việc trong lệnh sửa chữa", "DEALER"), ("PARTS", "Phụ tùng", "Nhập, xuất phụ tùng", "DEALER"),
- ("ACC", "Kế toán", "Hóa đơn, thu tiền, công nợ; xác nhận công nợ", "ALL"), ("FIN_MGR", "Trưởng tài chính", "Duyệt hoàn tiền, clawback, hạn mức công nợ", "ALL"),
- ("CSKH", "Chăm sóc khách hàng", "Khảo sát NPS/CSAT, khiếu nại, nhắc bảo dưỡng", "ALL"), ("DATA", "Quản trị dữ liệu", "Danh mục, quy tắc chất lượng, đối soát", "ALL"),
- ("AI_AGENT", "AI Agent (hệ thống)", "Chỉ hành động theo 03_approval_matrix; mọi hành động ghi 92_ai_agent_actions", "ALL")]
-sheet("15_roles", "Danh mục", "Vai trò và phạm vi dữ liệu (RBAC). Phạm vi: ALL / REGION / DEALER / OWN", [("role_id", "pk", 12, "", None), ("role_name", "in", 26, "", None), ("permissions", "in", 54, "Được làm gì", None), ("data_scope", "in", 10, "", None)],
-      [list(r) for r in ROLES], "Quản trị dữ liệu", "Khi đổi quy trình", "Có sẵn")
-sheet("16_users", "Danh mục", "Người dùng hệ thống. Họ tên, email, SĐT là dữ liệu nhân sự nội bộ (PII)", [("user_id", "pk", 9, "U0001… (mã nhân sự)", None), ("full_name", "pii", 22, "", None), ("role_id", fk("15_roles"), 11, "", None),
-      ("dealer_id", fko("13_dealers"), 10, "Nhân sự của đại lý", None), ("region_id", fko("10_regions"), 9, "", None), ("email", "piio", 24, "", None), ("phone", "piio", 13, "", "@"),
-      ("backup_user_id", fko("16_users"), 12, "Người thay khi vắng (dùng cho SLA)", None), ("status", "in", 10, "ACTIVE / INACTIVE", None), ("start_date", "opt", 11, "", D)],
-      [EX("U0001", "(họ tên TVBH)", "SALES", "DL001", "MN", "tvbh@daily.vn", "", "U0002", "ACTIVE", "01/03/2025"),
-       EX("U0002", "(họ tên quản lý đại lý)", "DEALER_MGR", "DL001", "MN", "ql@daily.vn", "", "", "ACTIVE", "01/01/2024")], "Nhân sự", "Hằng tháng", "Nhân sự nhập", "Hạn chế (PII)")
+ ("HEAD_SALES", "PGĐ Khối Kinh doanh", 3, "DH", "Duyệt cấp cuối mọi việc HIGH, CRITICAL của khối; vượt thẩm quyền khối thì trình Ban Tổng giám đốc bằng văn bản", "ALL"),
+ ("DEPT_MGR", "Quản lý khối (trưởng phòng, kế toán trưởng, phụ trách)", 2, None, "Duyệt cấp 1 việc thuộc khối mình (owner_department_id ở 03_approval_matrix) trong hạn mức phân quyền; vượt hạn mức chuyển PGĐ Khối", "DEPARTMENT"),
+ ("REGION_MGR", "Giám đốc vùng / khu vực", 2, "VG", "Như quản lý khối, trong phạm vi vùng: kế hoạch, báo giá, lead của đại lý trong vùng", "REGION"),
+ ("DEPUTY", "Phó phòng / Tổ trưởng", 1, None, "Duyệt thay quản lý khối khi được ủy quyền bằng văn bản; còn lại như nhân viên", "DEPARTMENT"),
+ ("STAFF", "Chuyên viên / Nhân viên", 0, None, "Nhập, xử lý, đề xuất trong khối mình; không tự duyệt", "DEPARTMENT"),
+ ("ASSISTANT", "Trợ lý / Thư ký", 0, "DH", "Theo dõi việc, biên bản, văn bản điều hành; không duyệt", "ALL"),
+ ("DEALER_MGR", "Quản lý đại lý (phía đại lý)", 1, None, "Xác nhận trong đại lý: phân lead, lịch hẹn, báo giá theo chính sách, giao xe, tồn kho", "DEALER"),
+ ("SALES", "Tư vấn bán hàng đại lý (TVBH)", 0, None, "Lead, lịch hẹn, lái thử, báo giá của mình", "OWN"), ("SVC_ADV", "Cố vấn dịch vụ (trạm)", 0, "DV", "Lệnh sửa chữa, bảo hành", "DEALER"),
+ ("TECH", "Kỹ thuật viên (trạm)", 0, "DV", "Công việc trong lệnh sửa chữa", "DEALER"),
+ ("AI_AGENT", "AI (136 AI theo sơ đồ)", 0, "IT", "Tự chạy (T) trong nội bộ; Cần duyệt (D) soạn sẵn, người duyệt mới gửi; Tham mưu (R) chỉ đề xuất. Mọi việc ghi 92_ai_agent_actions", "DEPARTMENT")]
+sheet("15_roles", "Tổ chức", "Vai trò và cấp duyệt: 3 PGĐ Khối · 2 quản lý khối/vùng · 1 phó phòng, tổ trưởng, quản lý đại lý · 0 nhân viên. Phạm vi: ALL / DEPARTMENT / REGION / DEALER / OWN",
+      [("role_id", "pk", 12, "", None), ("role_name", "in", 34, "", None), ("approval_level", "in", 8, "0–3", INT), ("department_id", fko("09_departments"), 10, "Trống = theo khối của người dùng", None),
+       ("permissions", "in", 64, "", None), ("data_scope", "in", 11, "", None)], [list(r) for r in ROLES], "Quản trị dữ liệu", "Khi đổi quy trình", "Có sẵn")
+
+# ---- nhân sự (báo cáo danh sách lao động của HCNS). Chỉ lấy mã NV, họ tên, chức danh, khối, liên hệ công việc; KHÔNG lấy ngày sinh, giới tính
+DEPT_BY_TITLE = [(r"pho giam doc", "DH"), (r"tro ly|thu ky", "DH"), (r"giam doc khu vuc|quan ly vung|phu trach vung", "VG"), (r"phat trien dai ly", "DL"),
+                 (r"dich vu va phu tung|bao hanh|ky thuat", "DV"), (r"phu tung|khach hang du an", "PT"), (r"phan tich du lieu", "TT"), (r"cskh|cham soc", "CS"),
+                 (r"su kien|marketing|digital|content", "MK"), (r"kinh doanh|admin", "KD")]
+DEPT_BY_UNIT = [(r"phu tung", "PT"), (r"dich vu", "DV"), (r"marketing", "MK"), (r"dai ly", "DL"), (r"ban giam doc|tro ly|thu ky", "DH"), (r"kinh doanh|ho tro", "KD")]
+REGION_BY_TITLE = [(r"mien bac", "MB"), (r"mien trung|tay nguyen", "MT"), (r"mien nam", "MN"), (r"mien tay", "MTY")]
+def role_of(t):
+    if re.search(r"pho giam doc", t): return "HEAD_SALES", 1
+    if re.search(r"^(quyen )?truong phong", t): return "DEPT_MGR", 2
+    if re.search(r"giam doc khu vuc|quan ly vung|phu trach vung", t): return "REGION_MGR", 2
+    if re.search(r"pho phong|to truong", t): return "DEPUTY", 3
+    if re.search(r"tro ly|thu ky", t): return "ASSISTANT", 4
+    return "STAFF", 4
+# vị trí duyệt của sơ đồ ← chức danh thật (vị trí không có trong bảng = Trống – bổ sung sau)
+POST_FILL = {"DH": [r"^pho giam doc khoi kinh doanh$"], "KD": [r"truong phong kinh doanh"], "DL": [r"truong phong quan ly .*phat trien dai ly"],
+             "MK": [r"pho phong marketing"], "DV": [r"truong phong dich vu va phu tung"], "PT": [r"truong phong dich vu va phu tung"]}
+STAFF, HEAD = [], None
+if USERS_XLSX:
+    from openpyxl import load_workbook
+    ws0 = load_workbook(USERS_XLSX, data_only=True).worksheets[0]
+    hr = next(r for r in range(1, 20) if fold(ws0.cell(r, 4).value) == "ho va ten")
+    H = {fold(ws0.cell(hr, c).value): c for c in range(1, ws0.max_column + 1) if ws0.cell(hr, c).value}
+    col = lambda *ks: next((c for k, c in H.items() if any(x in k for x in ks)), None)
+    cM, cN, cV, cB, cP, cCV, cT = col("mnv"), col("ho va ten"), col("ngay vao"), col("bo phan"), col("phong ban"), col("chuc vu"), col("chuc danh")
+    cTel, cMail = cT + 4, cT + 5            # dưới nhóm "Thông tin liên hệ": SĐT, Email
+    if fold(ws0.cell(hr + 1, cTel).value) != "sdt": cTel, cMail = next(c for c in range(1, ws0.max_column + 1) if fold(ws0.cell(hr + 1, c).value) == "sdt"), next(c for c in range(1, ws0.max_column + 1) if fold(ws0.cell(hr + 1, c).value) == "email")
+    for r in range(hr + 2, ws0.max_row + 1):
+        mnv, name = ws0.cell(r, cM).value, ws0.cell(r, cN).value
+        if not mnv or not name or not re.search(r"[^\W\d_]", str(name)): continue
+        title = str(ws0.cell(r, cT).value or ws0.cell(r, cCV).value or "").strip(); t = fold(title)
+        unit = fold(ws0.cell(r, cB).value) + " " + fold(ws0.cell(r, cP).value)
+        dept = next((d for rx, d in DEPT_BY_TITLE if re.search(rx, t)), None) or next((d for rx, d in DEPT_BY_UNIT if re.search(rx, fold(ws0.cell(r, cB).value))), None) or next((d for rx, d in DEPT_BY_UNIT if re.search(rx, unit)), "DH")
+        if re.search(r"pho phong ho tro", t) and "dich vu" in unit: dept = "DV"
+        role, lvl = role_of(t)
+        reg = next((g for rx, g in REGION_BY_TITLE if re.search(rx, t)), "")
+        sd = ws0.cell(r, cV).value
+        if isinstance(sd, str) and re.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}", sd.strip()): sd = datetime.datetime.strptime(sd.strip(), "%d/%m/%Y")
+        nm = " ".join(w.capitalize() for w in str(name).split())
+        STAFF.append(dict(uid="NV" + str(mnv).strip(), name=nm, title=title, unit=str(ws0.cell(r, cP).value or ""), dept=dept, role=role, lvl=lvl, reg=reg,
+                          tel=str(ws0.cell(r, cTel).value or "").strip(), mail=str(ws0.cell(r, cMail).value or "").strip() or None, start=sd if isinstance(sd, datetime.datetime) else None))
+    HEAD = next((u["uid"] for u in STAFF if u["role"] == "HEAD_SALES" and fold(u["name"]) == "pham van duy"), None)
+HEAD = HEAD or "U0001"
+if not STAFF: STAFF = [dict(uid="U0001", name="Phạm Văn Duy", title="Phó Giám đốc khối kinh doanh", unit="", dept="DH", role="HEAD_SALES", lvl=1, reg="", tel="", mail=None, start=None)]
+
+# vị trí: 19 vị trí duyệt theo sơ đồ (Giám đốc vùng tách 4 vùng) + vị trí hiện có của từng nhân sự
+POS, taken = [], set()
+def holder(code, region=None):
+    if code == "DH": return next((u for u in STAFF if u["uid"] == HEAD), None)
+    if code == "VG": return next((u for u in STAFF if u["dept"] == "VG" and u["reg"] == region and u["uid"] not in taken), None)
+    return next((u for u in STAFF if any(re.search(rx, fold(u["title"])) for rx in POST_FILL.get(code, [])) and (u["uid"] not in taken or code == "PT")), None)
+for c, nm, par, rev, n in DEPTS:
+    slots = [(f"CV-{c}-00", rev, None)] if c != "VG" else [(f"CV-VG-{i:02d}", f"Giám đốc vùng {k}", g) for i, (k, g) in enumerate((("Miền Bắc", "MB"), ("Miền Trung – Tây Nguyên", "MT"), ("Miền Nam", "MN"), ("Miền Tây", "MTY")), 1)]
+    for pid, ttl, g in slots:
+        u = holder(c, g)
+        if u: taken.add(u["uid"])
+        st = "Trống – bổ sung sau" if not u else ("Đã có người" if fold(u["title"]).startswith(("truong phong", "pho giam doc", "quan ly vung")) else f"Người phụ trách: {u['title']}")
+        POS.append([pid, c, ttl, 1 if c == "DH" else 2, "" if c == "DH" else "CV-DH-00", g or "", u["uid"] if u else "", st, n if pid.endswith(("-00", "-01")) else None,
+                    "Duyệt các AI của khối" + (" (dùng chung 4 vùng)" if c == "VG" else "")])
+DEPT_MGR_POS = {p[1]: p[0] for p in POS if p[0].endswith("-00")}; DEPT_MGR_POS["VG"] = "CV-DH-00"
+k = {}
+for u in STAFF:
+    if u["uid"] in taken and u["uid"] != HEAD: continue
+    if u["uid"] == HEAD: continue
+    k[u["dept"]] = k.get(u["dept"], 0) + 1
+    note = "Cần anh xác nhận vùng phụ trách" if u["dept"] == "VG" and not u["reg"] else ("Phòng hiện tại: " + u["unit"] if u["unit"] and fold(u["unit"]) not in fold(REV.get(u["dept"], "")) else "")
+    POS.append([f"CV-{u['dept']}-{k[u['dept']] + 10:02d}", u["dept"], u["title"], u["lvl"], "" if u["role"] == "HEAD_SALES" else DEPT_MGR_POS.get(u["dept"], "CV-DH-00"), u["reg"], u["uid"], "Đã có người", None, note])
+sheet("08_org_positions", "Tổ chức", "Sơ đồ tổ chức Khối Kinh doanh: vị trí duyệt của 16 khối theo sơ đồ 136 AI (tên giữ nguyên) và vị trí của từng nhân sự. Vị trí chưa có người: 'Trống – bổ sung sau'",
+      [("position_id", "pk", 11, "CV-<khối>-00 = vị trí duyệt của khối", None), ("department_id", fk("09_departments"), 8, "", None), ("position_title", "in", 40, "", None),
+       ("level", "in", 6, "1 PGĐ · 2 quản lý khối/vùng · 3 phó phòng, tổ trưởng · 4 chuyên viên, nhân viên", INT), ("reports_to_position_id", fko("08_org_positions"), 11, "", None),
+       ("region_id", fko("10_regions"), 7, "", None), ("user_id", fko("16_users"), 10, "Trống = chưa có người", None), ("status", "in", 30, "", None),
+       ("ai_agents", "opt", 7, "Số AI khối này quản lý", INT), ("note", "opt", 34, "", None)], POS, "Nhân sự", "Khi có biến động", "Danh sách lao động + sơ đồ 136 AI")
+_w = wb["08_org_positions"]
+for rr in range(2, _w.max_row + 1):
+    if _w.cell(rr, 8).value == "Trống – bổ sung sau": _w.cell(rr, 8).fill = fill("F8C4C4")
+    elif str(_w.cell(rr, 8).value).startswith("Người phụ trách") or "xác nhận" in str(_w.cell(rr, 10).value or ""): _w.cell(rr, 8).fill = YEL
+w9 = wb["09_departments"]
+mgr = {p[1]: p[6] for p in POS if p[0].endswith("-00")}
+mgr["VG"] = next((p[6] for p in POS if p[0].startswith("CV-VG-0") and p[6]), None)
+for rr in range(2, w9.max_row + 1):
+    c = w9.cell(rr, 1).value; w9.cell(rr, 6, mgr.get(c) or None).font = f_body
+    w9.cell(rr, 7, f"=IF(F{rr}=\"\",\"Trống – bổ sung sau\",COUNTIFS('08_org_positions'!$B$2:$B$500,A{rr},'08_org_positions'!$G$2:$G$500,\"<>\")&\" người\")").font = f_formula
+    if not mgr.get(c): w9.cell(rr, 6).fill = fill("F8C4C4")
+
+UROWS = [[u["uid"], u["name"], u["title"], u["role"], u["dept"], "", u["reg"], u["mail"], u["tel"], None, "ACTIVE", u["start"]] for u in STAFF]
+EXU = [EX("U9001", "(ví dụ: họ tên TVBH đại lý)", "Tư vấn bán hàng", "SALES", "", "DL001", "MN", "tvbh@daily.vn", "", "U9002", "ACTIVE", "01/03/2025"),
+       EX("U9002", "(ví dụ: quản lý đại lý)", "Quản lý đại lý", "DEALER_MGR", "", "DL001", "MN", "", "", "", "ACTIVE", "01/01/2024")]
+sheet("16_users", "Tổ chức", "Người dùng: nhân sự Khối Kinh doanh (mã NV + mã nhân viên HCNS, danh sách 04/12/2026) và nhân sự đại lý. Họ tên, email, SĐT là dữ liệu nội bộ (PII); không lưu ngày sinh, giới tính",
+      [("user_id", "pk", 10, "NV + mã nhân viên HCNS; nhân sự đại lý U…", None), ("full_name", "pii", 24, "", None), ("title", "opt", 34, "Chức danh công việc (HCNS)", None), ("role_id", fk("15_roles"), 11, "", None),
+       ("department_id", fko("09_departments"), 8, "Khối theo sơ đồ 136 AI", None), ("dealer_id", fko("13_dealers"), 9, "Nhân sự đại lý", None), ("region_id", fko("10_regions"), 7, "", None),
+       ("email", "piio", 26, "", None), ("phone", "piio", 13, "", "@"), ("backup_user_id", fko("16_users"), 11, "Người thay khi vắng (SLA, duyệt thay)", None),
+       ("status", "in", 9, "ACTIVE / INACTIVE", None), ("start_date", "opt", 11, "Ngày vào", D)], UROWS + EXU, "Nhân sự", "Khi có biến động", "Danh sách lao động HCNS (--users)", "Hạn chế (PII)")
 pick("16_users", "status", ["ACTIVE", "INACTIVE"])
+_w = wb["16_users"]
+for rr in range(2, _w.max_row + 1):
+    if _w.cell(rr, 5).value == "VG" and not _w.cell(rr, 7).value: _w.cell(rr, 7).fill = YEL; _w.cell(rr, 7).comment = Comment("Cần anh xác nhận vùng phụ trách", "DAC")
+
+# ---- ma trận phê duyệt: quản lý khối (theo sơ đồ) duyệt cấp 1 → PGĐ Khối Kinh doanh (anh Duy) duyệt cấp cuối
+H2 = "PGĐ Khối Kinh doanh (anh Duy)"
+APM = [("AM01", "Gắn tag, tạo việc, gửi nhắc nội bộ", "LOW", "Tự chạy", "IT", "", "", "Ghi nhật ký"),
+       ("AM02", "Gán lại lead do quá SLA / sai khu vực", "MEDIUM", "Tự chạy theo quy tắc", "KD", " (xem lại trong ngày)", "", "Có người dự phòng"),
+       ("AM03", "Gộp 2 hồ sơ khách", "MEDIUM", "Tự chạy khi độ tin cậy ≥ 0,95", "CS", " (dưới 0,95)", "", ""),
+       ("AM04", "Từ chối lead HOT", "HIGH", "Không", "KD", "", "", "Bắt buộc lý do + bằng chứng"),
+       ("AM05", "Giảm giá vượt chính sách trên báo giá", "HIGH", "Không", "KD", " / Giám đốc vùng (trong hạn mức)", H2 + " (vượt hạn mức)", "Theo 57_sales_policies"),
+       ("AM06", "Tăng, giảm ngân sách / tạm dừng chiến dịch", "HIGH", "Chỉ đề xuất", "MK", "", H2 + " (khi đổi tổng ngân sách)", "Đủ ≥ 5 chuyển đổi mới đánh giá"),
+       ("AM07", "Mở / kết thúc khuyến mãi; đổi baseline", "HIGH", "Không", "MK", "", H2, "Phải có baseline"),
+       ("AM08", "Clawback hoa hồng, thưởng", "HIGH", "Không", "KD", " (L1) → Kế toán trưởng (L2)", H2 + " (L3)", "Thiếu bằng chứng = chặn"),
+       ("AM09", "Hoàn tiền khách, đại lý", "CRITICAL", "Không", "TC", "", H2, ""),
+       ("AM10", "Đổi bảng giá, chính sách bán hàng", "CRITICAL", "Không", "KD", "", H2, "Thêm dòng giá mới, không sửa dòng cũ; trình Ban TGĐ bằng văn bản khi vượt thẩm quyền khối"),
+       ("AM11", "Xóa dữ liệu", "CRITICAL", "Không (chỉ đánh dấu)", "IT", "", H2, "Chỉ soft-delete"),
+       ("AM12", "Gửi tin hàng loạt cho khách", "HIGH", "Không", "MK", "", "Trưởng phòng CSKH (kiểm tra đồng ý nhận tin)", "Chỉ khách có 32_consents"),
+       ("AM13", "Xác nhận công nợ đại lý tháng", "HIGH", "Không", "TC", "", H2, "Đại lý ký xác nhận"),
+       ("AM14", "Chốt số liệu tháng ngày 10 (bán lẻ theo hóa đơn)", "HIGH", "Không (DH-06 soạn)", "DH", "", "", "Chỉ khi 95_reconciliation_jobs đạt; PGĐ Khối chốt"),
+       ("AM15", "Kế hoạch tháng, chỉ tiêu đại lý", "HIGH", "Không", "KD", " / Giám đốc vùng", H2, "Tổng chỉ tiêu khớp kế hoạch khối"),
+       ("AM16", "Mở quyền khẩn cấp (break-glass)", "CRITICAL", "Không", "IT", "", H2, "2 người duyệt; hết hạn tự động, đổi khóa sau dùng"),
+       ("AM17", "Mở mới, nâng cấp, loại đại lý", "HIGH", "Không", "DL", "", H2, "Theo tiêu chuẩn đại lý cấp 1"),
+       ("AM18", "Chấm KPI tháng cá nhân, bộ phận, đại lý", "HIGH", "Tự tính (NS-04), không tự chốt", "NS", "", H2, "Theo 07_kpi_rules"),
+       ("AM19", "Duyệt bảo hành gửi nhà máy", "MEDIUM", "Không (DV-05 soạn hồ sơ)", "DV", "", "", ""),
+       ("AM20", "Hỗ trợ xả xe tồn trên 180 ngày, điều chuyển xe", "HIGH", "Chỉ đề xuất (KH-05)", "KH", "", H2, "Có thời hạn, trong ngân sách"),
+       ("AM21", "Đề xuất dừng giao xe đại lý nợ quá hạn", "HIGH", "Chỉ đề xuất (TC-05)", "TC", "", H2, ""),
+       ("AM22", "Ký hợp đồng mua bán, hợp đồng đại lý, nhà cung cấp", "HIGH", "Soạn sẵn (PC-01, PC-04, PC-05)", "PC", "", H2, "Người có thẩm quyền ký"),
+       ("AM23", "Đăng bài, trả lời công khai trên fanpage, Zalo OA, YouTube", "MEDIUM", "Soạn sẵn (MK-04…MK-06)", "MK", "", "", "Đăng đúng bản đã duyệt"),
+       ("AM24", "Kết quả AI chế độ 'Cần duyệt' gửi ra ngoài", "HIGH", "Soạn sẵn", "IT", " của khối sở hữu AI", "", "Theo 90_ai_agents.reviewer_position_id")]
+rows = [[c, a, r, ai, d, (REV[d] + x) if r != "LOW" else "", y, z] for c, a, r, ai, d, x, y, z in APM]
+sheet("03_approval_matrix", "Quy trình", "Ma trận phê duyệt: máy chỉ tự làm việc rủi ro thấp; việc quan trọng do quản lý khối phụ trách (tên vị trí theo sơ đồ 136 AI) duyệt cấp 1, PGĐ Khối Kinh doanh (anh Duy) duyệt cấp cuối",
+      [("action_code", "pk", 9, "", None), ("action", "in", 44, "", None), ("risk_level", "in", 10, "LOW / MEDIUM / HIGH / CRITICAL", None), ("ai_may_do", "in", 22, "", None),
+       ("owner_department_id", fk("09_departments"), 9, "Khối chịu trách nhiệm", None), ("approver_1", "in", 40, "Duyệt cấp 1 (vị trí duyệt của khối)", None), ("approver_2", "opt", 34, "Duyệt cấp cuối", None), ("condition", "opt", 40, "", None)],
+      rows, "Khối Kinh doanh", "Khi đổi quy trình", "Có sẵn")
 
 dong = {"MISSU": "MISSU", "IZ Series": "IZ", "JP Series": "JP", "DAEWOO TRUCKS": "DW"}
 sheet("17_product_lines", "Danh mục", "Dòng xe", [("product_line_id", "pk", 12, "", None), ("product_line_name", "in", 18, "", None), ("segment", "in", 34, "", None)],
@@ -236,7 +371,7 @@ sheet("23_reason_codes", "Danh mục", "Lý do từ chối lead, mất khách, c
 sheet("24_campaigns", "Danh mục", "Chiến dịch marketing", [("campaign_id", "pk", 12, "CP26-0001…", None), ("campaign_name", "in", 30, "", None), ("product_line_id", fko("17_product_lines"), 11, "", None),
       ("channel", "in", 14, "", None), ("objective", "opt", 14, "LEAD / AWARENESS / TEST_DRIVE / SERVICE", None), ("start_date", "in", 11, "", D), ("end_date", "in", 11, "", D),
       ("budget_m", "in", 11, "Ngân sách (triệu)", "#,##0.0"), ("owner_user_id", fk("16_users"), 11, "", None), ("status", "in", 10, "DRAFT / ACTIVE / PAUSED / DONE", None)],
-      [EX("CP26-0001", "Lead xe tải nhẹ IZ T12/2026 (ví dụ)", "IZ", "Facebook + Zalo", "LEAD", "01/12/2026", "31/12/2026", 80, "U0002", "ACTIVE")], "Marketing", "Khi mở chiến dịch", "Marketing nhập")
+      [EX("CP26-0001", "Lead xe tải nhẹ IZ T12/2026 (ví dụ)", "IZ", "Facebook + Zalo", "LEAD", "01/12/2026", "31/12/2026", 80, "U9002", "ACTIVE")], "Marketing", "Khi mở chiến dịch", "Marketing nhập")
 
 # =====================================================================  30 – KHÁCH HÀNG, LEAD, BÁN HÀNG
 sheet("30_customers", "CRM", "Hồ sơ khách: MỘT khách đa kênh = MỘT customer_id. Cột đỏ là dữ liệu cá nhân: chỉ người có quyền xem, không đưa lên bản đồ",
@@ -263,37 +398,37 @@ sheet("33_leads", "CRM", "Lead: mỗi lead hoạt động chỉ có MỘT ngư�
        ("lead_score", "opt", 8, "0–100 (Lead Scoring)", INT), ("intent", "opt", 14, "BUY_NOW / 3_MONTHS / RESEARCH / FLEET", None), ("province_id", fk("11_provinces"), 9, "", None),
        ("created_at", "in", 15, "", DT), ("sla_due_at", "f", 15, "= created_at + sla_minutes của nguồn", DT), ("first_contact_at", "opt", 15, "", DT),
        ("sla_status", "f", 11, "OK / BREACH / OPEN", None), ("reason_id", fko("23_reason_codes"), 9, "Bắt buộc khi LOST / REJECTED", None), ("note", "opt", 28, "Không ghi SĐT, tên khách ở đây", None)],
-      [EX("LD26-000001", "CU000001", "S01", "CP26-0001", "DL001", "IZ50S", "U0001", "QUALIFIED", "HOT", 82, "FLEET", "T29", "05/12/2026 08:10",
+      [EX("LD26-000001", "CU000001", "S01", "CP26-0001", "DL001", "IZ50S", "U9001", "QUALIFIED", "HOT", 82, "FLEET", "T29", "05/12/2026 08:10",
           "=IF(M2=\"\",\"\",M2+IFERROR(INDEX('22_lead_sources'!$E$2:$E$200,MATCH(C2,'22_lead_sources'!$A$2:$A$200,0)),60)/1440)", "05/12/2026 08:13",
           "=IF(M2=\"\",\"\",IF(O2=\"\",IF(NOW()>N2,\"BREACH\",\"OPEN\"),IF(O2<=N2,\"OK\",\"BREACH\")))", "", "Cần 5 xe tải chở hàng tuyến cố định")],
       "BDC, Kinh doanh", "Theo sự kiện", "Tự động: Zalo OA, Meta, TikTok, Google, hotline, QR")
 pick("33_leads", "status", ["NEW", "CONTACTED", "QUALIFIED", "APPOINTMENT", "TEST_DRIVE", "QUOTED", "WON", "LOST", "REJECTED"]); pick("33_leads", "temperature", ["HOT", "WARM", "COLD"])
 sheet("34_lead_events", "CRM", "Nhật ký sự kiện lead (event-driven): MỌI đổi trạng thái, gọi, nhắn, gán lại đều ghi 1 dòng, không sửa, không xóa",
       [("event_id", "pk", 12, "", None), ("lead_id", fk("33_leads"), 11, "", None), ("event_type", "in", 16, "LEAD_CREATED / CALL / ZALO / STATUS_CHANGED / REASSIGNED / SLA_BREACH / NOTE", None),
-       ("old_value", "opt", 12, "", None), ("new_value", "opt", 12, "", None), ("actor_user_id", fko("16_users"), 11, "Trống nếu do hệ thống", None), ("actor_agent_id", fko("90_ai_agents"), 12, "Nếu do AI Agent", None),
+       ("old_value", "opt", 12, "", None), ("new_value", "opt", 12, "", None), ("actor_user_id", fko("16_users"), 11, "Trống nếu do hệ thống", None), ("actor_agent_id", fko("90_ai_agents"), 10, "Nếu do AI Agent", None),
        ("occurred_at", "in", 15, "", DT), ("evidence_url", "opt", 26, "Ghi âm, ảnh chụp", None)],
-      [EX("EV26-0000001", "LD26-000001", "LEAD_CREATED", "", "NEW", "", "AG-ROUTING", "05/12/2026 08:10", ""), EX("EV26-0000002", "LD26-000001", "CALL", "NEW", "CONTACTED", "U0001", "", "05/12/2026 08:13", ""),
-       EX("EV26-0000003", "LD26-000001", "STATUS_CHANGED", "CONTACTED", "QUALIFIED", "U0001", "", "05/12/2026 08:20", "")], "Hệ thống", "Theo sự kiện", "Tự động")
+      [EX("EV26-0000001", "LD26-000001", "LEAD_CREATED", "", "NEW", "", "KD-10", "05/12/2026 08:10", ""), EX("EV26-0000002", "LD26-000001", "CALL", "NEW", "CONTACTED", "U9001", "", "05/12/2026 08:13", ""),
+       EX("EV26-0000003", "LD26-000001", "STATUS_CHANGED", "CONTACTED", "QUALIFIED", "U9001", "", "05/12/2026 08:20", "")], "Hệ thống", "Theo sự kiện", "Tự động")
 sheet("35_lead_owner_history", "CRM", "Lịch sử đổi người phụ trách lead", [("history_id", "pk", 12, "", None), ("lead_id", fk("33_leads"), 11, "", None), ("old_owner_user_id", fko("16_users"), 12, "", None),
       ("new_owner_user_id", fk("16_users"), 12, "", None), ("change_reason", "in", 16, "SLA_BREACH / WRONG_AREA / LEAVE / MANAGER", None), ("changed_by", fko("16_users"), 11, "", None), ("changed_at", "in", 15, "", DT)],
-      [EX("OH26-000001", "LD26-000001", "", "U0001", "INITIAL_ROUTING", "", "05/12/2026 08:10")], "Hệ thống", "Theo sự kiện", "Tự động")
+      [EX("OH26-000001", "LD26-000001", "", "U9001", "INITIAL_ROUTING", "", "05/12/2026 08:10")], "Hệ thống", "Theo sự kiện", "Tự động")
 sheet("36_appointments", "Bán hàng", "Lịch hẹn: gọi, showroom, lái thử, khảo sát tại doanh nghiệp", [("appointment_id", "pk", 12, "", None), ("lead_id", fk("33_leads"), 11, "", None), ("dealer_id", fk("13_dealers"), 9, "", None),
       ("sales_user_id", fk("16_users"), 11, "", None), ("type", "in", 12, "CALL / SHOWROOM / TEST_DRIVE / SITE_VISIT", None), ("scheduled_at", "in", 15, "", DT), ("confirmed_at", "opt", 15, "", DT),
       ("checkin_at", "opt", 15, "", DT), ("status", "in", 11, "SCHEDULED / CONFIRMED / SHOWED / NO_SHOW / CANCELLED", None)],
-      [EX("AP26-000001", "LD26-000001", "DL001", "U0001", "SITE_VISIT", "06/12/2026 09:00", "05/12/2026 16:00", "06/12/2026 09:05", "SHOWED")], "Kinh doanh", "Theo sự kiện", "TVBH nhập trên điện thoại")
+      [EX("AP26-000001", "LD26-000001", "DL001", "U9001", "SITE_VISIT", "06/12/2026 09:00", "05/12/2026 16:00", "06/12/2026 09:05", "SHOWED")], "Kinh doanh", "Theo sự kiện", "TVBH nhập trên điện thoại")
 pick("36_appointments", "status", ["SCHEDULED", "CONFIRMED", "SHOWED", "NO_SHOW", "CANCELLED"])
 sheet("37_test_drives", "Bán hàng", "Lái thử", [("test_drive_id", "pk", 12, "", None), ("appointment_id", fko("36_appointments"), 12, "", None), ("lead_id", fk("33_leads"), 11, "", None), ("dealer_id", fk("13_dealers"), 9, "", None),
       ("sales_user_id", fk("16_users"), 11, "", None), ("model_id", fk("18_models"), 13, "", None), ("started_at", "opt", 15, "", DT), ("completed_at", "opt", 15, "", DT), ("status", "in", 10, "PENDING / DONE / CANCELLED", None)],
-      [EX("TD26-000001", "AP26-000001", "LD26-000001", "DL001", "U0001", "IZ50S", "06/12/2026 09:20", "06/12/2026 09:50", "DONE")], "Kinh doanh", "Theo sự kiện", "TVBH nhập")
+      [EX("TD26-000001", "AP26-000001", "LD26-000001", "DL001", "U9001", "IZ50S", "06/12/2026 09:20", "06/12/2026 09:50", "DONE")], "Kinh doanh", "Theo sự kiện", "TVBH nhập")
 sheet("38_quotes", "Bán hàng", "Báo giá: giá phải ≥ giá sàn theo 20_price_list và chính sách; giảm vượt mức cần duyệt", [("quote_id", "pk", 12, "", None), ("lead_id", fk("33_leads"), 11, "", None), ("model_id", fk("18_models"), 13, "", None),
       ("body_type_id", fk("19_body_types"), 9, "", None), ("dealer_id", fk("13_dealers"), 9, "", None), ("created_by", fk("16_users"), 11, "", None), ("quote_date", "in", 11, "", D), ("quantity", "in", 8, "", INT),
       ("unit_price_m", "in", 11, "Giá/xe (triệu, gồm VAT)", "#,##0.0"), ("discount_m", "opt", 10, "Giảm/xe (triệu)", "#,##0.0"), ("policy_id", fko("57_sales_policies"), 12, "Chính sách áp dụng", None),
       ("total_m", "f", 12, "= số xe × (giá − giảm)", "#,##0.0"), ("status", "in", 10, "DRAFT / SENT / ACCEPTED / REJECTED / EXPIRED", None), ("approval_id", fko("93_approvals"), 12, "Khi giảm vượt hạn mức", None)],
-      [EX("QT26-000001", "LD26-000001", "IZ50S", "TMB", "DL001", "U0001", "06/12/2026", 5, 398, 5, "CS-26-12-01", "=IF(H2=\"\",\"\",H2*(I2-N(J2)))", "ACCEPTED", "")], "Kinh doanh", "Theo sự kiện", "TVBH nhập")
+      [EX("QT26-000001", "LD26-000001", "IZ50S", "TMB", "DL001", "U9001", "06/12/2026", 5, 398, 5, "CS-26-12-01", "=IF(H2=\"\",\"\",H2*(I2-N(J2)))", "ACCEPTED", "")], "Kinh doanh", "Theo sự kiện", "TVBH nhập")
 sheet("39_orders", "Bán hàng", "Đơn hàng / hợp đồng mua bán với khách (deal)", [("order_id", "pk", 12, "", None), ("quote_id", fk("38_quotes"), 12, "", None), ("customer_id", fk("30_customers"), 11, "", None),
       ("dealer_id", fk("13_dealers"), 9, "", None), ("sales_user_id", fk("16_users"), 11, "", None), ("order_date", "in", 11, "", D), ("quantity", "in", 8, "", INT), ("order_amount_m", "in", 12, "triệu", "#,##0.0"),
       ("deposit_m", "opt", 10, "", "#,##0.0"), ("financing", "opt", 14, "Tiền mặt / Ngân hàng (tên)", None), ("gross_margin_m", "opt", 11, "Lợi nhuận gộp (Finance)", "#,##0.0"), ("status", "in", 11, "OPEN / CONFIRMED / DELIVERED / CANCELLED", None)],
-      [EX("OR26-000001", "QT26-000001", "CU000001", "DL001", "U0001", "07/12/2026", 5, 1965, 200, "Ngân hàng (ví dụ)", None, "CONFIRMED")], "Kinh doanh, Kế toán đại lý", "Theo sự kiện", "Đại lý nhập")
+      [EX("OR26-000001", "QT26-000001", "CU000001", "DL001", "U9001", "07/12/2026", 5, 1965, 200, "Ngân hàng (ví dụ)", None, "CONFIRMED")], "Kinh doanh, Kế toán đại lý", "Theo sự kiện", "Đại lý nhập")
 sheet("40_vehicles", "Bán hàng", "Xe theo số khung (VIN). Số khung chỉ dùng nội bộ để đối chiếu; bản đồ KHÔNG lưu, không hiển thị", [("vin", "pk", 19, "Số khung 17 ký tự", "@"), ("model_id", fk("18_models"), 13, "", None),
       ("body_type_id", fk("19_body_types"), 9, "", None), ("color", "opt", 8, "", None), ("production_date", "opt", 11, "", D), ("current_location", "in", 14, "FACTORY / IN_TRANSIT / DEALER / CUSTOMER", None),
       ("dealer_id", fko("13_dealers"), 9, "Đại lý đang giữ xe", None), ("order_id", fko("39_orders"), 12, "Khi đã bán", None), ("status", "in", 11, "IN_STOCK / RESERVED / SOLD / DELIVERED", None), ("last_updated", "in", 15, "", DT)],
@@ -307,7 +442,7 @@ sheet("42_retail_invoices", "Bán hàng", "HÓA ĐƠN BÁN LẺ đại lý xuấ
        ("customer_id", fk("30_customers"), 11, "", None), ("sales_user_id", fk("16_users"), 11, "", None), ("invoice_date", "in", 11, "", D), ("amount_m", "in", 11, "triệu, gồm VAT", "#,##0.0"),
        ("paid_m", "opt", 11, "", "#,##0.0"), ("outstanding_m", "f", 11, "= amount − paid", "#,##0.0"), ("paid_full_date", "opt", 12, "Ngày thu đủ 100%", D), ("registration_province_id", fk("11_provinces"), 12, "Tỉnh đăng ký xe", None),
        ("is_fleet", "opt", 7, "Có nếu đơn ≥ 5 xe", None), ("status", "in", 9, "ISSUED / PAID / CANCELLED", None)],
-      [EX("HD0001234", "OR26-000001", "RLDXXXXXXXXX00001", "DL001", "CU000001", "U0001", "10/12/2026", 393, 393, "=IF(H2=\"\",\"\",H2-N(I2))", "10/12/2026", "T29", "Có", "PAID")], "Kinh doanh (đại lý gửi)", "Hằng ngày", "Đại lý nhập / hóa đơn điện tử")
+      [EX("HD0001234", "OR26-000001", "RLDXXXXXXXXX00001", "DL001", "CU000001", "U9001", "10/12/2026", 393, 393, "=IF(H2=\"\",\"\",H2-N(I2))", "10/12/2026", "T29", "Có", "PAID")], "Kinh doanh (đại lý gửi)", "Hằng ngày", "Đại lý nhập / hóa đơn điện tử")
 sheet("43_payments", "Bán hàng", "Khách thanh toán cho đại lý", [("payment_id", "pk", 12, "", None), ("retail_invoice_id", fk("42_retail_invoices"), 13, "", None), ("payment_date", "in", 11, "", D),
       ("amount_m", "in", 11, "", "#,##0.0"), ("method", "in", 14, "BANK_TRANSFER / CASH / LOAN", None), ("status", "in", 10, "COMPLETED / PENDING / FAILED", None)],
       [EX("PY26-000001", "HD0001234", "10/12/2026", 393, "LOAN", "COMPLETED")], "Kế toán đại lý", "Theo sự kiện", "Đại lý nhập / ngân hàng")
@@ -350,7 +485,7 @@ sheet("58_promotion_costs", "Đại lý & Trade", "Chi phí khuyến mãi thực
       [EX("PC26-000001", "PM26-12-01", "DL001", "INTEREST", 10, "10/12/2026", "HD0001234")], "Kế toán", "Theo sự kiện", "Tự động từ hóa đơn")
 sheet("59_posm_checks", "Đại lý & Trade", "Kiểm tra trưng bày, POSM tại điểm bán (ảnh bắt buộc)", [("check_id", "pk", 12, "", None), ("dealer_id", fk("13_dealers"), 9, "", None), ("promotion_id", fko("56_promotions"), 12, "", None),
       ("check_date", "in", 11, "", D), ("display_score", "in", 9, "0–100", INT), ("posm_score", "in", 9, "0–100", INT), ("photo_url", "in", 26, "", None), ("auditor_user_id", fk("16_users"), 11, "", None), ("status", "in", 10, "PASS / FAIL / PENDING", None)],
-      [EX("PO26-000001", "DL001", "PM26-12-01", "05/12/2026", 85, 90, "(link ảnh)", "U0002", "PASS")], "Trade marketing", "Hằng tháng", "Trade nhập trên điện thoại")
+      [EX("PO26-000001", "DL001", "PM26-12-01", "05/12/2026", 85, 90, "(link ảnh)", "U9002", "PASS")], "Trade marketing", "Hằng tháng", "Trade nhập trên điện thoại")
 sheet("60_events", "Đại lý & Trade", "Sự kiện: lưu động, hội thảo doanh nghiệp, lái thử", [("event_id", "pk", 12, "", None), ("event_date", "in", 11, "", D), ("province_id", fk("11_provinces"), 9, "", None),
       ("dealer_id", fk("13_dealers"), 9, "", None), ("campaign_id", fko("24_campaigns"), 11, "", None), ("event_type", "in", 14, "ROADSHOW / SEMINAR / TEST_DRIVE_DAY", None), ("visitors", "opt", 8, "", INT),
       ("test_drives", "opt", 8, "", INT), ("deposits", "opt", 8, "", INT), ("cost_m", "opt", 9, "", "#,##0.0")],
@@ -373,9 +508,9 @@ sheet("67_attribution_touchpoints", "Marketing", "Điểm chạm đa kênh của
 sheet("70_service_orders", "Dịch vụ", "Lệnh sửa chữa (RO)", [("ro_id", "pk", 11, "", None), ("vin", fk("40_vehicles"), 19, "", None), ("customer_id", fk("30_customers"), 11, "", None), ("station_id", fk("14_service_stations"), 9, "", None),
       ("advisor_user_id", fk("16_users"), 11, "", None), ("ro_date", "in", 11, "", D), ("odometer_km", "opt", 10, "", INT), ("service_type", "in", 12, "MAINTENANCE / REPAIR / WARRANTY / ACCIDENT", None),
       ("labor_m", "opt", 9, "", "#,##0.00"), ("parts_m", "opt", 9, "", "#,##0.00"), ("status", "in", 11, "OPEN / IN_PROGRESS / DONE / DELIVERED", None), ("closed_at", "opt", 15, "", DT)],
-      [EX("RO26-000001", "RLDXXXXXXXXX00001", "CU000001", "TR01", "U0001", "10/03/2027", 5000, "MAINTENANCE", 0.8, 1.2, "DONE", "10/03/2027 16:00")], "Dịch vụ", "Theo sự kiện", "Trạm nhập / DMS")
+      [EX("RO26-000001", "RLDXXXXXXXXX00001", "CU000001", "TR01", "U9001", "10/03/2027", 5000, "MAINTENANCE", 0.8, 1.2, "DONE", "10/03/2027 16:00")], "Dịch vụ", "Theo sự kiện", "Trạm nhập / DMS")
 sheet("71_service_tasks", "Dịch vụ", "Công việc trong lệnh sửa chữa", [("task_id", "pk", 11, "", None), ("ro_id", fk("70_service_orders"), 11, "", None), ("task_name", "in", 24, "", None),
-      ("technician_user_id", fk("16_users"), 11, "", None), ("labor_hours", "opt", 8, "", "0.0"), ("status", "in", 10, "", None)], [EX("ST26-000001", "RO26-000001", "Bảo dưỡng 5.000 km", "U0001", 1.5, "DONE")], "Dịch vụ", "Theo sự kiện", "Trạm nhập")
+      ("technician_user_id", fk("16_users"), 11, "", None), ("labor_hours", "opt", 8, "", "0.0"), ("status", "in", 10, "", None)], [EX("ST26-000001", "RO26-000001", "Bảo dưỡng 5.000 km", "U9001", 1.5, "DONE")], "Dịch vụ", "Theo sự kiện", "Trạm nhập")
 sheet("72_parts_catalog", "Dịch vụ", "Danh mục phụ tùng", [("part_id", "pk", 12, "Mã phụ tùng nhà máy", None), ("part_name", "in", 24, "", None), ("category", "in", 12, "", None), ("model_scope", "opt", 16, "", None), ("list_price_k", "in", 10, "nghìn đồng", VND), ("status", "in", 9, "", None)],
       [EX("PT-OILF-01", "Lọc dầu động cơ", "ENGINE", "IZ", 150, "ACTIVE")], "Phụ tùng", "Khi đổi giá", "Phụ tùng nhập")
 sheet("73_parts_inventory", "Dịch vụ", "Tồn phụ tùng theo kho", [("stock_id", "pk", 18, "", None), ("part_id", fk("72_parts_catalog"), 12, "", None), ("station_id", fk("14_service_stations"), 9, "", None),
@@ -383,7 +518,7 @@ sheet("73_parts_inventory", "Dịch vụ", "Tồn phụ tùng theo kho", [("stoc
       [EX("TR01-PT-OILF-01", "PT-OILF-01", "TR01", 120, 80, "=IF(D2=\"\",\"\",IF(D2<=E2,\"Đặt hàng\",\"\"))", "05/12/2026 18:00")], "Phụ tùng", "Hằng ngày", "Tự động: DMS phụ tùng")
 sheet("74_parts_transactions", "Dịch vụ", "Nhập, xuất phụ tùng", [("transaction_id", "pk", 12, "", None), ("part_id", fk("72_parts_catalog"), 12, "", None), ("station_id", fk("14_service_stations"), 9, "", None),
       ("ro_id", fko("70_service_orders"), 11, "Khi xuất cho lệnh sửa chữa", None), ("type", "in", 8, "IN / OUT / ADJUST", None), ("qty", "in", 7, "", INT), ("txn_date", "in", 11, "", D), ("created_by", fk("16_users"), 11, "", None)],
-      [EX("PX26-000001", "PT-OILF-01", "TR01", "RO26-000001", "OUT", 1, "10/03/2027", "U0001")], "Phụ tùng", "Theo sự kiện", "Tự động")
+      [EX("PX26-000001", "PT-OILF-01", "TR01", "RO26-000001", "OUT", 1, "10/03/2027", "U9001")], "Phụ tùng", "Theo sự kiện", "Tự động")
 sheet("75_warranty_claims", "Dịch vụ", "Yêu cầu bảo hành gửi nhà máy", [("claim_id", "pk", 11, "", None), ("vin", fk("40_vehicles"), 19, "", None), ("ro_id", fk("70_service_orders"), 11, "", None),
       ("issue_category", "in", 12, "", None), ("claim_date", "in", 11, "", D), ("amount_m", "opt", 9, "", "#,##0.00"), ("status", "in", 10, "PENDING / APPROVED / REJECTED / PAID", None), ("approved_by", fko("16_users"), 11, "", None)],
       [EX("WC27-000001", "RLDXXXXXXXXX00001", "RO26-000001", "BRAKE", "10/03/2027", 0.85, "PENDING", "")], "Dịch vụ", "Theo sự kiện", "Trạm nhập, nhà máy duyệt")
@@ -398,7 +533,7 @@ sheet("80_clawback_cases", "Tài chính", "Clawback (thu hồi hoa hồng/thư�
       ("responsibility", "in", 12, "SALES / DEALER / DAC / CUSTOMER", None), ("clawback_percent", "in", 9, "", PCT), ("amount_m", "in", 10, "", "#,##0.0"), ("evidence_url", "in", 26, "Bắt buộc", None),
       ("status", "in", 13, "PENDING_L1 / PENDING_L2 / PENDING_L3 / APPROVED / REJECTED", None), ("approval_id", fko("93_approvals"), 12, "", None), ("created_at", "in", 15, "", DT),
       ("evidence_ok", "f", 9, "Chặn duyệt nếu thiếu bằng chứng", None)],
-      [EX("CB26-000001", "OR26-000001", "DV26-000001", "DL001", "U0001", "C02", "SALES", 0.5, 2, "(link biên bản)", "PENDING_L2", "AP-000002", "15/12/2026 10:00", "=IF(A2=\"\",\"\",IF(J2=\"\",\"THIẾU – chặn duyệt\",\"Đủ\"))")],
+      [EX("CB26-000001", "OR26-000001", "DV26-000001", "DL001", "U9001", "C02", "SALES", 0.5, 2, "(link biên bản)", "PENDING_L2", "AP-000002", "15/12/2026 10:00", "=IF(A2=\"\",\"\",IF(J2=\"\",\"THIẾU – chặn duyệt\",\"Đủ\"))")],
       "Tài chính", "Theo sự kiện", "Kinh doanh lập, Tài chính duyệt")
 sheet("81_finance_monthly", "Tài chính", "Chỉ số tài chính khối theo tháng (đang thiếu trên bản đồ, DC-12)", [("finance_id", "pk", 22, "FN-YYYYMM-metric", None), ("month", "in", 9, "YYYY-MM", "@"), ("metric", "in", 22, "CASH / LOAN / PAYABLE / TAX / GROSS_PROFIT / DSO", None),
       ("value_m", "in", 12, "", "#,##0.0"), ("source", "opt", 26, "", None), ("confirmed_by", fko("16_users"), 11, "", None)], [EX("FN-202611-CASH", "2026-11", "CASH", 1500, "Báo cáo quỹ 30/11", "")], "Tài chính", "Hằng tháng", "Tài chính nhập")
@@ -426,45 +561,28 @@ sheet("88_prospects", "Thị trường", "Khách tiềm năng DOANH NGHIỆP t�
       "Marketing, BDC", "Hằng tuần", "Tự động: Prospect Discovery Agent; người duyệt")
 
 # =====================================================================  90 – AI AGENT, PHÊ DUYỆT, KIỂM SOÁT
-AG = [("AG-DQ", "Data Quality Agent", "Phát hiện dữ liệu thiếu, sai, trùng", "AUTO_LOW", "Tự sửa mức Low; đề xuất mức High"),
-      ("AG-ROUTING", "Lead Routing Agent", "Gán lead theo khu vực, model, tải; gán lại lead trễ", "AUTO_MEDIUM", "Tự gán theo quy tắc"),
-      ("AG-SLA", "SLA Guardian Agent", "Cảnh báo, chuyển cấp lead quá hạn", "AUTO_MEDIUM", "Tự chuyển người dự phòng"),
-      ("AG-REJECT", "Fraud/Rejection Agent", "Phát hiện từ chối lead sai lý do", "SUGGEST", "Chặn lưu, yêu cầu quản lý xem lại"),
-      ("AG-ATTR", "Attribution Agent", "Phát hiện đếm trùng, sai phân bổ", "SUGGEST", "Chỉ đề xuất"), ("AG-PROMO", "Promotion ROI Agent", "Tính lợi nhuận tăng thêm, phát hiện ăn mòn doanh số", "SUGGEST", "Đề xuất dừng/tăng; Trade duyệt"),
-      ("AG-MI", "Market Intelligence Agent", "Theo dõi giá, khuyến mãi, tin đối thủ (có nguồn)", "AUTO_LOW", "Tạo insight"), ("AG-PROSPECT", "Prospect Discovery Agent", "Tìm khách doanh nghiệp trên web công khai", "SUGGEST", "Tạo danh sách; người duyệt mới thành lead"),
-      ("AG-CS", "Customer Success Agent", "Khách sắp rời, NPS thấp, đến hạn bảo dưỡng", "AUTO_LOW", "Tạo việc cho CSKH"), ("AG-FIN", "Finance Guard Agent", "CPA, clawback, ngân sách, công nợ quá hạn", "SUGGEST", "Cảnh báo; khóa hành động chờ Tài chính duyệt"),
-      ("AG-BEN", "Ben (trợ lý bản đồ 3D)", "Báo cáo, phân tích, cập nhật nguồn công khai", "SUGGEST", "Không sửa dữ liệu nội bộ")]
-sheet("90_ai_agents", "AI & Kiểm soát", "AI Agent: chỉ làm trong quyền được cấp; mọi hành động ghi nhật ký", [("agent_id", "pk", 12, "", None), ("agent_name", "in", 24, "", None), ("purpose", "in", 40, "", None),
-      ("autonomy_level", "in", 12, "SUGGEST / AUTO_LOW / AUTO_MEDIUM", None), ("allowed_actions", "in", 36, "", None), ("is_active", "in", 8, "", None)], [list(a) + ["Có"] for a in AG], "Quản trị dữ liệu", "Khi đổi quyền", "Có sẵn")
-APM = [("AM01", "Gắn tag, tạo việc, gửi nhắc nội bộ", "LOW", "Tự động", "", "", "Ghi log"),
-       ("AM02", "Gán lại lead do quá SLA / sai khu vực", "MEDIUM", "Tự động theo quy tắc", "DEALER_MGR (xem lại trong ngày)", "", "Có người dự phòng"),
-       ("AM03", "Gộp 2 hồ sơ khách", "MEDIUM", "Tự động khi confidence ≥ 0,95", "DATA", "", "Dưới 0,95 phải duyệt"),
-       ("AM04", "Từ chối lead HOT", "HIGH", "Không", "DEALER_MGR", "", "Bắt buộc lý do + bằng chứng"),
-       ("AM05", "Giảm giá vượt chính sách trên báo giá", "HIGH", "Không", "REGION_MGR", "SALES_DIR (nếu > 2× hạn mức)", "Theo 57_sales_policies"),
-       ("AM06", "Giảm ngân sách / tạm dừng chiến dịch", "HIGH", "Chỉ đề xuất", "MKT", "SALES_DIR", "Đủ ≥ 5 chuyển đổi mới đánh giá"),
-       ("AM07", "Mở / kết thúc khuyến mãi; đổi baseline", "HIGH", "Không", "TRADE", "SALES_DIR", "Phải có baseline"),
-       ("AM08", "Clawback hoa hồng, thưởng", "HIGH", "Không", "DEALER_MGR (L1) → REGION_MGR (L2)", "FIN_MGR (L3)", "Thiếu bằng chứng = chặn"),
-       ("AM09", "Hoàn tiền khách, đại lý", "CRITICAL", "Không", "FIN_MGR", "BOD", ""),
-       ("AM10", "Đổi bảng giá, chính sách bán hàng", "CRITICAL", "Không", "SALES_DIR", "BOD", "Thêm dòng giá mới, không sửa dòng cũ"),
-       ("AM11", "Xóa dữ liệu", "CRITICAL", "Không (chỉ đánh dấu)", "DATA", "BOD", "Chỉ soft-delete"),
-       ("AM12", "Gửi tin hàng loạt cho khách", "HIGH", "Không", "MKT", "CSKH (kiểm tra đồng ý nhận tin)", "Chỉ khách có 32_consents"),
-       ("AM13", "Xác nhận công nợ đại lý tháng", "HIGH", "Không", "ACC", "FIN_MGR", "Đại lý ký xác nhận"),
-       ("AM14", "Chốt doanh số tháng (bán lẻ theo hóa đơn)", "HIGH", "Không", "DATA (đối soát)", "SALES_DIR", "Chỉ khi 94_reconciliation_jobs đạt"),
-       ("AM15", "Phê duyệt kế hoạch tháng, chỉ tiêu đại lý", "HIGH", "Không", "REGION_MGR", "SALES_DIR", ""),
-       ("AM16", "Mở quyền khẩn cấp (break-glass)", "CRITICAL", "Không", "2 người: SALES_DIR + DATA", "", "Hết hạn tự động, đổi khóa sau dùng")]
-sheet("03_approval_matrix", "Quy trình", "Ma trận phê duyệt (human-in-the-loop): việc gì máy tự làm, việc gì phải người duyệt, ai chịu trách nhiệm",
-      [("action_code", "pk", 9, "", None), ("action", "in", 44, "", None), ("risk_level", "in", 10, "LOW / MEDIUM / HIGH / CRITICAL", None), ("ai_may_do", "in", 22, "", None),
-       ("approver_1", "in", 28, "Vai trò duyệt cấp 1", None), ("approver_2", "opt", 26, "Vai trò duyệt cấp 2", None), ("condition", "opt", 34, "", None)], [list(a) for a in APM], "Ban Giám đốc", "Khi đổi quy trình", "Cần anh thống nhất")
+MODE = {"T": "Tự chạy", "D": "Cần duyệt", "R": "Tham mưu"}
+AGR = []
+for c, kk in zip(KCODE, AI):
+    for a in kk["a"]:
+        AGR.append([a["id"], c, a["ten"], a["nv"], a["kn"], a["tools"], a["vao"], a["ra"], a["kpi"], MODE[a["mode"]], "CV-VG-01" if c == "VG" else f"CV-{c}-00",
+                    "Người duyệt bản soạn trước khi gửi ra ngoài" if a["mode"] == "D" else ("Chỉ đề xuất, người quyết" if a["mode"] == "R" else "Chạy nội bộ, ghi nhật ký"), "Chờ anh phê duyệt", None])
+sheet("90_ai_agents", "AI & Kiểm soát", "136 AI theo sơ đồ 'Đô Thành AI Company' (16 khối; giữ nguyên mã, tên). Tự chạy: chỉ trong nội bộ · Cần duyệt: soạn sẵn, người duyệt mới gửi · Tham mưu: chỉ đề xuất",
+      [("agent_id", "pk", 8, "Mã theo sơ đồ", None), ("department_id", fk("09_departments"), 8, "", None), ("agent_name", "in", 24, "Tên theo sơ đồ", None), ("duty", "in", 44, "Nhiệm vụ", None),
+       ("skills", "opt", 24, "", None), ("tools", "opt", 26, "Công cụ mã nguồn mở", None), ("inputs", "opt", 24, "", None), ("schedule", "opt", 18, "", None), ("kpi", "opt", 18, "", None),
+       ("mode", "in", 10, "Tự chạy / Cần duyệt / Tham mưu", None), ("reviewer_position_id", fk("08_org_positions"), 11, "Vị trí duyệt", None), ("guardrail", "in", 26, "", None),
+       ("approval_status", "in", 16, "Chờ anh phê duyệt / Đã duyệt / Tạm dừng", None), ("name_by_owner", "opt", 16, "Tên anh đặt", None)], AGR, "CNTT, dữ liệu", "Khi đổi sơ đồ", "Sơ đồ 136 AI")
+pick("90_ai_agents", "mode", ["Tự chạy", "Cần duyệt", "Tham mưu"]); pick("90_ai_agents", "approval_status", ["Chờ anh phê duyệt", "Đã duyệt", "Tạm dừng"])
 sheet("92_ai_agent_actions", "AI & Kiểm soát", "Nhật ký hành động của AI Agent (audit log)", [("action_id", "pk", 13, "", None), ("agent_id", fk("90_ai_agents"), 12, "", None), ("action_code", fk("03_approval_matrix"), 9, "", None),
       ("target_sheet", "in", 18, "", None), ("target_id", "in", 16, "", None), ("payload", "opt", 30, "Nội dung thay đổi (JSON)", None), ("risk_level", "in", 9, "", None),
       ("approval_status", "in", 14, "AUTO_APPROVED / PENDING / APPROVED / REJECTED", None), ("approval_id", fko("93_approvals"), 12, "", None), ("executed_at", "opt", 15, "", DT), ("result", "opt", 20, "", None), ("feedback", "opt", 14, "ĐÚNG / SAI (đo false positive)", None)],
-      [EX("AA26-000001", "AG-ROUTING", "AM02", "33_leads", "LD26-000001", "{\"owner\":\"U0001\"}", "MEDIUM", "AUTO_APPROVED", "", "05/12/2026 08:10", "OK", "ĐÚNG")], "Hệ thống", "Theo sự kiện", "Tự động")
+      [EX("AA26-000001", "KD-10", "AM02", "33_leads", "LD26-000001", "{\"owner\":\"U9001\"}", "MEDIUM", "AUTO_APPROVED", "", "05/12/2026 08:10", "OK", "ĐÚNG")], "Hệ thống", "Theo sự kiện", "Tự động")
 sheet("93_approvals", "AI & Kiểm soát", "Hàng chờ phê duyệt chung (báo giá, clawback, khuyến mãi, chiến dịch, AI)", [("approval_id", "pk", 12, "", None), ("action_code", fk("03_approval_matrix"), 9, "", None),
       ("target_sheet", "in", 18, "", None), ("target_id", "in", 16, "", None), ("requested_by_user_id", fko("16_users"), 12, "", None), ("requested_by_agent_id", fko("90_ai_agents"), 12, "", None),
       ("requested_at", "in", 15, "", DT), ("level_1_user_id", fko("16_users"), 11, "", None), ("level_1_at", "opt", 15, "", DT), ("level_2_user_id", fko("16_users"), 11, "", None), ("level_2_at", "opt", 15, "", DT),
       ("decision", "in", 10, "PENDING / APPROVED / REJECTED", None), ("reason", "opt", 26, "", None), ("due_at", "f", 15, "Hạn duyệt 24 giờ", DT)],
-      [EX("AP-000001", "AM05", "38_quotes", "QT26-000001", "U0001", "", "06/12/2026 10:00", "U0002", "06/12/2026 10:30", "", None, "APPROVED", "Đơn 5 xe fleet", "=IF(G2=\"\",\"\",G2+1)"),
-       EX("AP-000002", "AM08", "80_clawback_cases", "CB26-000001", "U0002", "", "15/12/2026 10:00", "U0002", "15/12/2026 11:00", "", None, "PENDING", "", "=IF(G3=\"\",\"\",G3+1)")],
+      [EX("AP-000001", "AM05", "38_quotes", "QT26-000001", "U9001", "", "06/12/2026 10:00", "U9002", "06/12/2026 10:30", "", None, "APPROVED", "Đơn 5 xe fleet", "=IF(G2=\"\",\"\",G2+1)"),
+       EX("AP-000002", "AM08", "80_clawback_cases", "CB26-000001", "U9002", "", "15/12/2026 10:00", "U9002", "15/12/2026 11:00", "", None, "PENDING", "", "=IF(G3=\"\",\"\",G3+1)")],
       "Các bộ phận", "Theo sự kiện", "Tự động tạo, người duyệt")
 DQ = [("DC-01", "Tồn kho", "Tồn đại lý khớp giữa tổng và chi tiết từng đại lý", "ERROR"), ("DC-02", "Thị trường", "Tổng UIO 34 tỉnh bằng tổng cả nước", "ERROR"), ("DC-03", "Thị trường", "Tổng ĐK mới 34 tỉnh khớp tổng thị trường", "WARN"),
       ("DC-04", "Công nợ", "Số xe HĐMB còn tồn so với số xe HĐMB còn nợ", "ERROR"), ("DC-05", "Công nợ", "Giao dịch ghi cọc 10% chưa thanh toán đủ so với kế toán", "ERROR"), ("DC-06", "Tồn kho", "Đại lý báo tồn bằng số tổng, không có từng số khung", "WARN"),
@@ -476,8 +594,8 @@ DQ = [("DC-01", "Tồn kho", "Tồn đại lý khớp giữa tổng và chi ti�
       ("DQ-S01", "Bán hàng", "Hóa đơn không có lead/đơn hàng gốc", "WARN"), ("DQ-S02", "Bán hàng", "Số khung bán 2 lần", "ERROR"), ("DQ-M01", "Marketing", "Chiến dịch có chi phí nhưng 0 lead 3 ngày", "WARN"),
       ("DQ-P01", "Khuyến mãi", "Khuyến mãi thiếu baseline", "ERROR"), ("DQ-F01", "Tài chính", "Clawback thiếu bằng chứng", "ERROR"), ("DQ-K01", "KPI", "KPI tính khi dữ liệu dưới ngưỡng tối thiểu", "ERROR")]
 sheet("94_data_quality_rules", "AI & Kiểm soát", "Quy tắc chất lượng dữ liệu (DC-xx đang chạy trên bản đồ + DQ-xx cho CRM)", [("rule_id", "pk", 9, "", None), ("area", "in", 14, "", None), ("rule", "in", 50, "", None),
-      ("severity", "in", 9, "ERROR / WARN", None), ("auto_fix", "in", 10, "Có / Không", None), ("owner_role_id", fko("15_roles"), 12, "", None)],
-      [list(r) + ["Không", "DATA"] for r in DQ], "Quản trị dữ liệu", "Khi đổi quy tắc", "Có sẵn")
+      ("severity", "in", 9, "ERROR / WARN", None), ("auto_fix", "in", 10, "Có / Không", None), ("owner_department_id", fko("09_departments"), 10, "", None)],
+      [list(r) + ["Không", "IT"] for r in DQ], "Quản trị dữ liệu", "Khi đổi quy tắc", "Có sẵn")
 sheet("95_reconciliation_jobs", "AI & Kiểm soát", "Đối soát định kỳ: CHƯA đạt thì KHÔNG dùng số để tính KPI, thưởng", [("job_id", "pk", 14, "", None), ("job_type", "in", 22, "RETAIL_vs_TDBH / DEBT_vs_ACC / STOCK_vs_VIN / SPEND_vs_PLATFORM", None),
       ("period_start", "in", 11, "", D), ("period_end", "in", 11, "", D), ("total_records", "in", 9, "", INT), ("matched", "in", 9, "", INT), ("mismatch", "f", 9, "", INT), ("match_rate", "f", 9, "", PCT),
       ("status", "f", 9, "PASS khi ≥ 98%", None), ("run_at", "in", 15, "", DT)],
@@ -486,13 +604,13 @@ sheet("95_reconciliation_jobs", "AI & Kiểm soát", "Đối soát định kỳ:
 sheet("96_self_healing_incidents", "AI & Kiểm soát", "Sự cố dữ liệu, vận hành: phát hiện → nguyên nhân → đề xuất → duyệt → sửa → kiểm tra", [("incident_id", "pk", 13, "", None), ("incident_type", "in", 14, "DATA / ROUTING / SLA / TRACKING / ATTRIBUTION / PROMOTION / CLAWBACK / INTEGRATION", None),
       ("severity", "in", 8, "P1 / P2 / P3", None), ("rule_id", fko("94_data_quality_rules"), 9, "", None), ("target_sheet", "opt", 16, "", None), ("target_id", "opt", 14, "", None), ("detected_at", "in", 15, "", DT),
       ("root_cause", "opt", 26, "", None), ("fix_proposal", "opt", 26, "", None), ("auto_fix", "in", 8, "Có / Không", None), ("approval_id", fko("93_approvals"), 12, "", None), ("status", "in", 10, "OPEN / FIXED / VERIFIED / CLOSED", None), ("resolved_at", "opt", 15, "", DT)],
-      [EX("INC26-000001", "SLA", "P2", "DQ-L03", "33_leads", "LD26-000002", "05/12/2026 08:20", "TVBH nghỉ phép", "Chuyển người dự phòng U0002", "Có", "", "VERIFIED", "05/12/2026 08:21")], "Quản trị dữ liệu", "Theo sự kiện", "Tự động")
+      [EX("INC26-000001", "SLA", "P2", "DQ-L03", "33_leads", "LD26-000002", "05/12/2026 08:20", "TVBH nghỉ phép", "Chuyển người dự phòng U9002", "Có", "", "VERIFIED", "05/12/2026 08:21")], "Quản trị dữ liệu", "Theo sự kiện", "Tự động")
 INT_ = [("ZALO_OA", 50, 40, 20, 50, 60), ("META_GRAPH_API", 50, 40, 20, 50, 60), ("TIKTOK_API", 50, 40, 20, 50, 60), ("GOOGLE_ADS_API", 50, 40, 20, 50, 60), ("CRM_INTERNAL_API", 40, 35, 20, 50, 30),
         ("ERP_DAC", 40, 35, 10, 30, 120), ("E_INVOICE", 40, 35, 10, 30, 120), ("BANK_STATEMENT", 40, 35, 5, 20, 300), ("GOOGLE_SHEETS", 50, 40, 10, 30, 60), ("WEB_INTEL", 60, 50, 10, 30, 300)]
 sheet("97_integrations", "AI & Kiểm soát", "Kết nối ngoài và ngắt mạch (circuit breaker): lỗi nhiều thì tạm ngắt, xếp hàng, báo động; không mất lead",
       [("integration_id", "pk", 18, "", None), ("failure_rate_threshold", "in", 10, "%", INT), ("slow_call_rate_threshold", "in", 10, "%", INT), ("minimum_calls", "in", 9, "", INT), ("sliding_window_size", "in", 9, "", INT),
-       ("open_duration_seconds", "in", 10, "", INT), ("fallback", "in", 22, "", None), ("owner_role_id", fko("15_roles"), 11, "", None), ("status", "in", 9, "", None)],
-      [list(r) + ["Xếp hàng + báo động", "DATA", "ACTIVE"] for r in INT_], "Quản trị dữ liệu", "Khi đổi kết nối", "Có sẵn")
+       ("open_duration_seconds", "in", 10, "", INT), ("fallback", "in", 22, "", None), ("owner_department_id", fko("09_departments"), 10, "", None), ("status", "in", 9, "", None)],
+      [list(r) + ["Xếp hàng + báo động", "IT", "ACTIVE"] for r in INT_], "Quản trị dữ liệu", "Khi đổi kết nối", "Có sẵn")
 sheet("98_api_events", "AI & Kiểm soát", "Nhật ký lỗi, phục hồi kết nối", [("event_id", "pk", 12, "", None), ("integration_id", fk("97_integrations"), 18, "", None), ("event_time", "in", 15, "", DT),
       ("event_type", "in", 10, "FAILURE / FALLBACK / RECOVERY", None), ("error_code", "opt", 14, "", None), ("latency_ms", "opt", 9, "", INT), ("circuit_state", "in", 10, "OPEN / HALF_OPEN / CLOSED", None),
       ("incident_id", fko("96_self_healing_incidents"), 13, "", None), ("correlation_id", "opt", 12, "", None)],
@@ -500,32 +618,102 @@ sheet("98_api_events", "AI & Kiểm soát", "Nhật ký lỗi, phục hồi kế
 sheet("99_break_glass", "AI & Kiểm soát", "Mở quyền khẩn cấp: 2 người duyệt, tự hết hạn, đổi khóa sau khi dùng", [("break_glass_id", "pk", 12, "", None), ("incident_id", fk("96_self_healing_incidents"), 13, "", None),
       ("requested_by", fk("16_users"), 11, "", None), ("approver_1", fk("16_users"), 11, "", None), ("approver_2", fk("16_users"), 11, "", None), ("requested_at", "in", 15, "", DT), ("approved_at", "opt", 15, "", DT),
       ("ttl_expires_at", "in", 15, "", DT), ("status", "in", 10, "REQUESTED / GRANTED / EXPIRED / REVOKED", None), ("rotation_status", "in", 10, "PENDING / ROTATED", None)],
-      [EX("BG26-0001", "INC26-000001", "U0001", "U0002", "U0002", "05/12/2026 08:25", "05/12/2026 08:27", "05/12/2026 08:57", "EXPIRED", "ROTATED")], "Quản trị dữ liệu", "Theo sự kiện", "Người yêu cầu, 2 người duyệt")
-KPI = [("K-BDC-01", "BDC", "Speed to lead", "Phút từ lead đến liên hệ đầu tiên", "≤ 5 phút", 5, "33_leads", 20), ("K-BDC-02", "BDC", "Contact rate", "Lead có hội thoại thật / tổng lead", "≥ 70%", 0.7, "34_lead_events", 30),
-       ("K-BDC-03", "BDC", "Lead qualified rate", "Lead đủ điều kiện / tổng lead", "≥ 45%", 0.45, "33_leads", 30), ("K-BDC-04", "BDC", "Appointment set rate", "Lịch hẹn / lead đã liên hệ", "≥ 40%", 0.4, "36_appointments", 20),
-       ("K-BDC-05", "BDC", "CRM completeness", "Lead đủ trường bắt buộc / tổng lead", "≥ 95%", 0.95, "33_leads", 30), ("K-BDC-06", "BDC", "Lead aging", "Lead chưa xử lý quá 24 giờ", "Bằng 0", 0, "33_leads", 1),
-       ("K-SAL-01", "Sales", "Appointment show rate", "Khách đến / lịch hẹn đến hạn", "≥ 70%", 0.7, "36_appointments", 10), ("K-SAL-02", "Sales", "Test-drive rate", "Lái thử / khách đến", "≥ 70%", 0.7, "37_test_drives", 10),
-       ("K-SAL-03", "Sales", "Test-drive-to-deal", "Đơn / lái thử", "≥ 20%", 0.2, "39_orders", 10), ("K-SAL-04", "Sales", "Deal-to-delivery", "Xe giao / đơn ký", "≥ 90%", 0.9, "41_deliveries", 10),
-       ("K-SAL-05", "Sales", "Internet close rate", "Xe giao / tổng lead online", "≥ 8%", 0.08, "41_deliveries", 50), ("K-SAL-06", "Sales", "CPA xe giao", "Chi phí quảng cáo / xe giao (sau dedupe, attribution)", "Theo ngân sách", None, "66_media_spend", 5),
-       ("K-SAL-07", "Sales", "Clawback rate", "Hoa hồng hoàn hồi / tổng hoa hồng", "≤ 5%", 0.05, "80_clawback_cases", 10), ("K-SVC-01", "Service", "Service retention 6 tháng", "Khách quay lại dịch vụ / khách mua xe", "≥ 55%", 0.55, "70_service_orders", 30),
-       ("K-SVC-02", "Service", "NPS", "% khuyến nghị − % phản đối", "Theo ngưỡng DAC", None, "76_surveys", 30), ("K-TRD-01", "Trade", "Numeric distribution", "Điểm bán có hàng / tổng điểm bán", "≥ 80%", 0.8, "52_dealer_inventory", 10),
-       ("K-TRD-02", "Trade", "Display compliance", "Điểm đạt chuẩn / điểm có hàng", "≥ 90%", 0.9, "59_posm_checks", 10), ("K-TRD-03", "Trade", "Days of stock", "Tồn / tốc độ bán ngày", "30–45 ngày", None, "52_dealer_inventory", 10),
-       ("K-TRD-04", "Trade", "Promotion ROI", "Lợi nhuận tăng thêm / chi phí khuyến mãi", "≥ 0", 0, "58_promotion_costs", 5), ("K-FIN-01", "Finance", "DSO", "Công nợ bình quân / doanh thu ngày", "≤ 35 ngày", 35, "54_dealer_debt", 10),
-       ("K-AI-01", "AI", "Auto-fix success rate", "Sửa thành công / tổng tự sửa", "≥ 90%", 0.9, "92_ai_agent_actions", 20), ("K-AI-02", "AI", "False positive rate", "Sửa sai / tổng sửa", "≤ 5%", 0.05, "92_ai_agent_actions", 20),
-       ("K-AI-03", "AI", "Human approval rate", "Hành động được duyệt / cần duyệt", "≥ 80%", 0.8, "93_approvals", 10)]
-sheet("05_kpi_definitions", "Quy trình", "KPI: công thức, mục tiêu, bảng nguồn (tính từ dữ liệu giao dịch, không nhập tay), ngưỡng dữ liệu tối thiểu trước khi cảnh báo",
-      [("kpi_id", "pk", 10, "", None), ("department", "in", 9, "", None), ("kpi_name", "in", 24, "", None), ("formula", "in", 40, "", None), ("target_text", "in", 14, "", None), ("target_value", "opt", 10, "", None),
-       ("source_sheet", "in", 20, "", None), ("min_records", "in", 9, "Dưới ngưỡng: không cảnh báo, ghi 'chưa đủ dữ liệu'", INT)], [list(k) for k in KPI], "Ban Giám đốc", "Khi đổi mục tiêu", "Cần anh thống nhất")
-sheet("06_kpi_targets", "Quy trình", "Chỉ tiêu KPI theo kỳ, bộ phận, đại lý", [("target_id", "pk", 22, "KPI-YYYYQn-scope", None), ("kpi_id", fk("05_kpi_definitions"), 10, "", None), ("period", "in", 9, "2027-Q1 / 2027-01", "@"),
-      ("dealer_id", fko("13_dealers"), 9, "Trống = toàn khối", None), ("baseline_target", "in", 11, "", None), ("stretch_target", "opt", 11, "", None), ("approved_by", fko("16_users"), 11, "", None)],
-      [EX("K-SAL-03-2027Q1-ALL", "K-SAL-03", "2027-Q1", "", 0.2, 0.25, "")], "Ban Giám đốc", "Hằng quý", "Kinh doanh đề xuất, BGĐ duyệt")
-FLOW = [("lead", "NEW → CONTACTED → QUALIFIED → APPOINTMENT → TEST_DRIVE → QUOTED → WON", "LOST / REJECTED từ mọi bước (bắt buộc reason_id)", "SALES, BDC", "Từ chối lead HOT: DEALER_MGR duyệt (AM04)"),
+      [EX("BG26-0001", "INC26-000001", "U9001", "U9002", "U9002", "05/12/2026 08:25", "05/12/2026 08:27", "05/12/2026 08:57", "EXPIRED", "ROTATED")], "Quản trị dữ liệu", "Theo sự kiện", "Người yêu cầu, 2 người duyệt")
+# KPI theo "Kế hoạch phát triển Khối Kinh doanh DAC 2027" (ke-hoach-2027/build.js): số nền chốt 30/11/2026, cam kết, KPI 100%
+X, PC, TY, TH = "xe", "%", "tỷ đồng", "tháng bán"
+KPI = [ # id, cấp, phòng, trụ, tên, công thức, đơn vị, chiều, số nền 2026, nguồn số nền, cam kết, KPI 100%, trọng số, sheet nguồn, mốc
+ ("K-KHOI-01", "KHỐI", "KD", "Doanh số", "Bán lẻ toàn hệ thống so kế hoạch", "Số xe có hóa đơn bán lẻ trong kỳ / kế hoạch kỳ", X, "Cao hơn tốt", 2799, "Ước 2026: T1–T11 2.453 theo hóa đơn + T12 dự báo", 4200, 5000, 0.25, "42_retail_invoices", "Q1 1.052 · Q2 1.348 · Q3 1.215 · Q4 1.385 xe"),
+ ("K-KHOI-02", "KHỐI", "KD", "Doanh số", "Thị phần 5 phân khúc", "Bán lẻ DAC / thị trường 5 phân khúc", PC, "Cao hơn tốt", 0.041, "Báo cáo thị trường 10T/2026 (hạng 9)", 0.059, 0.07, 0.05, "Báo cáo thị trường", ""),
+ ("K-KHOI-03", "KHỐI", "DL", "Doanh số", "Đại lý cấp 1 đúng lịch", "Số đại lý cấp 1 đang hoạt động", "đại lý", "Cao hơn tốt", 21, "Danh mục đại lý 11/2026", 30, 34, 0.05, "13_dealers", "31/03: 24 · 30/06: 30 · 31/08: 34"),
+ ("K-KHOI-04", "KHỐI", "NS", "Doanh số", "Tư vấn đủ số, đạt chứng chỉ", "Tư vấn có hợp đồng, đạt chứng chỉ DAC", "người", "Cao hơn tốt", 131, "Danh mục đại lý 11/2026", 181, 231, 0.05, "16_users", "31/03: 176 · 30/06: 211 · 31/08: 231"),
+ ("K-KHOI-05", "KHỐI", "TC", "Dòng tiền", "Nợ quá hạn / dư nợ", "Nợ quá hạn / tổng dư nợ đại lý", PC, "Thấp hơn tốt", 0.617, "Kế toán 20/11/2026: 85,9 / 139,2 tỷ", 0.15, 0.10, 0.10, "54_dealer_debt", "Nợ trên 90 ngày = 0 từ 31/01/2027"),
+ ("K-KHOI-06", "KHỐI", "KH", "Dòng tiền", "Tồn đại lý", "Tồn đại lý / bán lẻ bình quân tháng", TH, "Thấp hơn tốt", 4.1, "Tồn SR 21/11/2026: 957 xe", 2.5, 2, 0.10, "52_dealer_inventory", "Từ Q2/2027"),
+ ("K-KHOI-07", "KHỐI", "TC", "Dòng tiền", "Xe thanh toán đúng hạn (HĐMB 30 ngày, MBTB 95 ngày)", "Xe trả đủ trong hạn / xe đến hạn", PC, "Cao hơn tốt", None, "Chưa có số nền", None, 0.90, 0.05, "51_wholesale_contracts", ""),
+ ("K-KHOI-08", "KHỐI", "CS", "Chất lượng dịch vụ", "Điểm hài lòng sau mua, sau dịch vụ", "Điểm bình quân thang 10", "điểm/10", "Cao hơn tốt", None, "Chưa có số nền", 8.0, 8.5, 0.05, "76_surveys", ""),
+ ("K-KHOI-09", "KHỐI", "DV", "Chất lượng dịch vụ", "Xe quay lại xưởng ủy quyền", "Xe có lệnh sửa chữa / xe đã bán", PC, "Cao hơn tốt", None, "Giả định, chờ Phòng DV cung cấp", 0.40, 0.55, 0.05, "70_service_orders", ""),
+ ("K-KHOI-10", "KHỐI", "PT", "Chất lượng dịch vụ", "Phụ tùng đáp ứng ngay", "Dòng phụ tùng có sẵn tại trạm / dòng yêu cầu", PC, "Cao hơn tốt", None, "Chưa có số nền", 0.85, 0.92, 0.05, "74_parts_transactions", ""),
+ ("K-KHOI-11", "KHỐI", "TC", "Lợi nhuận", "Lợi nhuận gộp Khối Kinh doanh", "Theo báo cáo tài chính", TY, "Cao hơn tốt", None, "Theo kế hoạch Tài chính giao", None, None, 0.10, "81_finance_monthly", ""),
+ ("K-KHOI-12", "KHỐI", "TC", "Lợi nhuận", "Chi phí bán hàng + thưởng / doanh thu xe", "", PC, "Thấp hơn tốt", None, "Chưa có số nền", None, 0.015, 0.05, "81_finance_monthly", ""),
+ ("K-KHOI-13", "KHỐI", "DV", "Lợi nhuận", "Doanh thu dịch vụ + phụ tùng", "", TY, "Cao hơn tốt", None, "Giả định 2,5 triệu/lượt", 55, 100, 0.05, "70_service_orders", ""),
+ ("K-KD-01", "PHÒNG", "KD", "", "Bán lẻ theo vùng, đại lý", "Hóa đơn bán lẻ theo vùng", X, "Cao hơn tốt", 2799, "Như K-KHOI-01", 4200, 5000, None, "42_retail_invoices", "Chỉ tiêu từng tháng, đại lý ở 06_kpi_targets"),
+ ("K-DL-01", "PHÒNG", "DL", "", "Tỉnh cũ có điểm bán", "Tỉnh cũ có đại lý / 63", "tỉnh", "Cao hơn tốt", 37, "Ranh giới tỉnh cũ 11/2026", None, 63, None, "12_old_provinces", "01/04 · 01/07 · 01/10/2027: 8 · 7 · 8 điểm"),
+ ("K-NS-01", "PHÒNG", "NS", "", "Giờ đào tạo / tư vấn / năm", "", "giờ", "Cao hơn tốt", None, "Chưa có số nền", 24, 40, None, "16_users", ""),
+ ("K-NS-02", "PHÒNG", "NS", "", "Kỹ thuật viên đạt chuẩn nhà máy / trạm", "", "người/trạm", "Cao hơn tốt", None, "Chưa có số nền", 2, 3, None, "16_users", ""),
+ ("K-NS-03", "PHÒNG", "NS", "", "Đạt bài kiểm tra so sánh đối thủ", "", PC, "Cao hơn tốt", None, "Chưa có số nền", 0.80, 0.95, None, "16_users", ""),
+ ("K-DV-01", "PHÒNG", "DV", "", "Lượt xe vào xưởng ủy quyền", "", "lượt", "Cao hơn tốt", None, "Chờ Phòng DV cung cấp", 12000, 22000, None, "70_service_orders", "Chấm theo quý"),
+ ("K-DV-02", "PHÒNG", "DV", "", "Doanh thu dịch vụ", "", TY, "Cao hơn tốt", None, "Giả định 2,5 triệu/lượt", 30, 55, None, "70_service_orders", ""),
+ ("K-DV-03", "PHÒNG", "DV", "", "Trạm ủy quyền", "", "trạm", "Cao hơn tốt", 25, "Danh mục trạm 11/2026", 30, 34, None, "14_service_stations", "Xe dịch vụ lưu động 4 / 8"),
+ ("K-DV-04", "PHÒNG", "DV", "", "Sửa xong trong ngày (việc nhỏ)", "", PC, "Cao hơn tốt", None, "Chưa có số nền", 0.80, 0.90, None, "70_service_orders", ""),
+ ("K-PT-01", "PHÒNG", "PT", "", "Doanh thu phụ tùng DAC bán ra", "", TY, "Cao hơn tốt", None, "Chờ Phòng PT cung cấp", 25, 45, None, "74_parts_transactions", "Chấm theo quý"),
+ ("K-PT-02", "PHÒNG", "PT", "", "Giao phụ tùng thiếu đến trạm", "", "giờ", "Thấp hơn tốt", None, "Chưa có số nền", 48, 24, None, "74_parts_transactions", ""),
+ ("K-PT-03", "PHÒNG", "PT", "", "Vòng quay tồn kho phụ tùng", "", "lần/năm", "Cao hơn tốt", None, "Chưa có số nền", 4, 6, None, "73_parts_inventory", ""),
+ ("K-MK-01", "PHÒNG", "MK", "", "Khách ghi nhận (offline + kênh số)", "", "khách", "Cao hơn tốt", None, "Chưa có số nền", 35400, 41700, None, "30_customers", "Hằng tháng theo lịch sự kiện"),
+ ("K-MK-02", "PHÒNG", "MK", "", "Xe bán có mã chiến dịch", "", X, "Cao hơn tốt", None, "Chưa có số nền", 383, 600, None, "67_attribution_touchpoints", ""),
+ ("K-MK-03", "PHÒNG", "MK", "", "Lái thử", "", "lượt", "Cao hơn tốt", None, "Chưa có số nền", 1280, 2000, None, "37_test_drives", ""),
+ ("K-MK-04", "PHÒNG", "MK", "", "Buổi lưu động; hội thảo doanh nghiệp", "", "buổi", "Cao hơn tốt", None, "Chưa có số nền", 120, 150, None, "60_events", "Hội thảo 36 / 48"),
+ ("K-MK-05", "PHÒNG", "MK", "", "Chi phí marketing / xe bán", "", "triệu/xe", "Thấp hơn tốt", None, "Chưa có số nền", 7, 7, None, "66_media_spend", "Ngân sách 2.622 / 4.200 triệu"),
+ ("K-CS-01", "PHÒNG", "CS", "", "Xe giao được gọi khảo sát sau 30 ngày", "", PC, "Cao hơn tốt", None, "Chưa có số nền", 0.90, 1.00, None, "76_surveys", ""),
+ ("K-CS-02", "PHÒNG", "CS", "", "Phàn nàn xử lý xong trong 48 giờ", "", PC, "Cao hơn tốt", None, "Chưa có số nền", 0.85, 0.95, None, "76_surveys", ""),
+ ("K-CS-03", "PHÒNG", "CS", "", "Tỷ lệ khách mua lại", "Khách cũ mua thêm / 4.695 khách cũ", PC, "Cao hơn tốt", 0.053, "Dữ liệu TVBH 2023–2026: 251 khách", 0.06, 0.08, None, "42_retail_invoices", ""),
+ ("K-CS-04", "PHÒNG", "CS", "", "Khách theo dõi Zalo OA", "", "khách", "Cao hơn tốt", None, "Chưa có số nền", 3000, 6000, None, "32_consents", ""),
+ ("K-KH-01", "PHÒNG", "KH", "", "Xe tồn đại lý trên 180 ngày", "", X, "Thấp hơn tốt", 107, "Tồn SR 21/11/2026", 30, 15, None, "52_dealer_inventory", "Từ 31/03/2027"),
+ ("K-TC-01", "PHÒNG", "TC", "", "Nợ quá hạn trên 90 ngày", "", TY, "Thấp hơn tốt", 36, "Kế toán 20/11/2026 (90 xe)", 0, 0, None, "54_dealer_debt", "Cam kết từ 31/03, KPI từ 31/01/2027"),
+ ("K-KH-02", "PHÒNG", "KH", "", "Tồn toàn hệ thống", "", TH, "Thấp hơn tốt", 8.2, "Kho thành phẩm 20/11/2026", 4, 3, None, "53_factory_stock", ""),
+ ("K-TT-01", "PHÒNG", "TT", "", "Sai số dự báo bán lẻ", "|Thực − dự báo| / thực", PC, "Thấp hơn tốt", None, "Chưa có số nền", 0.20, 0.15, None, "50_sales_plan", ""),
+ ("K-IT-01", "PHÒNG", "IT", "", "Tỷ lệ khớp kho – kế toán – bán hàng", "Bản ghi khớp / tổng bản ghi", PC, "Cao hơn tốt", 0.96, "Đối soát 02/12/2026: TDBH 2.270 · hóa đơn 2.252 · ERP 2.262; 91 chênh lệch", 0.95, 0.99, None, "95_reconciliation_jobs", "Chốt số ngày 10 hằng tháng"),
+]
+OPS = [("K-VH-01", "CS", "Liên hệ lead đúng hạn SLA", "Lead liên hệ trong sla_minutes / tổng lead", "33_leads"), ("K-VH-02", "CS", "Lead chưa xử lý quá 24 giờ", "Đếm lead NEW quá 24 giờ", "33_leads"),
+       ("K-VH-03", "KD", "Lịch hẹn / lead đã liên hệ", "", "36_appointments"), ("K-VH-04", "KD", "Lái thử / khách đến", "", "37_test_drives"), ("K-VH-05", "KD", "Đơn / lái thử", "", "39_orders"),
+       ("K-VH-06", "IT", "Lead đủ trường bắt buộc", "", "33_leads"), ("K-VH-07", "MK", "Lợi nhuận tăng thêm / chi phí khuyến mãi", "", "58_promotion_costs"), ("K-VH-08", "IT", "AI sửa sai / tổng AI sửa", "", "92_ai_agent_actions")]
+rows = [list(k[:14]) + [20 if k[13] in ("33_leads", "36_appointments", "76_surveys") else 1, k[14]] for k in KPI]
+rows += [[o[0], "VẬN HÀNH", o[1], "", o[2], o[3], PC, "", None, "Chưa có số nền: theo dõi 3 tháng rồi mới giao chỉ tiêu", None, None, None, o[4], 30, ""] for o in OPS]
+w5 = sheet("05_kpi_definitions", "Quy trình", "KPI theo Kế hoạch phát triển Khối Kinh doanh DAC 2027: thẻ điểm khối 13 chỉ số (tổng trọng số 100%), chỉ số riêng từng phòng, chỉ số vận hành. Không có số thì để trống, không điền 0",
+      [("kpi_id", "pk", 11, "", None), ("level", "in", 9, "KHỐI / PHÒNG / VẬN HÀNH", None), ("department_id", fk("09_departments"), 9, "Phòng chịu trách nhiệm", None), ("pillar", "opt", 14, "Trụ thẻ điểm khối", None),
+       ("kpi_name", "in", 34, "", None), ("formula", "opt", 34, "", None), ("unit", "in", 9, "", None), ("direction", "in", 11, "", None), ("baseline_2026", "opt", 10, "Số nền chốt 30/11/2026", "#,##0.0##"),
+       ("baseline_source", "opt", 34, "", None), ("commit_2027", "opt", 10, "Mức cam kết", "#,##0.0##"), ("target_2027", "opt", 10, "KPI 100%", "#,##0.0##"), ("weight", "opt", 8, "Trọng số trong thẻ điểm khối", PCT),
+       ("source_sheet", "in", 20, "Bảng tính KPI (tự tính, không nhập tay)", None), ("min_records", "in", 8, "Dưới ngưỡng: ghi 'chưa đủ dữ liệu'", INT), ("checkpoints", "opt", 34, "Mốc kiểm tra", None)],
+      rows, "Khối Kinh doanh", "Khi đổi kế hoạch", "Kế hoạch 2027 (Ban TGĐ duyệt)")
+for rr in range(2, w5.max_row + 1):
+    if w5.cell(rr, 7).value == PC:
+        for cc in (9, 11, 12): w5.cell(rr, cc).number_format = PCT
+n = w5.max_row + 1
+w5.cell(n + 1, 5, "Tổng trọng số thẻ điểm khối").font = Font(name=F, bold=True, size=10)
+w5.cell(n + 1, 13, f"=SUMIFS(M2:M{n - 1},B2:B{n - 1},\"KHỐI\")").number_format = PCT
+T = []
+for i, v in enumerate(PL["monthly27"], 1):
+    T.append([f"K-KHOI-01-2027-{i:02d}-ALL", "K-KHOI-01", f"2027-{i:02d}", "", "", None, v, "Kế hoạch 2027: chia theo mùa vụ ERP"])
+for qq, v in zip(("Q1", "Q2", "Q3", "Q4"), (1052, 1348, 1215, 1385)):
+    T.append([f"K-KHOI-01-2027{qq}-ALL", "K-KHOI-01", f"2027-{qq}", "", "", None, v, "Kế hoạch 2027 mục VII"])
+for kid, ms in (("K-KHOI-03", ((24, "2027-03-31"), (30, "2027-06-30"), (34, "2027-08-31"))), ("K-KHOI-04", ((176, "2027-03-31"), (211, "2027-06-30"), (231, "2027-08-31")))):
+    for v, d in ms: T.append([f"{kid}-{d}", kid, d, "", "", None, v, "Mốc kiểm tra kế hoạch 2027"])
+miss = []
+for nm, r12, tv, cam, kpi, add in PL["dealerPlan"]["dealers"]:
+    did = key_id.get(nm) or next((i for dn, i in dl_id.items() if fold(nm) in fold(dn) or fold(dn) in fold(nm)), "")
+    if not did: miss.append(nm); continue
+    T.append([f"K-KD-01-2027-{did}", "K-KD-01", "2027", "", did, cam, kpi, f"Bán lẻ 12 tháng {r12} xe; tư vấn {tv} + bổ sung {add}"])
+REGQ = {"MB": (1646, 346, 444, 400, 456), "MT": (684, 144, 184, 166, 190), "MN": (972, 205, 262, 236, 269), "MTY": (1602, 337, 432, 389, 444)}
+for rg, (yr, *qs) in REGQ.items():
+    T.append([f"K-KD-01-2027-{rg}", "K-KD-01", "2027", rg, "", None, yr, "Sơ đồ 136 AI (VG-01…04), Kế hoạch 2027: chỉ tiêu vùng; 96 xe điểm khác"])
+    for qn, v in zip(("Q1", "Q2", "Q3", "Q4"), qs): T.append([f"K-KD-01-2027{qn}-{rg}", "K-KD-01", f"2027-{qn}", rg, "", None, v, "Chỉ tiêu vùng theo quý"])
+if miss: print("Chưa ghép mã đại lý cho chỉ tiêu:", miss)
+sheet("06_kpi_targets", "Quy trình", "Chỉ tiêu theo kỳ, đại lý (Kế hoạch 2027). Chỉ tiêu đại lý chia theo bán lẻ 12 tháng 11/2025–10/2026; khi giao chính thức điều chỉnh theo dư địa tỉnh, tồn, nợ",
+      [("target_id", "pk", 26, "", None), ("kpi_id", fk("05_kpi_definitions"), 10, "", None), ("period", "in", 11, "YYYY / YYYY-MM / YYYY-Qn / ngày mốc", "@"), ("region_id", fko("10_regions"), 8, "Vùng", None), ("dealer_id", fko("13_dealers"), 9, "Trống = toàn khối", None),
+       ("commit_target", "opt", 10, "Cam kết", "#,##0"), ("kpi_target", "in", 10, "KPI 100%", "#,##0"), ("basis", "opt", 40, "", None)], T, "Khối Kinh doanh", "Hằng quý", "Kế hoạch 2027")
+RULES = [("KPI-R00", "KPI bộ phận = 60% điểm thẻ điểm khối + 40% chỉ số riêng (tối đa 5 chỉ số riêng mỗi vị trí)"),
+         ("KPI-R01", "KPI từ 75% đến 130%: Tiền KPI = 50.000.000 + 1.500.000 × (KPI − 85); bộ phận: Quỹ cơ sở × [1 + 0,03 × (KPI − 85)]"), ("KPI-R02", "KPI dưới 75%: tiền KPI = 0"),
+         ("KPI-R03", "KPI trên 130%: tính như 130%"), ("KPI-R04", "Trần theo bán lẻ xe: dưới 75% → KPI tối đa 74%; 75% – dưới 85% → 85%; 85% – 100% → 100%"),
+         ("KPI-R05", "Trần dòng tiền: phát sinh nợ mới quá 90 ngày → KPI tối đa 90%"), ("KPI-R06", "Làm tròn KPI 1 chữ số thập phân; tiền đến 1.000 đồng"),
+         ("KPI-R07", "Quyết toán quý trên số lũy kế quý; cao hơn số đã chi thì chi bổ sung, thấp hơn không truy thu"),
+         ("KPI-R08", "Số chưa đối soát đạt (95_reconciliation_jobs) không được tính KPI; chỉ số chưa có số nền không tính đánh giá phát triển"),
+         ("KPI-R09", "Tháng 1/2027 chấm thử, không ảnh hưởng thu nhập; chính thức từ tháng 2/2027")]
+sheet("07_kpi_rules", "Quy trình", "Quy tắc chấm KPI, thưởng (Kế hoạch 2027 mục VIII)", [("rule_id", "pk", 10, "", None), ("rule", "in", 110, "", None)], [list(r) for r in RULES], "Khối Kinh doanh", "Khi đổi cơ chế", "Kế hoạch 2027")
+FLOW = [("lead", "NEW → CONTACTED → QUALIFIED → APPOINTMENT → TEST_DRIVE → QUOTED → WON", "LOST / REJECTED từ mọi bước (bắt buộc reason_id)", "SALES, BDC", "Từ chối lead HOT: Trưởng phòng Kinh doanh duyệt (AM04)"),
         ("appointment", "SCHEDULED → CONFIRMED → SHOWED", "NO_SHOW (quá 30 phút tự đánh dấu) / CANCELLED", "SALES", ""),
         ("quote", "DRAFT → SENT → ACCEPTED", "REJECTED / EXPIRED", "SALES", "Giảm vượt hạn mức: AM05"), ("order", "OPEN → CONFIRMED → DELIVERED", "CANCELLED", "DEALER_MGR, Kế toán đại lý", "Hủy sau giao: clawback"),
         ("vehicle", "IN_STOCK → RESERVED → SOLD → DELIVERED", "", "Kho, đại lý", "Số khung chỉ đi một chiều; bán 2 lần = lỗi DQ-S02"),
         ("retail_invoice", "ISSUED → PAID", "CANCELLED (xuất lại cần lý do)", "Kế toán đại lý", "Doanh số chính thức tính theo hóa đơn"),
         ("wholesale_contract", "OPEN → PAID", "CANCELLED", "ACC", ""), ("promotion", "DRAFT → ACTIVE → ENDED", "", "TRADE", "Không ACTIVE khi thiếu baseline (AM07)"),
-        ("clawback", "PENDING_L1 → PENDING_L2 → PENDING_L3 → APPROVED", "REJECTED", "DEALER_MGR → REGION_MGR → FIN_MGR", "Thiếu bằng chứng: chặn ở mọi cấp"),
+        ("clawback", "PENDING_L1 → PENDING_L2 → PENDING_L3 → APPROVED", "REJECTED", "Trưởng phòng Kinh doanh → Kế toán trưởng → PGĐ Khối Kinh doanh (anh Duy)", "Thiếu bằng chứng: chặn ở mọi cấp"),
         ("service_order", "OPEN → IN_PROGRESS → DONE → DELIVERED", "", "SVC_ADV", "DELIVERED tự tạo khảo sát 76_surveys"),
         ("approval", "PENDING → APPROVED", "REJECTED; quá 24 giờ tự nhắc cấp trên", "Theo 03_approval_matrix", ""), ("incident", "OPEN → FIXED → VERIFIED → CLOSED", "", "DATA", "")]
 sheet("04_status_flows", "Quy trình", "Luồng trạng thái hợp lệ (không nhảy cóc; mọi lần đổi ghi sự kiện)", [("entity", "pk", 18, "", None), ("main_flow", "in", 56, "", None), ("exit_states", "opt", 36, "", None),
@@ -588,11 +776,11 @@ lines = [
  ("Nguyên tắc", "1 sheet = 1 bảng; cột A là khóa chính duy nhất, không đổi, không tái sử dụng. Cột xanh ngọc là khóa ngoại: chọn trong danh sách thả xuống; mã mới thêm vào danh mục trước."),
  ("Một nguồn sự thật", "Doanh số chính thức = 42_retail_invoices (hóa đơn đại lý xuất cho khách). TDBH, ERP, CSI chỉ để đối chiếu trong 95_reconciliation_jobs."),
  ("Sự kiện", "Mọi đổi trạng thái ghi 1 dòng ở 34_lead_events (không sửa, không xóa); luồng hợp lệ ở 04_status_flows."),
- ("Con người giữ quyền", "03_approval_matrix: máy chỉ tự làm việc rủi ro thấp, trung bình theo quy tắc; giá, khuyến mãi, clawback, hoàn tiền, xóa dữ liệu, chốt doanh số luôn do người có trách nhiệm duyệt (93_approvals)."),
+ ("Con người giữ quyền", "03_approval_matrix: máy chỉ tự làm việc rủi ro thấp, trung bình theo quy tắc; giá, khuyến mãi, clawback, hoàn tiền, xóa dữ liệu, chốt doanh số do quản lý khối phụ trách duyệt cấp 1 và PGĐ Khối Kinh doanh (anh Duy) duyệt cấp cuối (93_approvals)."),
  ("Dữ liệu cá nhân", "Cột đỏ = PII (Nghị định 13/2023): chỉ người có quyền xem; không đưa lên bản đồ 3D, báo cáo chung, AI bên ngoài. Số khung chỉ dùng đối chiếu nội bộ."),
  ("Định dạng", "Ngày dd/mm/yyyy, ngày giờ dd/mm/yyyy hh:mm; tháng YYYY-MM; tiền TRIỆU đồng (_m), phụ tùng nghìn đồng (_k); số xe nguyên. Màu tiêu đề: navy khóa chính · xanh ngọc khóa ngoại · xanh xám nhập · đỏ dữ liệu cá nhân · xám công thức (không nhập)."),
  ("Dòng ví dụ", "Chữ nghiêng xanh dương là chuỗi ví dụ nối mã xuyên suốt (CU000001 → LD26-000001 → AP → TD → QT → OR → xe → giao xe → HD0001234 → khảo sát, dịch vụ, clawback). Xóa khi nhập thật."),
- ("Trước khi tải lên", "Mở 00_kiem_tra: mọi dòng 'Đạt'. Ô vàng ở 13_dealers: 9 đại lý cấp 2 cần anh xác nhận cấp 1 quản lý."),
+ ("Trước khi tải lên", "Mở 00_kiem_tra: mọi dòng 'Đạt'. Đại lý cấp 2 chưa gắn cấp 1 thì để trống cột parent_dealer_id. 08_org_positions: sơ đồ tổ chức theo 16 khối của sơ đồ 136 AI; vị trí trống ghi 'Trống – bổ sung sau'. Ô vàng ở 16_users: cần anh xác nhận."),
  ("Tải lên Google Drive", "Tải file lên, mở bằng Google Sheets (Tệp → Lưu dưới dạng Google Trang tính), giữ nguyên tên sheet, tên cột; chia sẻ quyền xem cho tài khoản kết nối Claude."),
 ]
 r = 4
