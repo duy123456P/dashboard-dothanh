@@ -251,7 +251,7 @@ if USERS_XLSX:
     HEAD = next((u["uid"] for u in STAFF if u["role"] == "HEAD_SALES" and fold(u["name"]) == "pham van duy"), None)
 HEAD = HEAD or "U0001"
 HEAD_BY = next((u.get("by") for u in STAFF if u["uid"] == HEAD), None)
-for u in STAFF:   # xưng hô: Ben luôn xưng "em", gọi anh/chị + tên; anh Duy gọi người lớn tuổi hơn hoặc cùng năm là anh/chị, nhỏ hơn là em
+for u in STAFF:   # xưng hô: Ben luôn xưng "em", gọi anh/chị + tên; năm sinh chỉ dùng trong bộ nhớ để tính, không ghi ra file
     ten = u["name"].split()[-1] if u["name"] else ""
     u["ten"] = ten
     u["ben"] = f"{u.get('xh') or 'anh/chị'} {ten}".strip()
@@ -297,18 +297,18 @@ for rr in range(2, w9.max_row + 1):
     w9.cell(rr, 7, f"=IF(F{rr}=\"\",\"Trống – bổ sung sau\",COUNTIFS('08_org_positions'!$B$2:$B$500,A{rr},'08_org_positions'!$G$2:$G$500,\"<>\")&\" người\")").font = f_formula
     if not mgr.get(c): w9.cell(rr, 6).fill = fill("F8C4C4")
 
-UROWS = [[u["uid"], u["name"], u.get("by"), u.get("ten"), u.get("ben"), u.get("duy"), u["title"], u["role"], u["dept"], "", u["reg"], u["mail"], u["tel"], None, "ACTIVE", u["start"]] for u in STAFF]
-EXU = [EX("U9001", "(ví dụ: họ tên TVBH đại lý)", 1995, "(tên)", "anh (tên)", "em (tên)", "Tư vấn bán hàng", "SALES", "", "DL001", "MN", "tvbh@daily.vn", "", "U9002", "ACTIVE", "01/03/2025"),
-       EX("U9002", "(ví dụ: quản lý đại lý)", 1980, "(tên)", "chị (tên)", "chị (tên)", "Quản lý đại lý", "DEALER_MGR", "", "DL001", "MN", "", "", "", "ACTIVE", "01/01/2024")]
-sheet("16_users", "Tổ chức", "Người dùng: nhân sự Khối Kinh doanh (mã NV + mã nhân viên HCNS, danh sách 04/12/2026) và nhân sự đại lý. Họ tên, năm sinh, email, SĐT là dữ liệu nội bộ (PII). Chỉ lưu năm sinh (theo HCNS) và cách xưng hô, không lưu ngày sinh, giới tính",
-      [("user_id", "pk", 10, "NV + mã nhân viên HCNS; nhân sự đại lý U…", None), ("full_name", "pii", 24, "", None), ("birth_year", "piio", 8, "Năm sinh theo hồ sơ HCNS", "0"), ("call_name", "opt", 9, "Tên gọi", None), ("ben_calls", "opt", 12, "Ben (AI) gọi: anh/chị + tên; Ben xưng em", None), ("duy_calls", "opt", 12, "Anh Duy gọi: lớn tuổi hơn hoặc cùng năm = anh/chị, nhỏ hơn = em", None), ("title", "opt", 34, "Chức danh công việc (HCNS)", None), ("role_id", fk("15_roles"), 11, "", None),
+UROWS = [[u["uid"], u["name"], u.get("ten"), u.get("ben"), u.get("duy"), u["title"], u["role"], u["dept"], "", u["reg"], u["mail"], u["tel"], None, "ACTIVE", u["start"]] for u in STAFF]
+EXU = [EX("U9001", "(ví dụ: họ tên TVBH đại lý)", "(tên)", "anh (tên)", "em (tên)", "Tư vấn bán hàng", "SALES", "", "DL001", "MN", "tvbh@daily.vn", "", "U9002", "ACTIVE", "01/03/2025"),
+       EX("U9002", "(ví dụ: quản lý đại lý)", "(tên)", "chị (tên)", "chị (tên)", "Quản lý đại lý", "DEALER_MGR", "", "DL001", "MN", "", "", "", "ACTIVE", "01/01/2024")]
+sheet("16_users", "Tổ chức", "Người dùng: nhân sự Khối Kinh doanh (mã NV + mã nhân viên HCNS, danh sách 04/12/2026) và nhân sự đại lý. Họ tên, email, SĐT là dữ liệu nội bộ (PII). Chỉ lưu cách xưng hô; KHÔNG lưu ngày sinh, năm sinh, giới tính",
+      [("user_id", "pk", 10, "NV + mã nhân viên HCNS; nhân sự đại lý U…", None), ("full_name", "pii", 24, "", None), ("call_name", "opt", 9, "Tên gọi", None), ("ben_calls", "opt", 12, "Ben (AI) gọi: anh/chị + tên; Ben xưng em", None), ("duy_calls", "opt", 12, "Cách anh Duy gọi (tính sẵn, không ghi tuổi)", None), ("title", "opt", 34, "Chức danh công việc (HCNS)", None), ("role_id", fk("15_roles"), 11, "", None),
        ("department_id", fko("09_departments"), 8, "Khối theo sơ đồ 136 AI", None), ("dealer_id", fko("13_dealers"), 9, "Nhân sự đại lý", None), ("region_id", fko("10_regions"), 7, "", None),
        ("email", "piio", 26, "", None), ("phone", "piio", 13, "", "@"), ("backup_user_id", fko("16_users"), 11, "Người thay khi vắng (SLA, duyệt thay)", None),
        ("status", "in", 9, "ACTIVE / INACTIVE", None), ("start_date", "opt", 11, "Ngày vào", D)], UROWS + EXU, "Nhân sự", "Khi có biến động", "Danh sách lao động HCNS (--users)", "Hạn chế (PII)")
 pick("16_users", "status", ["ACTIVE", "INACTIVE"])
 _w = wb["16_users"]
 for rr in range(2, _w.max_row + 1):
-    if _w.cell(rr, 9).value == "VG" and not _w.cell(rr, 11).value: _w.cell(rr, 11).fill = YEL; _w.cell(rr, 11).comment = Comment("Cần anh xác nhận vùng phụ trách", "DAC")
+    if _w.cell(rr, 8).value == "VG" and not _w.cell(rr, 10).value: _w.cell(rr, 10).fill = YEL; _w.cell(rr, 10).comment = Comment("Cần anh xác nhận vùng phụ trách", "DAC")
 
 # ---- ma trận phê duyệt: quản lý khối (theo sơ đồ) duyệt cấp 1 → PGĐ Khối Kinh doanh (anh Duy) duyệt cấp cuối
 H2 = "PGĐ Khối Kinh doanh (anh Duy)"
