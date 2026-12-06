@@ -143,7 +143,7 @@ section.glass > h2::after,section.glass .opshead h2::after{content:"";position:a
 #dock{margin-top:14px}
 #dock .dockhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 #dock .dockhead h2{margin:0}#dock .dockhead p{margin:4px 0 0}
-.dockcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.dockcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}.dockcard{min-width:0}.dockcard>*{min-width:0}.dockcard span,.dockcard b{white-space:normal;overflow-wrap:anywhere}
 .dockcard{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--glass-line,rgba(70,227,255,.22));background:linear-gradient(160deg,rgba(18,40,70,.78),rgba(8,20,40,.78));color:inherit;cursor:pointer;box-shadow:none;transition:border-color .15s,transform .15s,box-shadow .15s}
 .dockcard:hover,.dockcard:focus-visible{border-color:var(--cyan);transform:translateY(-1px);box-shadow:0 0 22px rgba(70,227,255,.18)}
 .dockcard.on{border-color:var(--cyan);background:linear-gradient(160deg,rgba(20,70,100,.85),rgba(8,26,48,.85))}
@@ -177,6 +177,14 @@ section.glass > h2::after,section.glass .opshead h2::after{content:"";position:a
 .chipfold:hover #metrics,.chipfold:focus-within #metrics{max-height:420px}
 .chipfold{position:relative}.chipfold::after{content:"Trỏ chuột để xem thêm chỉ số ▾";position:absolute;right:0;top:0;font-size:11px;color:var(--cyan);opacity:.7}
 .chipfold:hover::after{content:""}
+/* điện thoại, máy cảm ứng (không rê chuột được): hàng chỉ số thành dải vuốt ngang, chú thích nằm trên, không đè */
+@media (hover:none),(max-width:720px){
+  .controls>.field{flex:1 1 100%!important;min-width:0}
+  .chipfold #metrics{max-height:none;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px;scroll-snap-type:x proximity}
+  .chipfold #metrics::-webkit-scrollbar{display:none}
+  .chipfold #metrics>*{flex:0 0 auto;scroll-snap-align:start}
+  .chipfold::after,.chipfold:hover::after{content:"Vuốt ngang để xem thêm chỉ số ›";position:static;display:block;white-space:nowrap;margin:0;text-transform:none;letter-spacing:0}
+}
 @media (max-width:640px){.dockcards{grid-template-columns:1fr}}
 /* Radar kinh tế – tài chính */
 .rdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
