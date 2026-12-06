@@ -153,7 +153,7 @@ function aggStock(ok, asOf){
 
 /* ---------- giao diện ---------- */
 const dlg = document.createElement("dialog"); dlg.className = "odlg"; dlg.id = "inDlg"; dlg.style.width = "min(1180px,98vw)"; dlg.setAttribute("aria-labelledby", "inT");
-dlg.innerHTML = `<header><h3 id="inT">Nhập dữ liệu nội bộ</h3><div id="inTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div><button type="button" id="inUpd" title="Rút số mới nhất đã công bố từ mạng">Cập nhật từ mạng</button><button type="button" class="x" data-close>Đóng</button></header><div class="body" id="inBody"></div>`;
+dlg.innerHTML = `<header><h3 id="inT">Nhập dữ liệu nội bộ</h3><div id="inTabs" style="display:flex;gap:6px;flex-wrap:wrap"></div><button type="button" id="inUpd" title="Độ mới dữ liệu, rút số mới nhất đã công bố từ mạng">Cập nhật</button><button type="button" class="x" data-close>Đóng</button></header><div class="body" id="inBody"></div>`;
 document.body.appendChild(dlg);
 const TABS = [["fin", "Tài chính, dòng tiền"], ["debt", "Công nợ đại lý"], ["retail", "Bán lẻ, doanh thu"], ["stock", "Tồn đại lý"], ["hist", "Dữ liệu đã nhập"]];
 let tab = "fin", last = {};
