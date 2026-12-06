@@ -217,7 +217,7 @@ POST_FILL = {"DH": [r"^pho giam doc khoi kinh doanh$"], "KD": [r"truong phong ki
              "MK": [r"pho phong marketing"], "HT": [r"pho phong bo phan ho tro"], "DV": [r"truong phong dich vu va phu tung"], "PT": [r"truong phong dich vu va phu tung"]}
 STAFF, HEAD = [], None
 # xác nhận của anh Duy 06/12/2026 (theo mã nhân viên HCNS)
-EXCLUDE = {"02011": "Chuyển sang công ty phụ tùng khác", "03453A": "Bản ghi thứ hai của PGĐ Khối (trùng NV03453)"}
+EXCLUDE = {"02011": "Chuyển sang công ty phụ tùng khác", "03460": "Đã nghỉ việc", "03453A": "Bản ghi thứ hai của PGĐ Khối (trùng NV03453)"}
 REGION_OF = {"02469": "MB", "03448": "MN", "02656": "MTY"}     # Miền Trung – Tây Nguyên: chưa có người
 if USERS_XLSX:
     from openpyxl import load_workbook
