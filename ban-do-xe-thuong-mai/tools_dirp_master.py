@@ -228,6 +228,9 @@ if USERS_XLSX:
     cM, cN, cV, cB, cP, cCV, cT = col("mnv"), col("ho va ten"), col("ngay vao"), col("bo phan"), col("phong ban"), col("chuc vu"), col("chuc danh")
     cTel, cMail = cT + 4, cT + 5            # dưới nhóm "Thông tin liên hệ": SĐT, Email
     if fold(ws0.cell(hr + 1, cTel).value) != "sdt": cTel, cMail = next(c for c in range(1, ws0.max_column + 1) if fold(ws0.cell(hr + 1, c).value) == "sdt"), next(c for c in range(1, ws0.max_column + 1) if fold(ws0.cell(hr + 1, c).value) == "email")
+    cDOB = col("ngay sinh")
+    cMale = next((c for c in range(1, ws0.max_column + 1) if fold(ws0.cell(hr + 1, c).value) == "nam"), None)
+    cFem = next((c for c in range(1, ws0.max_column + 1) if fold(ws0.cell(hr + 1, c).value) == "nu"), None)
     for r in range(hr + 2, ws0.max_row + 1):
         mnv, name = ws0.cell(r, cM).value, ws0.cell(r, cN).value
         if not mnv or not name or not re.search(r"[^\W\d_]", str(name)): continue
@@ -242,9 +245,17 @@ if USERS_XLSX:
         if isinstance(sd, str) and re.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}", sd.strip()): sd = datetime.datetime.strptime(sd.strip(), "%d/%m/%Y")
         nm = " ".join(w.capitalize() for w in str(name).split())
         STAFF.append(dict(uid="NV" + str(mnv).strip(), name=nm, title=title, unit=str(ws0.cell(r, cP).value or ""), dept=dept, role=role, lvl=lvl, reg=reg,
-                          tel=str(ws0.cell(r, cTel).value or "").strip(), mail=str(ws0.cell(r, cMail).value or "").strip() or None, start=sd if isinstance(sd, datetime.datetime) else None))
+                          tel=str(ws0.cell(r, cTel).value or "").strip(), mail=str(ws0.cell(r, cMail).value or "").strip() or None, start=sd if isinstance(sd, datetime.datetime) else None,
+                          by=(lambda v: v.year if isinstance(v, datetime.datetime) else (int(re.search(r"(19|20)\d\d", str(v)).group()) if v and re.search(r"(19|20)\d\d", str(v)) else None))(ws0.cell(r, cDOB).value if cDOB else None),
+                          xh="chị" if cFem and ws0.cell(r, cFem).value else ("anh" if cMale and ws0.cell(r, cMale).value else "")))
     HEAD = next((u["uid"] for u in STAFF if u["role"] == "HEAD_SALES" and fold(u["name"]) == "pham van duy"), None)
 HEAD = HEAD or "U0001"
+HEAD_BY = next((u.get("by") for u in STAFF if u["uid"] == HEAD), None)
+for u in STAFF:   # xưng hô: Ben luôn xưng "em", gọi anh/chị + tên; anh Duy gọi người lớn tuổi hơn hoặc cùng năm là anh/chị, nhỏ hơn là em
+    ten = u["name"].split()[-1] if u["name"] else ""
+    u["ten"] = ten
+    u["ben"] = f"{u.get('xh') or 'anh/chị'} {ten}".strip()
+    u["duy"] = "" if u["uid"] == HEAD else (f"{u.get('xh') or 'anh/chị'} {ten}" if (u.get("by") and HEAD_BY and u["by"] <= HEAD_BY) else (f"em {ten}" if u.get("by") and HEAD_BY else ""))
 if not STAFF: STAFF = [dict(uid="U0001", name="Phạm Văn Duy", title="Phó Giám đốc khối kinh doanh", unit="", dept="DH", role="HEAD_SALES", lvl=1, reg="", tel="", mail=None, start=None)]
 
 # vị trí: 19 vị trí duyệt theo sơ đồ (Giám đốc vùng tách 4 vùng) + vị trí hiện có của từng nhân sự
@@ -286,18 +297,18 @@ for rr in range(2, w9.max_row + 1):
     w9.cell(rr, 7, f"=IF(F{rr}=\"\",\"Trống – bổ sung sau\",COUNTIFS('08_org_positions'!$B$2:$B$500,A{rr},'08_org_positions'!$G$2:$G$500,\"<>\")&\" người\")").font = f_formula
     if not mgr.get(c): w9.cell(rr, 6).fill = fill("F8C4C4")
 
-UROWS = [[u["uid"], u["name"], u["title"], u["role"], u["dept"], "", u["reg"], u["mail"], u["tel"], None, "ACTIVE", u["start"]] for u in STAFF]
-EXU = [EX("U9001", "(ví dụ: họ tên TVBH đại lý)", "Tư vấn bán hàng", "SALES", "", "DL001", "MN", "tvbh@daily.vn", "", "U9002", "ACTIVE", "01/03/2025"),
-       EX("U9002", "(ví dụ: quản lý đại lý)", "Quản lý đại lý", "DEALER_MGR", "", "DL001", "MN", "", "", "", "ACTIVE", "01/01/2024")]
-sheet("16_users", "Tổ chức", "Người dùng: nhân sự Khối Kinh doanh (mã NV + mã nhân viên HCNS, danh sách 04/12/2026) và nhân sự đại lý. Họ tên, email, SĐT là dữ liệu nội bộ (PII); không lưu ngày sinh, giới tính",
-      [("user_id", "pk", 10, "NV + mã nhân viên HCNS; nhân sự đại lý U…", None), ("full_name", "pii", 24, "", None), ("title", "opt", 34, "Chức danh công việc (HCNS)", None), ("role_id", fk("15_roles"), 11, "", None),
+UROWS = [[u["uid"], u["name"], u.get("by"), u.get("ten"), u.get("ben"), u.get("duy"), u["title"], u["role"], u["dept"], "", u["reg"], u["mail"], u["tel"], None, "ACTIVE", u["start"]] for u in STAFF]
+EXU = [EX("U9001", "(ví dụ: họ tên TVBH đại lý)", 1995, "(tên)", "anh (tên)", "em (tên)", "Tư vấn bán hàng", "SALES", "", "DL001", "MN", "tvbh@daily.vn", "", "U9002", "ACTIVE", "01/03/2025"),
+       EX("U9002", "(ví dụ: quản lý đại lý)", 1980, "(tên)", "chị (tên)", "chị (tên)", "Quản lý đại lý", "DEALER_MGR", "", "DL001", "MN", "", "", "", "ACTIVE", "01/01/2024")]
+sheet("16_users", "Tổ chức", "Người dùng: nhân sự Khối Kinh doanh (mã NV + mã nhân viên HCNS, danh sách 04/12/2026) và nhân sự đại lý. Họ tên, năm sinh, email, SĐT là dữ liệu nội bộ (PII). Chỉ lưu năm sinh (theo HCNS) và cách xưng hô, không lưu ngày sinh, giới tính",
+      [("user_id", "pk", 10, "NV + mã nhân viên HCNS; nhân sự đại lý U…", None), ("full_name", "pii", 24, "", None), ("birth_year", "piio", 8, "Năm sinh theo hồ sơ HCNS", "0"), ("call_name", "opt", 9, "Tên gọi", None), ("ben_calls", "opt", 12, "Ben (AI) gọi: anh/chị + tên; Ben xưng em", None), ("duy_calls", "opt", 12, "Anh Duy gọi: lớn tuổi hơn hoặc cùng năm = anh/chị, nhỏ hơn = em", None), ("title", "opt", 34, "Chức danh công việc (HCNS)", None), ("role_id", fk("15_roles"), 11, "", None),
        ("department_id", fko("09_departments"), 8, "Khối theo sơ đồ 136 AI", None), ("dealer_id", fko("13_dealers"), 9, "Nhân sự đại lý", None), ("region_id", fko("10_regions"), 7, "", None),
        ("email", "piio", 26, "", None), ("phone", "piio", 13, "", "@"), ("backup_user_id", fko("16_users"), 11, "Người thay khi vắng (SLA, duyệt thay)", None),
        ("status", "in", 9, "ACTIVE / INACTIVE", None), ("start_date", "opt", 11, "Ngày vào", D)], UROWS + EXU, "Nhân sự", "Khi có biến động", "Danh sách lao động HCNS (--users)", "Hạn chế (PII)")
 pick("16_users", "status", ["ACTIVE", "INACTIVE"])
 _w = wb["16_users"]
 for rr in range(2, _w.max_row + 1):
-    if _w.cell(rr, 5).value == "VG" and not _w.cell(rr, 7).value: _w.cell(rr, 7).fill = YEL; _w.cell(rr, 7).comment = Comment("Cần anh xác nhận vùng phụ trách", "DAC")
+    if _w.cell(rr, 9).value == "VG" and not _w.cell(rr, 11).value: _w.cell(rr, 11).fill = YEL; _w.cell(rr, 11).comment = Comment("Cần anh xác nhận vùng phụ trách", "DAC")
 
 # ---- ma trận phê duyệt: quản lý khối (theo sơ đồ) duyệt cấp 1 → PGĐ Khối Kinh doanh (anh Duy) duyệt cấp cuối
 H2 = "PGĐ Khối Kinh doanh (anh Duy)"
@@ -570,14 +581,34 @@ MODE = {"T": "Tự chạy", "D": "Cần duyệt", "R": "Tham mưu"}
 AGR = []
 for c, kk in zip(KCODE, AI):
     for a in kk["a"]:
-        AGR.append([a["id"], c, a["ten"], a["nv"], a["kn"], a["tools"], a["vao"], a["ra"], a["kpi"], MODE[a["mode"]], "CV-VG-01" if c == "VG" else f"CV-{c}-00",
-                    "Người duyệt bản soạn trước khi gửi ra ngoài" if a["mode"] == "D" else ("Chỉ đề xuất, người quyết" if a["mode"] == "R" else "Chạy nội bộ, ghi nhật ký"), "Chờ anh phê duyệt", None])
+        AGR.append([a["id"], c, a["ten"], a["nv"], a["kn"], a["tools"], a["vao"], a["ra"], a["kpi"], MODE[a["mode"]], f"CV-VG-{a['id'][-2:]}" if c == "VG" else f"CV-{c}-00",
+                    "Người duyệt bản soạn trước khi gửi ra ngoài" if a["mode"] == "D" else ("Chỉ đề xuất, người quyết" if a["mode"] == "R" else "Chạy nội bộ, ghi nhật ký"), "Chờ anh phê duyệt", None, f"=IF(A{len(AGR) + 2}=\"\",\"\",IF(COUNTIF('91_agent_owners'!$B$2:$B$1000,A{len(AGR) + 2})=0,\"Trống – bổ sung sau\",COUNTIF('91_agent_owners'!$B$2:$B$1000,A{len(AGR) + 2})&\" người\"))"])
 sheet("90_ai_agents", "AI & Kiểm soát", "136 AI theo sơ đồ 'Đô Thành AI Company' (16 khối; giữ nguyên mã, tên). Tự chạy: chỉ trong nội bộ · Cần duyệt: soạn sẵn, người duyệt mới gửi · Tham mưu: chỉ đề xuất",
       [("agent_id", "pk", 8, "Mã theo sơ đồ", None), ("department_id", fk("09_departments"), 8, "", None), ("agent_name", "in", 24, "Tên theo sơ đồ", None), ("duty", "in", 44, "Nhiệm vụ", None),
        ("skills", "opt", 24, "", None), ("tools", "opt", 26, "Công cụ mã nguồn mở", None), ("inputs", "opt", 24, "", None), ("schedule", "opt", 18, "", None), ("kpi", "opt", 18, "", None),
        ("mode", "in", 10, "Tự chạy / Cần duyệt / Tham mưu", None), ("reviewer_position_id", fk("08_org_positions"), 11, "Vị trí duyệt", None), ("guardrail", "in", 26, "", None),
-       ("approval_status", "in", 16, "Chờ anh phê duyệt / Đã duyệt / Tạm dừng", None), ("name_by_owner", "opt", 16, "Tên anh đặt", None)], AGR, "CNTT, dữ liệu", "Khi đổi sơ đồ", "Sơ đồ 136 AI")
+       ("approval_status", "in", 16, "Chờ anh phê duyệt / Đã duyệt / Tạm dừng", None), ("name_by_owner", "opt", 16, "Tên anh đặt", None), ("human_staffing", "f", 18, "Người phụ trách vị trí (91_agent_owners)", None)], AGR, "CNTT, dữ liệu", "Khi đổi sơ đồ", "Sơ đồ 136 AI")
 pick("90_ai_agents", "mode", ["Tự chạy", "Cần duyệt", "Tham mưu"]); pick("90_ai_agents", "approval_status", ["Chờ anh phê duyệt", "Đã duyệt", "Tạm dừng"])
+
+# người phụ trách từng vị trí trong sơ đồ 136 AI: ráp theo chức danh thật; vị trí không có người khớp = trống, bổ sung sau
+AI_OWN = [(r"^pho giam doc khoi", ["DH-01"]), (r"^tro ly", ["DH-08", "DH-09", "DH-10"]), (r"^thu ky", ["DH-07", "DH-03"]),
+          (r"quyen truong phong kinh doanh", ["KD-01", "KD-05"]), (r"daewoo", ["KD-06", "KD-09"]), (r"^nhan vien kinh doanh$", ["KD-03", "KD-10"]),
+          (r"^nhan vien admin", ["KD-02", "DL-08"]), (r"pho phong bo phan ho tro", ["DH-06"]), (r"phan tich du lieu", ["DH-02", "DH-04", "TT-01", "TT-02", "TT-03"]),
+          (r"truong phong quan ly .*phat trien dai ly", ["DL-01", "DL-02", "DL-06"]), (r"to chuc su kien", ["MK-02", "FL-06"]),
+          (r"pho phong marketing", ["MK-01", "MK-09"]), (r"to truong marketing", ["MK-03", "MK-10"]), (r"digital marketing", ["MK-06", "MK-07"]),
+          (r"content", ["MK-04", "MK-05"]), (r"^nhan vien marketing$", ["MK-08"]), (r"cskh", ["CS-01", "CS-02", "CS-03", "CS-09"]),
+          (r"truong phong dich vu va phu tung", ["DV-07"]), (r"bao hanh va dao tao", ["DV-05", "NS-06"]), (r"dich vu bao hanh", ["DV-05", "DV-08"]),
+          (r"ky thuat", ["DV-06", "DV-03"]), (r"^chuyen vien dich vu va phu tung", ["DV-01", "DV-02"]), (r"^pho phong ho tro$", ["DV-04"]),
+          (r"kinh doanh dich vu phu tung", ["PT-02", "PT-03"]), (r"khach hang du an", ["PT-06"]), (r"hanh chinh kinh doanh phu tung", ["PT-05"]),
+          (r"kho phu tung", ["PT-01", "PT-04"]), (r"^nhan vien ke toan", ["PT-06"])]
+OWN = []
+for u in STAFF:
+    t = fold(u["title"]); ids = next((v for rx, v in AI_OWN if re.search(rx, t)), [])
+    if u["role"] == "REGION_MGR" and u["reg"]: ids = ["VG-0%d" % (["MB", "MT", "MN", "MTY"].index(u["reg"]) + 1)]
+    for a in ids: OWN.append([f"{a}-{u['uid']}", a, u["uid"], "Phụ trách", u["title"]])
+sheet("91_agent_owners", "AI & Kiểm soát", "Người phụ trách từng vị trí trong sơ đồ 136 AI (người làm cùng AI, chịu trách nhiệm kết quả). Vị trí chưa có dòng nào ở đây = trống, bổ sung sau",
+      [("owner_id", "pk", 18, "", None), ("agent_id", fk("90_ai_agents"), 8, "", None), ("user_id", fk("16_users"), 10, "", None), ("relation", "in", 10, "Phụ trách / Hỗ trợ", None), ("title_at_assign", "opt", 40, "Chức danh khi ráp", None)],
+      OWN, "Khối Kinh doanh", "Khi có biến động", "Ráp theo chức danh; anh duyệt")
 sheet("92_ai_agent_actions", "AI & Kiểm soát", "Nhật ký hành động của AI Agent (audit log)", [("action_id", "pk", 13, "", None), ("agent_id", fk("90_ai_agents"), 12, "", None), ("action_code", fk("03_approval_matrix"), 9, "", None),
       ("target_sheet", "in", 18, "", None), ("target_id", "in", 16, "", None), ("payload", "opt", 30, "Nội dung thay đổi (JSON)", None), ("risk_level", "in", 9, "", None),
       ("approval_status", "in", 14, "AUTO_APPROVED / PENDING / APPROVED / REJECTED", None), ("approval_id", fko("93_approvals"), 12, "", None), ("executed_at", "opt", 15, "", DT), ("result", "opt", 20, "", None), ("feedback", "opt", 14, "ĐÚNG / SAI (đo false positive)", None)],
