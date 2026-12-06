@@ -175,6 +175,7 @@ AI = J("data_src/ai136.json")["K"]
 KCODE = [k["a"][0]["id"].split("-")[0] for k in AI]           # DH, KD, VG, DL, FL, MK, CS, DV, PT, KH, TT, TC, PC, PL, NS, IT
 HEAD_TITLE = "PGĐ Khối Kinh doanh"
 DEPTS = [(c, k["name"], "" if c == "DH" else "DH", k["rev"], len(k["a"])) for c, k in zip(KCODE, AI)]
+DEPTS.insert(2, ("HT", "Hỗ trợ hành chính bán hàng", "KD", "Phó phòng Bộ phận hỗ trợ", 0))   # anh Duy xác nhận 06/12/2026: bộ phận hỗ trợ (admin, phân tích dữ liệu) thuộc Phòng Kinh doanh
 REV = {c: r for c, _, _, r, _ in DEPTS}
 sheet("09_departments", "Tổ chức", "16 khối theo sơ đồ 136 AI của anh Duy: mỗi khối có một vị trí duyệt (quản lý khối); trên các khối là PGĐ Khối Kinh doanh",
       [("department_id", "pk", 9, "Mã khối = tiền tố mã AI (DH-01…)", None), ("department_name", "in", 32, "Tên theo sơ đồ 136 AI", None), ("parent_department_id", fko("09_departments"), 9, "", None),
@@ -200,8 +201,8 @@ sheet("15_roles", "Tổ chức", "Vai trò và cấp duyệt: 3 PGĐ Khối · 2
 
 # ---- nhân sự (báo cáo danh sách lao động của HCNS). Chỉ lấy mã NV, họ tên, chức danh, khối, liên hệ công việc; KHÔNG lấy ngày sinh, giới tính
 DEPT_BY_TITLE = [(r"pho giam doc", "DH"), (r"tro ly|thu ky", "DH"), (r"giam doc khu vuc|quan ly vung|phu trach vung", "VG"), (r"phat trien dai ly", "DL"),
-                 (r"dich vu va phu tung|bao hanh|ky thuat", "DV"), (r"phu tung|khach hang du an", "PT"), (r"phan tich du lieu", "TT"), (r"cskh|cham soc", "CS"),
-                 (r"su kien|marketing|digital|content", "MK"), (r"kinh doanh|admin", "KD")]
+                 (r"dich vu va phu tung|bao hanh|ky thuat", "DV"), (r"phu tung|khach hang du an", "PT"), (r"phan tich du lieu|admin|bo phan ho tro", "HT"), (r"cskh|cham soc", "CS"),
+                 (r"su kien|marketing|digital|content", "MK"), (r"kinh doanh", "KD")]
 DEPT_BY_UNIT = [(r"phu tung", "PT"), (r"dich vu", "DV"), (r"marketing", "MK"), (r"dai ly", "DL"), (r"ban giam doc|tro ly|thu ky", "DH"), (r"kinh doanh|ho tro", "KD")]
 REGION_BY_TITLE = [(r"mien bac", "MB"), (r"mien trung|tay nguyen", "MT"), (r"mien nam", "MN"), (r"mien tay", "MTY")]
 def role_of(t):
@@ -213,8 +214,11 @@ def role_of(t):
     return "STAFF", 4
 # vị trí duyệt của sơ đồ ← chức danh thật (vị trí không có trong bảng = Trống – bổ sung sau)
 POST_FILL = {"DH": [r"^pho giam doc khoi kinh doanh$"], "KD": [r"truong phong kinh doanh"], "DL": [r"truong phong quan ly .*phat trien dai ly"],
-             "MK": [r"pho phong marketing"], "DV": [r"truong phong dich vu va phu tung"], "PT": [r"truong phong dich vu va phu tung"]}
+             "MK": [r"pho phong marketing"], "HT": [r"pho phong bo phan ho tro"], "DV": [r"truong phong dich vu va phu tung"], "PT": [r"truong phong dich vu va phu tung"]}
 STAFF, HEAD = [], None
+# xác nhận của anh Duy 06/12/2026 (theo mã nhân viên HCNS)
+EXCLUDE = {"02011": "Chuyển sang công ty phụ tùng khác", "03453A": "Bản ghi thứ hai của PGĐ Khối (trùng NV03453)"}
+REGION_OF = {"02469": "MB", "03448": "MN", "02656": "MTY"}     # Miền Trung – Tây Nguyên: chưa có người
 if USERS_XLSX:
     from openpyxl import load_workbook
     ws0 = load_workbook(USERS_XLSX, data_only=True).worksheets[0]
@@ -227,12 +231,13 @@ if USERS_XLSX:
     for r in range(hr + 2, ws0.max_row + 1):
         mnv, name = ws0.cell(r, cM).value, ws0.cell(r, cN).value
         if not mnv or not name or not re.search(r"[^\W\d_]", str(name)): continue
+        if str(mnv).strip() in EXCLUDE: continue
         title = str(ws0.cell(r, cT).value or ws0.cell(r, cCV).value or "").strip(); t = fold(title)
         unit = fold(ws0.cell(r, cB).value) + " " + fold(ws0.cell(r, cP).value)
         dept = next((d for rx, d in DEPT_BY_TITLE if re.search(rx, t)), None) or next((d for rx, d in DEPT_BY_UNIT if re.search(rx, fold(ws0.cell(r, cB).value))), None) or next((d for rx, d in DEPT_BY_UNIT if re.search(rx, unit)), "DH")
         if re.search(r"pho phong ho tro", t) and "dich vu" in unit: dept = "DV"
         role, lvl = role_of(t)
-        reg = next((g for rx, g in REGION_BY_TITLE if re.search(rx, t)), "")
+        reg = REGION_OF.get(str(mnv).strip()) or next((g for rx, g in REGION_BY_TITLE if re.search(rx, t)), "")
         sd = ws0.cell(r, cV).value
         if isinstance(sd, str) and re.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}", sd.strip()): sd = datetime.datetime.strptime(sd.strip(), "%d/%m/%Y")
         nm = " ".join(w.capitalize() for w in str(name).split())
@@ -253,8 +258,8 @@ for c, nm, par, rev, n in DEPTS:
     for pid, ttl, g in slots:
         u = holder(c, g)
         if u: taken.add(u["uid"])
-        st = "Trống – bổ sung sau" if not u else ("Đã có người" if fold(u["title"]).startswith(("truong phong", "pho giam doc", "quan ly vung")) else f"Người phụ trách: {u['title']}")
-        POS.append([pid, c, ttl, 1 if c == "DH" else 2, "" if c == "DH" else "CV-DH-00", g or "", u["uid"] if u else "", st, n if pid.endswith(("-00", "-01")) else None,
+        st = "Trống – bổ sung sau" if not u else ("Đã có người" if fold(u["title"]).startswith(("truong phong", "pho giam doc", "quan ly vung", "giam doc khu vuc")) else f"Người phụ trách: {u['title']}")
+        POS.append([pid, c, ttl, 1 if c == "DH" else 2, "" if c == "DH" else f"CV-{par}-00", g or "", u["uid"] if u else "", st, n if pid.endswith(("-00", "-01")) else None,
                     "Duyệt các AI của khối" + (" (dùng chung 4 vùng)" if c == "VG" else "")])
 DEPT_MGR_POS = {p[1]: p[0] for p in POS if p[0].endswith("-00")}; DEPT_MGR_POS["VG"] = "CV-DH-00"
 k = {}
