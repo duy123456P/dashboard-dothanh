@@ -11,7 +11,7 @@ Người lập: Phạm Văn Duy, Phó giám đốc phụ trách khối kinh doan
 1. Số nào cũng có nguồn, ngày, đơn vị. Không có số thì ghi "chưa có số", không điền 0, không bịa.
 2. Dự báo bằng phương pháp khoa học: SARIMAX(1,0,0) + xu hướng, biến ngoại sinh mùa vụ và hồi quy đa biến theo tỉnh (R² 0,81). Luôn kèm giả định và độ bất định.
 3. Mỗi chỉ tiêu có ba mức: cam kết (đủ điều kiện nền), KPI (kỳ vọng), thách thức. Mức đạt < 75% / 75–85% / 85–100% / > 100% gắn thưởng hoặc hành động cụ thể.
-4. Chỉ tiêu bộ phận phải cộng lại bằng mục tiêu toàn khối: 4.200 xe cam kết, 5.000 xe KPI; 34 đại lý cấp 1; 231 tư vấn bán hàng (kế hoạch nhân sự).
+4. Chỉ tiêu bộ phận phải cộng lại bằng mục tiêu toàn khối (anh Duy chốt 12/2026): 3.168 xe khả thi (cam kết), 3.638 xe KPI 100%, 5.678 xe kỳ vọng theo thị trường; 24 đại lý cấp 1 (KPI 26); 150 tư vấn bán hàng (KPI 165). Văn bản trình ký dùng skill `van-ban-dac-a4`.
 5. Thị phần mục tiêu mỗi tỉnh = thị phần hiện tại × 1,2.
 6. Số liệu hiện trạng phải do bộ phận cung cấp trước khi chốt: tồn kho, công nợ, bán lẻ, tư vấn bán hàng, chi phí.
 7. Không ghi tên cá nhân khách, số điện thoại cá nhân, số khung, biển số vào bất kỳ tài liệu nào.
