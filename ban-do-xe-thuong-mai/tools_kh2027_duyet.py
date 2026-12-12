@@ -74,7 +74,7 @@ shr = {r["name"]: (round(r["regT10dtAddr"] / r["regT10addr"] * 100, 1) if r.get(
 newL1 = [[n, p, m, f, a, o, shr.get(p), round(shr[p] * 1.2, 1) if shr.get(p) else None, cov, lv, i + 1] for i, (n, p, m, f, a, o, cov, lv) in enumerate(NEW_L1)]
 
 P["target"] = {"src": SRC, "approved": "12/12/2026", **LV, "nen26": NEN26, "mkt5": MKT5, "shareX": round(LV["kyVong"] / MKT5 * 100, 1),
-               "regions": [[r, c, k] for r, (c, k) in REG.items()], "quarters": QTR, "models": MODELS, "l1": L1MS,
+               "regions": [[{"Trung": "Trung – Tây Nguyên"}.get(r, r), c, k] for r, (c, k) in REG.items()], "quarters": QTR, "models": MODELS, "l1": L1MS,
                "note": "Chỉ tiêu ký là mốc khả thi (cam kết); KPI 100% dùng giao việc, chấm thi đua; kỳ vọng theo thị trường để định hướng. Đại lý từng nơi: phân bổ tham chiếu, chờ phòng Kinh doanh chốt."}
 P["est26"] = NEN26
 P["bridge"] = [
@@ -114,6 +114,87 @@ if C:
     C.update({"count": cnt, "target": C["dealers"] + len(newL1) + cnt["trong"], "v27": sum(r.get("v27", 0) for r in C["rows"]),
               "waves": [[w, sum(1 for r in blank if r["open"] == w)] for w, _ in WAVES], "asOf": "2026-12-12",
               "note": C["note"].split(" Sản lượng")[0] + " Sản lượng các điểm phủ tỉnh cũ thuộc mốc kỳ vọng 5.678 xe, không cộng vào cam kết / KPI."})
+W("plan2027.json", P)
+
+# ---------------- toàn văn KHKD 2027 theo bản mới nhất (anh Duy gửi 12/12/2026, cập nhật chỉ tiêu đã chốt), đủ 6 khối / phòng ban ----------------
+# Nguyên văn số liệu; tên cá nhân thay bằng vai trò (không đưa thông tin cá nhân lên bản đồ).
+KHKD = {
+    "src": "Kế hoạch phát triển Khối Kinh doanh năm 2027 – Đô Thành Auto (DAC), bản anh Duy gửi 12/12/2026, đã cập nhật chỉ tiêu chốt ngày 12/12/2026",
+    "version": "Tổng hợp bám sát Biên bản họp & Hồ sơ kế hoạch 2027; cập nhật chỉ tiêu đã chốt ngày 12/12/2026",
+    "coord": "Lãnh đạo Khối Kinh doanh điều phối, phối hợp Chính sách – Bảng giá, Dịch vụ – Phụ tùng, CI, Kế toán",
+    "warn": "Chỉ tiêu Số lượt dịch vụ và Bình quân giá tiền dịch vụ chưa có số liệu đo đếm đầy đủ. Sẽ cập nhật chính xác sau Q1/2027 khi chuẩn hóa báo cáo xưởng.",
+    "market": [
+        "Quy mô: 134.208 xe (10T/2026, +29,9% YoY) và 145.632 xe (11T/2026, +25,4% YoY). Tháng 11 đạt 11.424 đăng ký.",
+        "Cơ cấu: Trung cấp 72,2% (96.828 xe) – vùng lõi của Đô Thành; Cao cấp giảm còn 27,9%. Cạnh tranh giá/trước bạ và xe điện ngày càng gay gắt.",
+        "Vị thế Đô Thành: 2.320 xe (10T, +28,7% YoY, 4,12% TP 5 phân khúc lõi) và 2.504 xe (11T, +22,7% YoY); phủ 34/34 tỉnh/thành mới."],
+    "segments": [
+        "Light Trucks I (~3,5T): 853 xe (12,00% TP). Mũi nhọn IZ62M/IZ65M-PLUS (600 xe, 23,76% TP) và IZ71SL-PLUS (253 xe). Cạnh tranh JAC N350S, Thaco Linker, Tera 345SL.",
+        "Small Trucks II (1,4–2,5T): 971 xe (4,12% TP). IZ45S/IZ50S (666 xe) đấu Kia K200/K250; IZ50M-PLUS (238 xe); IZ60SL-PLUS (67 xe).",
+        "MISSU (tân binh): 309 xe tải nhỏ (T26 133, T33L 176) + 127 xe Van (V56/V65). Thị phần còn nhỏ.",
+        "JP Series & XTL: JP120SL 36 xe, JP120EXL 26 xe. XTL có chính sách riêng, cần kiểm soát chặt biên LN."],
+    "levers": [
+        "Khai thác Vùng trũng & Miền Bắc: Giữ thành trì Tây Nam Bộ (An Giang 10,34%, Đồng Tháp 10,50%…) đồng thời bứt phá 6 vùng trũng (TP.HCM, Hà Nội, Bắc Ninh, Đồng Nai, Hải Phòng, Hưng Yên) và 5 phân khúc lõi Miền Bắc (dư địa 438 xe).",
+        "Đẩy mạnh MISSU & xe hoàn thiện: Mở rộng T26, T33L, V56, V65; chuẩn hóa bảng giá sát-xi + thùng cho DOTHANH và DAEWOO.",
+        "Tái cấu trúc tồn kho – công nợ – hậu mãi – pháp lý: Xử lý dứt điểm ~87 tỷ nợ ngoài trước 31/03/2027; giải phóng 160–180 xe tồn cũ; kéo vòng quay tồn kho từ hệ số 8,2 về 60–75 ngày; chuẩn hóa 100% báo cáo xưởng và vá lỗi HĐ trước 31/03/2027."],
+    "pillars": [  # [trụ cột, mục tiêu 100% KH, ngưỡng cam kết (khả thi), nguyên tắc điều hành]
+        ["Sản lượng & TP", "3.638 xe bán lẻ (~5,5% TP); IZ ~2.588, JP ~370, MISSU ~680", "3.168 xe khả thi (+17% so với 2026, ước 2.700 xe)", "Sàn an toàn; ngăn chạy số ảo, giữ dòng tiền thực thu; kỳ vọng theo thị trường 5.678 xe (~7,9% TP)"],
+        ["Cơ cấu kênh", "WS 60–70% / Retail 30–40%", "Lương cứng độc lập quỹ thưởng", "Thưởng lũy tiến 70%→100%→≥105%; trần nợ 10–15%"],
+        ["Công nợ ngoài", "Nợ quá hạn ≤ 10%", "Nợ quá hạn ≤ 15%", "Xử lý ~87 tỷ trước 31/03/2027; chặn giao hàng tự động"],
+        ["Tồn kho", "60 ngày (hệ số 2,0 tháng)", "≤ 75 ngày (hệ số 2,5 tháng)", "Giảm từ 8,2; cắt 160–180 xe tồn cũ"],
+        ["Mạng lưới & Trạm", "+10 ĐL cấp 1 mới; 45/63 tỉnh cũ có điểm bán; 69 ĐL (23C1+46C2) & 48 trạm", "+5 ĐL cấp 1 mới; 42/63 tỉnh cũ; ≥ 60 ĐL & ≥ 42 trạm", "Tham vọng 63/63 tỉnh cũ, 34/34 tỉnh mới; mốc ĐL cấp 1: 31/03 · 30/06 · 30/09; 3 trạm đạt QCVN 121; Bộ tiêu chí ĐL ≤ 31/01/2027"],
+        ["CSI & Kỷ luật", "CSI ≥ 60%; 100% xưởng BC chuẩn", "CSI ≥ 50%; 100% xưởng từ Q1", "Trễ sau 18:00 trừ 10 điểm thi đua/ngày"]],
+    "stock": "Tồn hệ thống 30/11–03/12/2026 khoảng 1.920 xe (~8 tháng bán); nhập mới 2027 khoảng 2.020 xe theo mốc khả thi (thay cho 5.184 xe trong bảng phân bổ cũ); tồn hệ thống ≤ 3 tháng từ 30/09/2027; vượt mốc khả thi thì S&OP tháng bổ sung đơn hàng.",
+    "mktProduct": [  # [chỉ số, cam kết, KPI]
+        ["Model mới có đủ bộ công cụ bán hàng trước ngày mở bán", "100%", "100%"], ["ĐL cấp 1 có xe trưng bày JP mới trong 30 ngày", "80%", "100%"],
+        ["Báo cáo đối thủ (kỳ/năm)", "4", "12"], ["Phản ánh chất lượng chuyển nhà máy", "≤ 7 ngày", "≤ 3 ngày"], ["Lỗi khi kiểm tra trước giao xe (PDI)", "≤ 1,5%", "≤ 1%"],
+        ["Hài lòng sản phẩm (điểm)", "≥ 8,0", "≥ 8,5"], ["Đề xuất cải tiến sản phẩm (đề xuất/năm)", "2", "4"]],
+    "margin": [  # [nhóm SP, tỷ trọng, biên LN gộp, promo cap, biên ròng MT, định hướng 2027]
+        ["IZ Series", "~71% (2.588 xe)", "14,5–16,5%", "7,5–8,5%", "≥ 7,5–8,5%", "Khóa chênh giá ≥5tr; margin ĐL 17–29tr"],
+        ["JP Series", "~10% (370 xe)", "15,5–18,0%", "8,0–9,5%", "≥ 8,0–9,0%", "Tài trợ đóng thùng & hỗ trợ lãi vay"],
+        ["MISSU", "~19% (680 xe)", "12,5–14,5%", "7,5–9,0%", "≥ 5,5–6,5%", "Margin ĐL 14–21tr; mở đô thị & vùng trũng"],
+        ["Phụ tùng", "21,138 tỷ", "52,8% Cost", "≤ 4,5% CK", "~18,4% Cost", "Long Phước lãi ròng ~1,80 tỷ (khung 10–25%)"],
+        ["Dầu nhớt", "5,49 tỷ", "14–16%", "5% CK (NCC 2%)", "~5,8%", "Lãi dự kiến 281 triệu sau CK NCC"]],
+    "bonus": [
+        "Hạ sàn thưởng hiệu quả xuống 65%: 65–<75% = 600k/xe/tháng + 200k/quý; 75–<85% = 1tr + 300k + 200k/năm; 85–<95% = 1,5tr + 400k + 400k; 95–<105% = 2,2tr + 600k + 600k; ≥105% = 3tr + 800k + 1tr (tối đa 4,8tr/xe).",
+        "Thanh toán nhanh: CK 1,0–1,5% (3,5–7,5tr/xe) khi TT 100% trước xuất HĐ; thưởng quay vòng ≤30 ngày = 1,5tr/xe, 31–45 ngày = 800k; xe trưng bày kéo dài lên 120 ngày (tối đa 10 xe, ĐL đạt CI mới, không nợ quá hạn).",
+        "Thưởng vùng & Flex-Promo: 2tr/xe bán lẻ đúng vùng (đạt 50–70% DS) + thêm 1tr tại 6 vùng trũng; Ví KM linh hoạt 10–25tr/xe; hỗ trợ 50% CI mới (tối đa 600tr/ĐL).",
+        "Hoa hồng TVBH: 3–4tr (xe 1–2), 5–7tr (từ xe 3 IZ/MISSU), 8–10tr (JP120); trừ 10% TNCN; HĐLĐ ≥ 08 tháng (xử lý 61,8% TVBH chưa rõ tình trạng)."],
+    "depts": [  # [khối / phòng ban, chỉ tiêu đỉnh 100%, ngưỡng cam kết (khả thi), điểm nghẽn cốt lõi]
+        ["1. Kinh doanh khu vực & Bán hàng", "3.638 xe bán lẻ; WS 60–70% / Retail 30–40%; MB ≥1.169, TNB ≥1.253", "3.168 xe; nợ ≤15%", "Chưa chốt DT tổng, trần ngày quá hạn, lộ trình 160–180 xe cũ + 87 tỷ nợ"],
+        ["2. Dịch vụ sau bán hàng", "39 tỷ DT; 100% xưởng BC chuẩn; CSI ≥60%", "25,35–27,30 tỷ; 100% xưởng Q1; CSI ≥50%", "40% xưởng chưa BC chuẩn; thiếu baseline BH"],
+        ["3. Phụ tùng & Vật tư", "21,138 tỷ (LP 20,488 tỷ); biên LN 10–25%", "65–<70% KH DT; biên đạt mức duyệt", "Chồng chéo NM vs Mega Dealer; thiếu baseline giao đơn"],
+        ["4. Marketing", "Quỹ ≤7,69 tỷ; ≥2.600 VL, CV ≥22%; ≥85% ĐL chuẩn; lỗi PDI ≤1%, phản ánh chất lượng chuyển NM ≤3 ngày", "NS ≤1,32tr/xe; CV ≥15%; ≥70% ĐL chuẩn; 100% model mới có bộ công cụ bán hàng; lỗi PDI ≤1,5%", "Thiếu baseline 4 chỉ số MKT gắn bán lẻ"],
+        ["5. Phát triển đại lý (DMS)", "+10 ĐL cấp 1 mới (lũy kế 3·7·10); 45/63 tỉnh cũ; 69 ĐL & 48 trạm; ≥90% đạt tiêu chí", "+5 ĐL cấp 1 mới (lũy kế 2·4·5); 42/63 tỉnh cũ; ≥60 ĐL & ≥42 trạm; ≥75% đạt", "Ban hành Bộ tiêu chí ≤31/01/2027; đồng bộ số trạm"],
+        ["6. Chăm sóc khách hàng & Nhân sự", "100% mẫu độc lập có ghi âm (CSI≥60%); 100% rõ TVBH", "≥85% mẫu; 100% rõ TVBH", "Thiếu nguồn dữ liệu chuẩn; 61,8% TVBH chưa rõ"]],
+    "risks": [  # [nhóm, mức, rủi ro, ứng phó]
+        ["Vĩ mô – Pháp lý", "Cao", "Lãi suất, tỷ giá, đăng kiểm; HĐ thiếu dấu/sai MST", "Rà soát & ký phụ lục toàn bộ trước 31/03/2027; cấm sửa tay không ký nháy."],
+        ["Cạnh tranh – SP", "Cao", "Đối thủ hạ giá, xe điện; tồn kho 8,2 với 160–180 xe cũ", "Khóa Promo Cap 7,5–9,5%; cắt mốc xe tồn cũ, đưa tồn kho về 60–75 ngày."],
+        ["Quyền điều hành", "Cao", "Chồng chéo NM vs Mega Dealer; bán lấn vùng", "Họp phân quyền T12/2026; chặn giao hàng; phạt 20tr/xe sai vùng, trừ 10 điểm/ngày trễ hạn."],
+        ["Quản trị – Minh bạch", "Cao", "Lỗi công thức, lệch số liệu, 52,2% ĐL chưa đạt chuẩn TT", "“Một nguồn dữ liệu chuẩn”; chuẩn hóa 7 nhóm CS trước 01/01/2027."]],
+    "roadmap": [
+        ["T12/2026", "Bàn giao 7 nhóm CS/bảng giá; chốt DT tổng + đầu mối KT; phân quyền PT; bộ KPI 2 ngưỡng; cắt mốc 160–180 xe tồn & trần nợ 10–15%."],
+        ["T01/2027", "Chính sách & bảng giá sạch lỗi (15/01); ban hành Bộ tiêu chí ĐL ≤31/01; baseline BH, giao đơn PT, 4 chỉ số MKT; thẩm định Đề án Van DV."],
+        ["Q1/2027", "100% xưởng BC chuẩn; CSI ≥50% có ghi âm; xử lý dứt điểm ~87 tỷ nợ cũ & vá toàn bộ HĐ trước 31/03."],
+        ["Q2–Q4/2027", "Tập trung 6 vùng trũng + MISSU; 3 trạm đạt QCVN 121; ĐL cấp 1 mới theo mốc 31/03 · 30/06 · 30/09, hướng tới 63/63 tỉnh cũ; tồn kho NM 60–75 ngày; KH 2028 trước 31/10."]],
+    "kpi3": [  # [mảng, KPI chính, thận trọng, cơ sở, tham vọng]
+        ["KD KV & BH", "% HT WS/Retail; Nợ quá hạn; Tồn kho TP", "85%; ≤15%; 75 ngày", "95–100%; ≤12%; 68 ngày", "≥105%; ≤10%; 60 ngày"],
+        ["Dịch vụ", "% xưởng BC chuẩn; CSI", "100% cuối Q1; ≥50%", "100% trong Q1; ≥60%", "100% cả năm; ≥70%"],
+        ["Phụ tùng", "DT & % LN (khung 10–25%)", "≥85% KH; đạt duyệt", "100% KH; +1 đ%", "≥115% KH; +2 đ%"],
+        ["Marketing", "4 chỉ số MKT gắn bán lẻ; KPI sản phẩm & chất lượng SP", "≥80% định mức", "100% định mức", "Vượt & tối ưu CP/xe"],
+        ["DMS", "Phủ mạng lưới & % đạt tiêu chí", "+5 ĐL cấp 1; 42/63 tỉnh cũ; ≥80%", "+10 ĐL cấp 1; 45/63 tỉnh cũ; ≥90%", "63/63 tỉnh cũ; 34/34 tỉnh mới; 100% + CI"],
+        ["CSKH & NS", "% mẫu ghi âm; % bàn giao đúng hạn; % rõ TVBH", "≥85%; ≥90%; 100%", "≥95%; ≥98%; 100%", "100%; 100%; 100%"]],
+    "gaps": [
+        "DT tổng 2027 & đầu mối Kế toán: Chờ BLĐ cung cấp và chỉ định đầu mối phối hợp Lãnh đạo Khối chốt trần ngày nợ (30/60/90) + phương án ~87 tỷ trước 31/03/2027.",
+        "Tỷ lệ LN Phụ tùng & ranh giới Segment: Chờ phê duyệt khung 10–25%, phân quyền NM vs Mega Dealer, ranh giới MKTS.",
+        "Baseline còn thiếu: Thời gian BH, giao đơn PT, tồn kho PT tối thiểu, 4 chỉ số MKT gắn bán lẻ.",
+        "Đối chiếu chéo: Sổ TVBH 2.115 vs vùng 2.276 vs ĐK 2.504 xe; Tồn PV 828 vs SR 693 (chênh 135); nhớt chênh 11tr; trạm DV 44 vs 48; 94/152 TVBH chưa rõ tình trạng."],
+    "dossiers": [
+        "7 nhóm chính sách & bảng giá (đầu mối Chính sách – Bảng giá): Sỉ, lẻ, thưởng vùng, DV, PT, giá ĐL & công bố (gồm Daewoo, xe có thùng), file đăng kiểm, sửa lỗi công thức & tên người ký.",
+        "Bộ tiêu chí đánh giá ĐL (MKT+KD+DV) & quỹ thưởng: Trình duyệt T12/2026, áp dụng ≤31/01/2027.",
+        "Đề án xe Van DV cho thuê (Lãnh đạo Khối & Dịch vụ): Thẩm định hiện trạng, chi phí, khấu hao, thanh lý IZ50.",
+        "Hồ sơ pháp lý & lộ trình nợ cũ / xe tồn cũ: Sửa đổi, ký phụ lục HĐ/BBTT/HĐ 3 bên; xử lý dứt điểm ~87 tỷ trước 31/03/2027."],
+    "sign": "Lãnh đạo Khối Kinh doanh và Ban Lãnh đạo Công ty (P.TGĐ thường trực) ký xác nhận; hiệu lực từ ngày ký."}
+P["khkd"] = KHKD
 W("plan2027.json", P)
 
 # sales.json: thay KH ERP 2027 cũ bằng bộ đã duyệt (dự báo, xác suất đạt kế hoạch tính theo KPI 3.638)
