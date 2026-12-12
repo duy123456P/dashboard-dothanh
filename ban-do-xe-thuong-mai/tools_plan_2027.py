@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tài sản tồn kho (giá trị, vốn DAC đang nằm tại đại lý, tuổi tồn, công nợ cọc 10%) + lộ trình 2027 (5.000 xe, thị phần 7%) → plan2027.json.
+"""Tài sản tồn kho (giá trị, vốn DAC đang nằm tại đại lý, tuổi tồn, công nợ cọc 10%), thị trường 2027, so sánh đối thủ → plan2027.json.
+Chỉ tiêu 2027 đã duyệt (3.168 / 3.638 / 5.678 xe, đại lý, điểm cấp 1 mới) ghi bằng tools_kh2027_duyet.py (chạy sau file này và tools_cover_63.py).
 
     python3 tools_plan_2027.py        (đọc inventory.json, factory.json, tx.json, pricelist.json, market2026.json, provinces.json, network.json, mkt2027.json, customers.json)
 
@@ -173,26 +174,9 @@ for r in PV:
     prov.append({"p": r["name"], "mkt": a, "dt": dt, "share": r0(dt / a * 100, 1) if a else 0, "dealers": dealersBy.get(r["name"], 0), "gap12": r0(gap)})
 prov.sort(key=lambda x: -x["gap12"])
 
-# cầu nối 2026 → 2027 (nguồn tăng trưởng định lượng)
-mk = (MKT.get("plan") or [])
-mktSold = sum(p.get("sold", 0) for p in mk)
-loy = CU.get("loyalty") or {}
-custN = loy.get("customers") or 4695; rep = loy.get("repeat") or 251
-est26 = le26 + 2 * rateAll   # bán lẻ 2026 ước: T1–T10 thực + T11, T12 theo tốc độ 6 tháng
-BRIDGE = [
-    {"src": "Nền 2026 (bán lẻ ước cả năm)", "n": r0(est26), "how": f"T1–T10 thực {le26:.0f} xe (ngày TT 100%) + T11–T12 theo tốc độ 6 tháng {rateAll:.0f} xe/tháng"},
-    {"src": "Đại lý hiện hữu nâng năng suất", "n": 700, "how": "26 đại lý; nhóm A giữ nhịp, nhóm B/C lên mức trung vị (tư vấn bán hàng, xe mẫu, lái thử); TP.HCM và Hà Nội từ 2,3–2,5% lên 5%"},
-    {"src": "Mở đại lý / điểm bán mới tỉnh trắng", "n": 450, "how": "8–10 điểm (Thái Nguyên, Quảng Ninh, Hà Tĩnh, Tuyên Quang, Ninh Bình, Cà Mau, Khánh Hòa, Huế, Đồng Nai thứ 2, Phú Thọ thứ 2) × 45–60 xe năm đầu"},
-    {"src": "Chiến dịch MKT offline 2027", "n": mktSold, "how": f"Kế hoạch 34 tỉnh: {sum(p.get('events',0) for p in mk)} buổi lưu động, {sum(p.get('seminars',0) for p in mk)} hội thảo → {sum(p.get('leads',0) for p in mk):,} khách → {sum(p.get('testDrive',0) for p in mk):,} lái thử → {mktSold} xe".replace(",", ".")},
-    {"src": "Khách cũ mua lại + giới thiệu", "n": 300, "how": f"{custN:,} khách 2023–2026 ({rep} khách đã mua lại): gọi chăm sóc sau 1/6/12 tháng; tỷ lệ mua lại 5% → 8% và mỗi khách trung thành giới thiệu".replace(",", ".")},
-    {"src": "Đội xe doanh nghiệp, dự án (fleet)", "n": 350, "how": "Logistics, TMĐT, vật liệu xây dựng, nước đá, môi trường: 20–25 hợp đồng 10–20 xe; giá dự án + bảo dưỡng trọn gói"},
-    {"src": "Sản phẩm mở phân khúc (JP120, Van)", "n": 200, "how": "Tải nhẹ II từ 0,7% lên 2–3% + Van từ 2% lên 3%: xe mẫu tại 6 đại lý lớn, chính sách giới thiệu"}]
-BR_T = sum(b["n"] for b in BRIDGE)
-
-# lộ trình theo tháng 2027 (mùa vụ theo kế hoạch ERP, chuẩn hóa về 5.000)
-S = J("sales.json")["plan"].get("kh27m") or [1] * 12
-mon = [r0(5000 * v / sum(S)) for v in S]; mon[-1] += 5000 - sum(mon)
-
+# bộ chỉ tiêu 2027 đã duyệt (cầu nối, chỉ tiêu tháng, đại lý, điểm cấp 1 mới): tools_kh2027_duyet.py, chạy sau file này
+est26 = le26 + 2 * rateAll   # tham chiếu cũ; nền 2026 dùng số đã duyệt trong tools_kh2027_duyet.py
+PREV = J("plan2027.json") if os.path.exists(os.path.join(HERE, "plan2027.json")) else {}
 out = {"asOf": INV["asOf"], "rateYear": RATE_YEAR, "W": [W[0], W[-1]], "rateAll": r0(rateAll, 1),
        "note": "Giá trị theo giá bán cho đại lý (bảng giá 19/11/2026), không phải giá vốn. Vốn DAC tại đại lý = số tiền còn nợ theo báo cáo công nợ kế toán (HĐMB); xe MBTB ước = giá bán cho đại lý × 95%; xe ký gửi 100%.",
        "noPrice": dict(NOPRICE),
@@ -203,7 +187,9 @@ out = {"asOf": INV["asOf"], "rateYear": RATE_YEAR, "W": [W[0], W[-1]], "rateAll"
                    "sysCover": r0((INV["total"] + sum(x["fg"] + x["chassis"] for x in models)) / rateAll, 1), "sysCoverCkd": r0((INV["total"] + sum(x["fg"] + x["chassis"] for x in models) + PIPE["ckd"] + PIPE["wipBody"] + PIPE["wipQC"]) / rateAll, 1)},
        "dealers": dealers, "debt": DEBT, "acct": DBT, "models": models,
        "market": {"m26": M26, "dt26": DT26, "share26": r0(DT26 / M26 * 100, 2), "scen": SCEN, "seg": seg, "t27": T27, "tShare": r0(T27 / M26 * 100, 2)},
-       "prov": prov[:15], "bridge": BRIDGE, "bridgeTotal": BR_T, "monthly27": mon, "est26": r0(est26), "le26": le26}
+       "prov": prov[:15], "le26": le26}
+for k in ("cover63", "target", "bridge", "bridgeTotal", "monthly27", "monthly27c", "est26", "dealerPlan"):   # giữ phần do tools_cover_63.py, tools_kh2027_duyet.py ghi
+    if k in PREV: out[k] = PREV[k]
 json.dump(out, open(os.path.join(HERE, "plan2027.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 # ---------------- so sánh đối thủ (sản phẩm, dịch vụ, nhận diện, chính sách) từ competitors.json + compnet.json + báo cáo DAC ----------------
@@ -237,22 +223,6 @@ out["vs"] = vs; out["mk10"] = MK10
 json.dump(out, open(os.path.join(HERE, "plan2027.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("So sánh:", [(v["name"], v["share"], v["rank"]) for v in vs])
 
-# ---------------- chỉ tiêu 2027 từng đại lý và điểm cấp 1 mới (kế hoạch phát triển Khối Kinh doanh 2027) ----------------
-# [đại lý, bán lẻ 12 tháng 11/2025–10/2026, tư vấn hiện có, cam kết 2027, KPI 2027, tư vấn bổ sung]
-DEALER_TARGETS = [["ĐT Đông Nam", 602, 7, 868, 1010, 13], ["Trường Vũ", 466, 21, 672, 783, 10], ["Quang Dương", 214, 6, 308, 359, 5], ["ĐT Đà Nẵng", 172, 7, 248, 289, 4], ["Tân Vạn", 155, 9, 223, 260, 3], ["Vũ Hùng", 149, 5, 215, 250, 3],
-  ["ĐT Hậu Giang", 125, 6, 180, 210, 3], ["Phú Mỹ", 117, 9, 169, 196, 3], ["ĐT Long An", 98, 6, 141, 165, 2], ["ĐT Kiên Giang", 92, 5, 133, 154, 2], ["Phi Hưng", 84, 4, 121, 141, 2], ["Việt Nhật Anh", 71, 5, 102, 119, 2],
-  ["Mỹ Phú Hưng", 68, 5, 98, 114, 1], ["Ô Tô 19/5", 63, 5, 91, 106, 1], ["Hưng Vượng", 48, 2, 69, 81, 1], ["Ô Tô Tây Nguyên", 38, 9, 55, 64, 1], ["Hồng Vinh", 36, 1, 52, 60, 1], ["ĐT Tiền Giang", 35, 4, 50, 59, 1],
-  ["Phúc Châu", 34, 3, 49, 57, 1], ["Dũng Lạc", 22, 3, 32, 37, 0], ["Hùng Tuyến", 14, 2, 20, 24, 0], ["Cương Nguyễn", 14, 2, 20, 24, 0], ["ĐT Bình Thuận", 14, 5, 20, 24, 0]]
-# điểm cấp 1 bổ sung: [tên, tỉnh, cách làm, nâng cấp từ (tên đại lý cấp 2 trong danh mục) hoặc null, mỏ neo (cảng/KCN trong infra.json hoặc [lng, lat]), cấp 1 từ, thị phần tỉnh hiện tại %, mục tiêu +20% %]
-NEW_L1 = [["Auto Đông Nam – CN Chương Mỹ", "Hà Nội", "Nâng cấp", "Auto Đông Nam - CN Chương Mỹ", None, "01/03/2027", 2.3, 2.8], ["Auto Đông Nam – CN Nam Định", "Ninh Bình", "Nâng cấp", "Auto Đông Nam - CN Nam Định", None, "01/03/2027", 2.2, 2.6],
-  ["Bắc Ninh (chọn 1 trong 3: Quang Phát, Hùng Ngân Phát, Nhật Dương)", "Bắc Ninh", "Nâng cấp", "Ô Tô Nhật Dương", None, "01/03/2027", 3.8, 4.6], ["Ô Tô Tây Nguyên – CN Khánh Hòa", "Khánh Hòa", "Nâng cấp", "Ô Tô Tây Nguyên - CN Khánh Hòa", None, "01/05/2027", 2.4, 2.9],
-  ["Ô Tô Hiền Nhung", "Phú Thọ", "Nâng cấp", "Ô Tô Hiền Nhung", None, "01/05/2027", 5.5, 6.6], ["Phú Mỹ – Cái Mép", "TP. Hồ Chí Minh", "Mở mới", None, "Cảng Cái Mép – Thị Vải", "01/06/2027", 2.5, 3.0],
-  ["Khu kinh tế Nghi Sơn", "Thanh Hóa", "Mở mới", None, "Cảng Nghi Sơn", "01/06/2027", 1.5, 1.8], ["Khu vực Quy Nhơn", "Gia Lai", "Mở mới", None, "Cảng Quy Nhơn", "01/06/2027", 3.2, 3.8],
-  ["Khu vực Dung Quất – Chu Lai", "Quảng Ngãi", "Mở mới", None, "Cảng Dung Quất", "01/06/2027", 4.0, 4.8], ["Hạ Long – Cẩm Phả", "Quảng Ninh", "Mở mới", None, "Cảng Cái Lân", "01/08/2027", 1.6, 1.9],
-  ["Kỳ Anh", "Hà Tĩnh", "Mở mới", None, "Cảng Vũng Áng", "01/08/2027", 4.1, 4.9], ["Khu vực Chân Mây", "Huế", "Mở mới", None, "Cảng Chân Mây", "01/08/2027", 4.8, 5.8], ["Khu vực Đồng Hới", "Quảng Trị", "Mở mới", None, [106.62, 17.47], "01/08/2027", 2.4, 2.9]]
-out["dealerPlan"] = {"dealers": DEALER_TARGETS, "newL1": NEW_L1, "note": "Chỉ tiêu theo tỷ trọng bán lẻ 12 tháng; điểm mới: vị trí dự kiến tại cảng, khu công nghiệp, chưa phải địa chỉ thật."}
-json.dump(out, open(os.path.join(HERE, "plan2027.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-
 # ---------------- in kiểm tra ----------------
 ty = lambda v: f"{v/1000:,.1f} tỷ".replace(",", "X").replace(".", ",").replace("X", ".")
 s = out["stock"]
@@ -267,6 +237,5 @@ print("Model vượt 3 tháng:", [(m["m"], m["sys"], m["rate"], m["cover"], m["e
 print(f"TT 2026 quy năm {M26}; DT {DT26} = {DT26/M26*100:.2f}%; mục tiêu phân khúc {T27} = {T27/M26*100:.2f}%")
 for x in seg: print(" ", x["name"], x["market26"], x["dt26"], x["share26"], "#", x["rank"], "→", x["tShare"], x["target27"], "+", x["gap"])
 print("Kịch bản:", SCEN)
-print("Cầu nối:", BR_T, [(b["src"], b["n"]) for b in BRIDGE])
 print("Tỉnh:", [(p["p"], p["share"], p["gap12"]) for p in prov[:10]])
-print("Tháng 2027:", mon, sum(mon))
+

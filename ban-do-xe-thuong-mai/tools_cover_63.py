@@ -5,7 +5,7 @@ Nguồn ranh giới tỉnh cũ: geoBoundaries gbOpen VNM ADM1 (CC BY 4.0, wmgeol
 
 Ghi vào plan2027.json:
 - cover63: từng tỉnh cũ (tỉnh mới, đại lý hiện có, điểm cấp 1 đã có trong kế hoạch, trạng thái, vị trí đề xuất, thị trường ước, sản lượng năm đầu)
-- bridge: thêm dòng "Phủ kín 63 tỉnh cũ" (sản lượng 2027 của các điểm mới ngoài 13 điểm cấp 1 đã có)
+- (cầu nối 2027 không cộng phần này: đã duyệt 3.168 / 3.638 / 5.678 xe, xem tools_kh2027_duyet.py)
 Ghi old63.json: ranh giới tỉnh cũ đã giản lược (vẽ trên Chiến trường 2D).
 Không dùng dữ liệu cá nhân. Vị trí đề xuất là khu vực, chưa phải địa chỉ thật.
 """
@@ -53,7 +53,10 @@ for d in NET["dealers"]:
 nodes = {n["name"]: n for n in INFRA["nodes"]}
 planned = collections.defaultdict(list)
 for n in PLAN["dealerPlan"]["newL1"]:
-    name, prov, mode, frm, anchor, open_, sh0, sh1 = n; ll = None
+    name, prov, mode, frm, anchor, open_, sh0, sh1 = n[:8]; ll = None
+    if len(n) > 8 and n[8]:   # tỉnh cũ điểm này phủ (theo KHKD 2027 đã duyệt)
+        for o in n[8]: planned[o].append([name, mode, open_])
+        continue
     if frm:
         d = next((x for x in NET["dealers"] if x["name"] == frm), None)
         if d: ll = (d["lng"], d["lat"])
@@ -103,7 +106,7 @@ for i, r in enumerate(blank):
 for r in rows:
     if r["st"] == "c2": r["act"] = "Giữ đại lý cấp 2; xét nâng cấp 1 khi bán lẻ ≥ 5 xe/tháng"
     elif r["st"] == "c1": r["act"] = "Giữ, nâng năng suất"
-    elif r["st"] == "plan": r["act"] = "Đã có trong 13 điểm cấp 1 mới 2027"
+    elif r["st"] == "plan": r["act"] = "Có trong 10 điểm cấp 1 mới 2027 (đã duyệt 12/12/2026)"
     else: r["act"] = "Mở mới (tuyển đại lý cấp 2 hoặc chi nhánh của đại lý gần nhất)"
 order = {"trong": 0, "plan": 1, "c2": 2, "c1": 3}
 rows.sort(key=lambda r: (order[r["st"]], -r["mkt"]))
@@ -122,10 +125,7 @@ PLAN["cover63"] = {"asOf": "2026-12-02", "goal": "Năm 2027: 63/63 tỉnh cũ c�
                    "waves": [[w, sum(1 for r in blank if r["open"] == w)] for w, _ in WAVES], "rows": rows,
                    "src": "Ranh giới tỉnh cũ: geoBoundaries VNM ADM1 (CC BY 4.0). Thị trường tỉnh cũ: ĐK mới T10/2026 phân khúc có sản phẩm × 12, tách theo GRDP và dân số tỉnh cũ (ước tính). Vị trí đề xuất: điểm đại lý đối thủ gần trung vị cụm đối thủ trong tỉnh cũ, chưa phải địa chỉ thật.",
                    "note": "Năm đầu ước 3% thị trường tỉnh cũ (tối thiểu 12 xe/năm), tính theo số tháng hoạt động trong 2027. Mở 3 đợt theo quy mô thị trường: 01/04, 01/07, 01/10/2027."}
-BR = [b for b in PLAN["bridge"] if b.get("k") != "cover63"]
-BR.insert(3, {"k": "cover63", "src": "Phủ kín 63 tỉnh cũ (điểm mới ngoài 13 điểm cấp 1)", "n": add,
-              "how": f"{cnt['trong']} tỉnh cũ chưa có đại lý ({sum(1 for r in rows if r.get('inBase'))} tỉnh đã tính ở dòng trên): mở 3 đợt (01/04, 01/07, 01/10/2027); năm đầu ≈ 3% thị trường tỉnh cũ, tối thiểu 12 xe/năm, tính theo tháng hoạt động"})
-PLAN["bridge"] = BR; PLAN["bridgeTotal"] = sum(b["n"] for b in BR)
+# chỉ tiêu, cầu nối 2027 do tools_kh2027_duyet.py ghi (không cộng thêm dòng phủ 63 tỉnh vào cầu nối)
 json.dump(PLAN, open(os.path.join(HERE, "plan2027.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 # ranh giới giản lược cho 2D

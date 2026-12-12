@@ -1,18 +1,18 @@
 {
  "plan": {
   "kh27m": [
-   463.0,
-   309.0,
-   479.0,
-   539.0,
-   555.0,
-   509.0,
-   560.0,
-   402.0,
-   483.0,
-   555.0,
-   561.0,
-   533.0
+   296,
+   198,
+   306,
+   362,
+   373,
+   342,
+   352,
+   252,
+   303,
+   287,
+   291,
+   276
   ],
   "erpBase27m": [
    196.81469669421574,
@@ -58,19 +58,19 @@
    "V65"
   ],
   "kh27model": [
-   1330.0,
-   78.0,
-   1076.0,
-   441.0,
-   32.0,
-   576.0,
-   253.0,
-   232.0,
-   344.0,
-   545.0,
-   400.0,
-   163.0,
-   325.0
+   1018,
+   160,
+   913,
+   497,
+   9,
+   154,
+   68,
+   56,
+   83,
+   220,
+   298,
+   54,
+   108
   ],
   "reg09model": [
    816.0,
@@ -135,7 +135,7 @@
     "name": "ĐT Đông Nam",
     "region": "Miền Bắc",
     "run26": 711.0,
-    "kh27": 1021.0,
+    "kh27": 801,
     "erpBase": 796.0,
     "erpLow": 727.0,
     "erpHigh": 942.0,
@@ -145,7 +145,7 @@
     "name": "Trường Vũ",
     "region": "Miền Tây",
     "run26": 468.0,
-    "kh27": 662.0,
+    "kh27": 612,
     "erpBase": 537.0,
     "erpLow": 490.0,
     "erpHigh": 636.0,
@@ -155,7 +155,7 @@
     "name": "Quang Dương",
     "region": "Miền Bắc",
     "run26": 238.0,
-    "kh27": 458.0,
+    "kh27": 284,
     "erpBase": 257.0,
     "erpLow": 234.0,
     "erpHigh": 306.0,
@@ -165,7 +165,7 @@
     "name": "Tân Vạn",
     "region": "Miền Nam",
     "run26": 191.0,
-    "kh27": 399.0,
+    "kh27": 216,
     "erpBase": 198.0,
     "erpLow": 180.0,
     "erpHigh": 237.0,
@@ -175,7 +175,7 @@
     "name": "Phú Mỹ",
     "region": "Miền Nam",
     "run26": 137.0,
-    "kh27": 390.0,
+    "kh27": 163,
     "erpBase": 144.0,
     "erpLow": 130.0,
     "erpHigh": 174.0,
@@ -185,7 +185,7 @@
     "name": "ĐT Đà Nẵng",
     "region": "Miền Trung - Tây Nguyên",
     "run26": 209.0,
-    "kh27": 313.0,
+    "kh27": 222,
     "erpBase": 215.0,
     "erpLow": 197.0,
     "erpHigh": 255.0,
@@ -195,7 +195,7 @@
     "name": "ĐT Hậu Giang",
     "region": "Miền Tây",
     "run26": 162.0,
-    "kh27": 247.0,
+    "kh27": 164,
     "erpBase": 174.0,
     "erpLow": 159.0,
     "erpHigh": 206.0,
@@ -205,7 +205,7 @@
     "name": "Việt Nhật Anh",
     "region": "Miền Nam",
     "run26": 84.0,
-    "kh27": 243.0,
+    "kh27": 99,
     "erpBase": 88.0,
     "erpLow": 79.0,
     "erpHigh": 106.0,
@@ -215,7 +215,7 @@
     "name": "Vũ Hùng",
     "region": "Miền Nam",
     "run26": 180.0,
-    "kh27": 217.0,
+    "kh27": 208,
     "erpBase": 209.0,
     "erpLow": 192.0,
     "erpHigh": 246.0,
@@ -225,7 +225,7 @@
     "name": "Ô Tô 19/5",
     "region": "Miền Bắc",
     "run26": 78.0,
-    "kh27": 185.0,
+    "kh27": 84,
     "erpBase": 81.0,
     "erpLow": 73.0,
     "erpHigh": 97.0,
@@ -235,7 +235,7 @@
     "name": "ĐT Kiên Giang",
     "region": "Miền Tây",
     "run26": 120.0,
-    "kh27": 179.0,
+    "kh27": 121,
     "erpBase": 124.0,
     "erpLow": 113.0,
     "erpHigh": 148.0,
@@ -245,7 +245,7 @@
     "name": "ĐT Long An",
     "region": "Miền Tây",
     "run26": 82.0,
-    "kh27": 171.0,
+    "kh27": 129,
     "erpBase": 93.0,
     "erpLow": 85.0,
     "erpHigh": 112.0,
@@ -255,7 +255,7 @@
     "name": "Phi Hưng",
     "region": "Miền Trung - Tây Nguyên",
     "run26": 91.0,
-    "kh27": 150.0,
+    "kh27": 108,
     "erpBase": 95.0,
     "erpLow": 86.0,
     "erpHigh": 113.0,
@@ -265,7 +265,7 @@
     "name": "Mỹ Phú Hưng",
     "region": "Miền Tây",
     "run26": 88.0,
-    "kh27": 135.0,
+    "kh27": 89,
     "erpBase": 91.0,
     "erpLow": 83.0,
     "erpHigh": 108.0,
@@ -275,7 +275,7 @@
     "name": "Hưng Vượng",
     "region": "Miền Nam",
     "run26": 50.0,
-    "kh27": 127.0,
+    "kh27": 67,
     "erpBase": 57.0,
     "erpLow": 51.0,
     "erpHigh": 68.0,
@@ -285,7 +285,7 @@
     "name": "Dũng Lạc",
     "region": "Miền Trung - Tây Nguyên",
     "run26": 17.0,
-    "kh27": 120.0,
+    "kh27": 28,
     "erpBase": 18.0,
     "erpLow": 16.0,
     "erpHigh": 23.0,
@@ -295,7 +295,7 @@
     "name": "ĐT Tiền Giang",
     "region": "Miền Tây",
     "run26": 64.0,
-    "kh27": 119.0,
+    "kh27": 46,
     "erpBase": 73.0,
     "erpLow": 66.0,
     "erpHigh": 87.0,
@@ -305,7 +305,7 @@
     "name": "Tây Nguyên",
     "region": "Miền Trung - Tây Nguyên",
     "run26": 47.0,
-    "kh27": 117.0,
+    "kh27": 49,
     "erpBase": 56.0,
     "erpLow": 51.0,
     "erpHigh": 68.0,
@@ -325,7 +325,7 @@
     "name": "Phúc Châu",
     "region": "Miền Tây",
     "run26": 35.0,
-    "kh27": 91.0,
+    "kh27": 45,
     "erpBase": 37.0,
     "erpLow": 33.0,
     "erpHigh": 44.0,
@@ -335,7 +335,7 @@
     "name": "Hùng Tuyến",
     "region": "Miền Trung - Tây Nguyên",
     "run26": 17.0,
-    "kh27": 90.0,
+    "kh27": 18,
     "erpBase": 18.0,
     "erpLow": 16.0,
     "erpHigh": 23.0,
@@ -345,7 +345,7 @@
     "name": "Hồng Vinh",
     "region": "Miền Tây",
     "run26": 35.0,
-    "kh27": 81.0,
+    "kh27": 47,
     "erpBase": 37.0,
     "erpLow": 33.0,
     "erpHigh": 44.0,
@@ -355,7 +355,7 @@
     "name": "ĐT Bình Thuận",
     "region": "Miền Nam",
     "run26": 23.0,
-    "kh27": 64.0,
+    "kh27": 20,
     "erpBase": 25.0,
     "erpLow": 23.0,
     "erpHigh": 30.0,
@@ -365,7 +365,7 @@
     "name": "Cương Nguyễn",
     "region": "Miền Trung - Tây Nguyên",
     "run26": 23.0,
-    "kh27": 61.0,
+    "kh27": 18,
     "erpBase": 26.0,
     "erpLow": 24.0,
     "erpHigh": 32.0,
@@ -387,7 +387,7 @@
    3145.0,
    4119.0
   ],
-  "kh27": 5795.0,
+  "kh27": 3638,
   "season": [
    0.6833,
    0.6534,
@@ -401,9 +401,12 @@
    1.3317,
    1.3067,
    1.4913
-  ]
+  ],
+  "kh27c": 3168,
+  "kh27x": 5678,
+  "kh27Src": "KH phát triển Khối Kinh doanh DAC 2027 (cập nhật 12/12/2026), mục 1.4 và phụ lục đại lý cấp 1 mới"
  },
- "updated": "2026-11-21 10:59",
+ "updated": "2026-12-12 13:20",
  "sourceUpdated": "22/10/2026",
  "source": "https://euphonious-squirrel-72ddb0.netlify.app/",
  "note": "Kế hoạch/thực hiện 2026 theo Tổng hợp TDBH; xe theo model đếm từ danh sách CSI (unique số khung, theo năm). Không lưu thông tin cá nhân khách hàng.",
@@ -16379,5 +16382,93 @@
    "asOf": "2026-11-21",
    "total": 125
   }
+ },
+ "t12": {
+  "asOf": "2026-12-12",
+  "full": false,
+  "total": 67,
+  "kh": 377,
+  "byRegion": {
+   "Bắc": 18,
+   "Trung": 6,
+   "Nam": 14,
+   "Tây": 29
+  },
+  "byGroup": {
+   "IZ": 41,
+   "MISSU": 26
+  },
+  "byDealer": {
+   "ĐT Đông Nam": {
+    "n": 11,
+    "region": "Bắc"
+   },
+   "Quang Dương": {
+    "n": 7,
+    "region": "Bắc"
+   },
+   "ĐT Đà Nẵng": {
+    "n": 2,
+    "region": "Trung"
+   },
+   "Ô Tô Tây Nguyên": {
+    "n": 1,
+    "region": "Trung"
+   },
+   "Phi Hưng": {
+    "n": 3,
+    "region": "Trung"
+   },
+   "Hưng Vượng": {
+    "n": 2,
+    "region": "Nam"
+   },
+   "Phú Mỹ": {
+    "n": 6,
+    "region": "Nam"
+   },
+   "Tân Vạn": {
+    "n": 1,
+    "region": "Nam"
+   },
+   "ĐT Đồng Nai": {
+    "n": 1,
+    "region": "Nam"
+   },
+   "Vũ Hùng": {
+    "n": 4,
+    "region": "Nam"
+   },
+   "ĐT Long An": {
+    "n": 3,
+    "region": "Tây"
+   },
+   "ĐT Tiền Giang": {
+    "n": 4,
+    "region": "Tây"
+   },
+   "ĐT Hậu Giang": {
+    "n": 1,
+    "region": "Tây"
+   },
+   "ĐT Kiên Giang": {
+    "n": 2,
+    "region": "Tây"
+   },
+   "Trường Vũ": {
+    "n": 17,
+    "region": "Tây"
+   },
+   "Hồng Vinh": {
+    "n": 1,
+    "region": "Tây"
+   },
+   "Mỹ Phú Hưng": {
+    "n": 1,
+    "region": "Tây"
+   }
+  },
+  "source": "Google Sheet Tổng hợp TDBH, sheet Data chi tiết (số xe đã xuất hóa đơn bán lẻ theo đại lý), đọc lại 12/12/2026 sau lần sửa 13:07; KH T12 377 xe theo nat.kh; chỉ số đếm, không lưu số khung, tên khách",
+  "note": "Chưa hết tháng: không dùng để tính đạt KH tháng. ĐT Đồng Nai là đại lý mới, chưa có KH 2026 trong TDBH."
  }
 }
