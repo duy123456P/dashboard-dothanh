@@ -44,6 +44,6 @@ Mẫu gốc đã được anh Duy duyệt bố cục (KHKD 2027 tóm tắt, 12/2
 - Bán lẻ: khả thi (cam kết) 3.168 xe, KPI 100% 3.638 xe, kỳ vọng theo thị trường 5.678 xe; nền 2026 ước 2.700 xe (4,1% thị phần).
 - Theo vùng (cam kết): Bắc 1.018 · Trung – Tây Nguyên 386 · Nam 673 · Tây 1.091. Theo quý: 697 · 937 · 790 · 744.
 - Nhập mới 2027 ≈ 2.020 xe (mốc khả thi, tồn cuối năm ≈ 3 tháng).
-- Phát triển đại lý: cấp 1 mới cam kết 5 / KPI 10 (mốc 31/03 · 30/06 · 30/09); tham vọng 63/63 tỉnh cũ, 34/34 tỉnh, thành; danh sách ưu tiên 10 đại lý ở phụ lục của mẫu.
+- Phát triển đại lý: cấp 1 mới cam kết 5 / KPI 10 (mốc 31/03 · 30/06 · 30/09); tham vọng 63/63 tỉnh cũ, 34/34 tỉnh, thành; danh sách ưu tiên 10 đại lý ở phụ lục của mẫu, anh Duy đã duyệt thứ tự ngày 12/12/2026 (cam kết: 1 Bắc Ninh, 2 Hà Nội – Chương Mỹ, 3 Phú Thọ – Hiền Nhung, 4 Cà Mau, 5 Hải Phòng; KPI: 6 Nam Định, 7 An Giang, 8 Hưng Yên, 9 Cái Mép – Thị Vải, 10 Khánh Hòa).
 - Văn bản chính giữ 2 trang; nội dung chi tiết dài (danh sách, lộ trình) đưa vào trang "PHỤ LỤC" sau khối ký.
 - Marketing có thêm nhóm KPI sản phẩm và chất lượng sản phẩm (bộ công cụ bán hàng, xe trưng bày JP mới, báo cáo đối thủ, phản ánh chất lượng, lỗi PDI, hài lòng sản phẩm, đề xuất cải tiến).
