@@ -44,7 +44,7 @@ CV.freshness = freshness;
 /* ---------- 1. Link Google Maps (trong máy) ---------- */
 function mapLinks(){
   const out = [], C = CV.CNET || {dealers: [], points: []}, N = CV.NET || {dealers: [], stations: []};
-  C.dealers.forEach(d => out.push({kind: "Đối thủ · " + bname(d.b), name: d.name, prov: d.province, lat: d.lat, lng: d.lng, url: d.map || ""}));
+  C.dealers.forEach(d => out.push({kind: "Đối thủ · " + bname(d.b), name: d.name, prov: d.province, lat: d.lat, lng: d.lng, url: CV.gmNorm ? CV.gmNorm(d.map, d.lat, d.lng) : (d.map || "")}));
   N.dealers.forEach(d => { const g = d.gm || [d.lat, d.lng]; out.push({kind: "Đại lý Đô Thành", name: d.salesKey || d.name, prov: d.province, lat: g[0], lng: g[1], url: CV.gmPlace ? CV.gmPlace(d.name, g[0], g[1]) : "https://www.google.com/maps/search/?api=1&query=" + g[0] + "," + g[1]}); });
   N.stations.forEach(d => { const g = d.gm || [d.lat, d.lng]; out.push({kind: "Trạm dịch vụ", name: d.name, prov: d.province, lat: g[0], lng: g[1], url: CV.gmPlace ? CV.gmPlace(d.name, g[0], g[1]) : "https://www.google.com/maps/search/?api=1&query=" + g[0] + "," + g[1]}); });
   const GN = {chung: "nhiều DN chung một chấm (vị trí gần đúng): dùng Tìm tên khi đi thị trường", lech: "tọa độ ngoài tỉnh ghi trong danh sách: kiểm tra tỉnh, đại lý phụ trách", gan: "nguồn ghi vị trí gần đúng", thieu: "chưa định vị: dùng Tìm tên"};

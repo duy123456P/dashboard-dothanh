@@ -740,10 +740,17 @@ function fmt1(v){ return v==null||isNaN(v) ? "—" : nf1.format(v); }
 function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 /* Google Maps: tọa độ chính thức (gm) → ghim đúng điểm; nếu chưa có → tìm theo tên + địa chỉ + tỉnh */
 // trang showroom trên Google Maps: tìm đúng tên tại tọa độ → mở trang địa điểm (ảnh mặt tiền, biển hiệu, giờ mở cửa, đánh giá)
-function gmPlace(name, lat, lng, z){ return "https://www.google.com/maps/search/" + encodeURIComponent(String(name || "").replace(/\s+/g, " ").trim().slice(0, 120)).replace(/%20/g, "+").replace(/%2F/gi, "-") + "/@" + (+lat).toFixed(6) + "," + (+lng).toFixed(6) + "," + (z || 17) + "z"; }
+// Link Google Maps theo chuẩn Maps URLs chính thức (api=1): ghim đúng tọa độ, chạy được trên web, iPhone, Android.
+// Dạng cũ "/maps/search/<tên>/@lat,lng" không được Google công bố: trên ứng dụng điện thoại hay mất tọa độ, tìm theo tên rồi báo "không tìm thấy" hoặc nhảy sai tỉnh.
+function gmPin(lat, lng){ return "https://www.google.com/maps/search/?api=1&query=" + (+lat).toFixed(6) + "," + (+lng).toFixed(6); }
+function gmPlace(name, lat, lng){ return gmPin(lat, lng); }
+// link có sẵn trong dữ liệu: giữ link rút gọn của hãng và trang địa điểm có mã ftid (Google tự cấp); còn lại đổi sang ghim tọa độ
+function gmNorm(u, lat, lng){ u = u || ""; if(/maps\.app\.goo\.gl\//.test(u) || /\/maps\/place\/[^?]*!1s0x[0-9a-f]+:0x[0-9a-f]+/.test(u)) return u;
+  return (lat != null && lng != null && isFinite(lat) && isFinite(lng)) ? gmPin(lat, lng) : u; }
+function gmName(o){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([o.webName || o.name, o.addr || o.address, o.province].filter(Boolean).join(", ").slice(0, 180)); }
 function gmapUrl(o){ if(!o) return ""; const b = "https://www.google.com/maps/search/?api=1&query=";
-  if(o.gm) return gmPlace(o.webName || o.name, o.gm[0], o.gm[1]);
-  return b + encodeURIComponent([o.webName || o.name, o.addr || o.address, o.province].filter(Boolean).join(", ")); }
+  if(o.gm) return gmPin(o.gm[0], o.gm[1]);
+  return gmName(o); }
 function gmapMd(k, label){ const o = placeOf(k); return o ? `[${label}](${gmapUrl(o).replace(/\(/g, "%28").replace(/\)/g, "%29")})` : label; }
 function placeOf(k){ if(!k) return null; if(typeof k === "object") return k; const n = String(k).trim();
   return NET.dealers.find(d => d.salesKey === n) || NET.dealers.find(d => d.name === n) || NET.stations.find(s => s.name === n)
@@ -1204,7 +1211,7 @@ function setHover(n){
 }
 function onClick(e){
   if(e && (hoverPlace || (hoverName && !ISLANDS[hoverName]))) document.dispatchEvent(new CustomEvent("cv:fx", {detail: {k: "pick", x: e.clientX, y: e.clientY, kind: hoverPlace ? "dealer" : "prov"}}));
-  if(hoverPlace){ const u = hoverPlace.map || gmapUrl(hoverPlace); if(u) window.open(u, "_blank", "noopener"); }
+  if(hoverPlace){ const u = hoverPlace.map ? gmNorm(hoverPlace.map, hoverPlace.lat, hoverPlace.lng) : gmapUrl(hoverPlace); if(u) window.open(u, "_blank", "noopener"); }
   if(!hoverName || ISLANDS[hoverName]) return;
   if(pinned && selected === hoverName){ pinned = false; renderDossier(); needOverlay = true; }
   else select(hoverName, true);
@@ -2504,7 +2511,7 @@ function renderAll(){
   uioIn.value = uioNat; renderPriceSec(); scoreSites(); renderSiteSection(); benToolsRefresh(); renderStruct(); syncButtons(); renderKpis(); refreshMap(); renderLegend(); renderRank(); renderTable(); renderDossier(); renderCenters(); renderMatrix();
 }
 window.__CV = {
-  gmPlace,
+  gmPlace, gmPin, gmNorm, gmName,
   get rows(){ return rows; }, set rows(v){ rows = v; }, BASE, NET, CNET, CUST: CUSTD, MKT: MKTD, gmapUrl, gmapA, gmapMd, placeOf, get showComp(){ return showComp; }, get showCust(){ return showCust; }, BASE_DEALERS, CENTERS, DEALER_SALES, ZONES, METRICS, NUM_KEYS, EDIT_COLS, COMP, SEGS, POST,
   get tam(){ return tam; }, set tam(v){ tam = v; }, get uioNat(){ return uioNat; }, set uioNat(v){ uioNat = v; },
   get zone(){ return zone; }, get selected(){ return selected; }, get metric(){ return metric; },
