@@ -79,7 +79,7 @@ co = json.load(open(OSM, encoding="utf-8"))
 ws = openpyxl.load_workbook(KU)["Danh sách khách"]
 hdr = [nfc(c.value) for c in next(ws.iter_rows(min_row=4, max_row=4))]
 ix = {h: i for i, h in enumerate(hdr)}
-pros = []
+pros, seen = [], set()
 for r in ws.iter_rows(min_row=5):
     v = lambda h: r[ix[h]].value if h in ix else None
     name = nfc(v("Tên doanh nghiệp"))
@@ -89,9 +89,12 @@ for r in ws.iter_rows(min_row=5):
     if k not in co: continue
     lat, lng = co[k]
     name = re.sub(r"^https?://(www\.)?", "", name).rstrip("/")
+    dk = (fold(name), round(lat, 4), round(lng, 4))   # OSM hay có 2 điểm trùng (cùng tên, cùng vị trí): chỉ giữ một
+    if dk in seen: continue
+    seen.add(dk)
     pros.append({"name": name, "ind": nfc(v("Ngành")), "area": nfc(v("Khu vực")), "region": nfc(v("Miền")), "phone": nfc(v("Số điện thoại")), "web": nfc(v("Website")),
                  "lat": round(lat, 5), "lng": round(lng, 5), "osm": link, "status": nfc(v("Kết quả")) or "Chưa gọi", "found": str(v("Ngày tìm thấy") or "")[:10],
-                 "province": prov_of(v("Khu vực")) or prov_at(lat, lng)})   # ranh giới hiển thị đã giản lược: ưu tiên tên khu vực
+                 "province": prov_at(lat, lng) or prov_of(v("Khu vực"))})   # theo tọa độ trước: cột Khu vực hay ghi "Hà Nội" cho cơ sở ở Hưng Yên/Bắc Ninh; ngoài ranh giới (ven biển) mới dùng Khu vực
 
 # ---------- 2. khách đã mua ----------
 def find_hdr(ws):

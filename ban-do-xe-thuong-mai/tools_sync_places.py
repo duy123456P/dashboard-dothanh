@@ -9,8 +9,10 @@ SMAP = {i: i + 1 for i in range(25)}
 BAD = {("tdv", 5): "tọa độ trên web lệch (kinh độ 105,50), dùng địa chỉ", ("tdv", 20): "tọa độ trên web lệch khỏi Sa Đéc, dùng tọa độ trang đại lý"}
 SRC = {"dl": "https://www.dothanhauto.com/dai-ly.html", "tdv": "https://www.dothanhauto.com/tram-dich-vu.html"}
 N = json.load(open("network.json", encoding="utf-8"))
+# web ghi sai tỉnh trong địa chỉ (phường Việt Hưng thuộc Hà Nội, tọa độ cũng ở Hà Nội): sửa tay, chạy lại vẫn giữ
+ADDR_FIX = {30: "Số 86 Vũ Đức Thận, Phường Việt Hưng, TP. Hà Nội"}
 def put(o, p, kind, i):
-    o["addr"] = p["addr"]; o["phone"] = p["phone"]; o["webName"] = p["name"]; o["placeSrc"] = SRC[kind]
+    o["addr"] = ADDR_FIX.get(o.get("id"), p["addr"]) if kind == "dl" else p["addr"]; o["phone"] = p["phone"]; o["webName"] = p["name"]; o["placeSrc"] = SRC[kind]
     lat, lng = p["lat"], p["lng"]
     if (kind, i) == ("tdv", 20): lat, lng = DL[38]["lat"], DL[38]["lng"]
     if (kind, i) in BAD and (kind, i) != ("tdv", 20) or lat is None:
