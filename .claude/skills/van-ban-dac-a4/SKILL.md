@@ -34,13 +34,16 @@ Mẫu gốc đã được anh Duy duyệt bố cục (KHKD 2027 tóm tắt, 12/2
 
 ## Câu chữ
 - Văn phong hành chính, câu ngắn, rõ chủ ngữ và thời hạn. Viết đầy đủ, không tắt trong thân văn bản (ĐL, TP, th, BC...); thuật ngữ tiếng Anh giải thích một lần, ví dụ "S&OP (cân đối bán hàng – sản xuất – nhập hàng)".
-- Số kiểu Việt Nam: 3.168 xe; 4,8%; ngày dd/mm/yyyy. Đơn vị ghi rõ (xe, tỷ đồng, triệu đồng).
+- Số kiểu Việt Nam: 3.688 xe; 4,8%; ngày dd/mm/yyyy. Đơn vị ghi rõ (xe, tỷ đồng, triệu đồng).
 - Soát chính tả tiếng Việt toàn bộ trước khi gửi.
 
 ## Bảo mật
 - Không ghi năm sinh, ngày sinh, giới tính của bất kỳ ai (kể cả anh Duy); không tên, số điện thoại khách hàng; không số khung, biển số.
 
-## Bộ chỉ tiêu KHKD 2027 đã chốt (12/2026)
+## Bộ chỉ tiêu KHKD 2027
+- Bộ mới anh Duy chốt: cam kết **3.688 xe** (31/12/2026), KPI 100% **5.188 xe**, thị phần 6,8% (01/01/2027), thay 3.168 / 3.638. Bảng chi tiết theo vùng, tháng, đại lý là tài liệu nội bộ, không ghi ở kho công khai này.
+
+Bộ cũ 12/2026 (chỉ để tra cứu, không dùng cho văn bản mới; phần đại lý cấp 1 mới vẫn dùng):
 - Bán lẻ: khả thi (cam kết) 3.168 xe, KPI 100% 3.638 xe, kỳ vọng theo thị trường 5.678 xe; nền 2026 ước 2.700 xe (4,1% thị phần).
 - Theo vùng (cam kết): Bắc 1.018 · Trung – Tây Nguyên 386 · Nam 673 · Tây 1.091. Theo quý: 697 · 937 · 790 · 744.
 - Nhập mới 2027 ≈ 2.020 xe (mốc khả thi, tồn cuối năm ≈ 3 tháng).

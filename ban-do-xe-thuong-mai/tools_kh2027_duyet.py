@@ -19,6 +19,7 @@ J = lambda f: json.load(open(os.path.join(HERE, f), encoding="utf-8"))
 W = lambda f, o, **kw: json.dump(o, open(os.path.join(HERE, f), "w", encoding="utf-8"), ensure_ascii=False, **(kw or {"separators": (",", ":")}))
 
 SRC = "KH phát triển Khối Kinh doanh DAC 2027 (cập nhật 12/12/2026), mục 1.4 và phụ lục đại lý cấp 1 mới"
+# BỘ CŨ 12/12/2026. Tổng mới 01/01/2027: cam kết 3.688, KPI 5.188 (plan2027.json → target); chạy lại tệp này sẽ ghi đè số mới.
 LV = {"camKet": 3168, "kpi": 3638, "kyVong": 5678}
 MKT5 = 71644                       # thị trường 5 phân khúc có sản phẩm (cơ sở của mốc kỳ vọng ~7,9%)
 NEN26 = 2700                       # nền 2026 ước cả năm theo KHKD (T1–T11 thực 2.471 xe hóa đơn)
